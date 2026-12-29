@@ -1,0 +1,43 @@
+name: Publish Petal Paws Sanctuary
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Assemble complete game
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html style.css *.js .nojekyll _site/
+          gh release download assets-v68 --repo "$GITHUB_REPOSITORY" --pattern petal-paws-assets-v68.tar.gz --dir "$RUNNER_TEMP"
+          echo "6434390b235248fdca9b9b155da634dcbfb13c411310865461306406a6781e42  $RUNNER_TEMP/petal-paws-assets-v68.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/petal-paws-assets-v68.tar.gz" -C _site
+          if [ -d assets ]; then cp -a assets/. _site/assets/; fi
+          test -s _site/index.html
+          test -s _site/game.js
+          test -d _site/assets/audio
+          for f in _site/*.js; do node --check "$f"; done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish game
+        id: deployment
+        uses: actions/deploy-pages@v4
