@@ -1,0 +1,6 @@
+*.save.json
+petal-paws-save*.json
+petal-paws-backup*.json
+.env
+.env.*
+.DS_Store

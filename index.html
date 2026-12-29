@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/><meta name="theme-color" content="#8ca36a"/><title>Petal Paws Sanctuary</title><link rel="stylesheet" href="style.css?v=groom63"></head>
+<body>
+<main id="game">
+<canvas id="world" aria-label="Interactive isometric sanctuary. Drag to pan, tap a building or an empty plot to interact."></canvas>
+<div id="vignette"></div>
+<header class="hud">
+<button class="profile plaque" id="profileBtn" title="Customise your sanctuary owner"><canvas class="mascot owner-portrait" id="ownerPortrait" width="144" height="144" aria-hidden="true"></canvas><div class="profile-info"><div class="brand"><span class="paw-logo"><i></i><i></i><i></i><i></i><b></b></span><span>Petal Paws<small>SANCTUARY</small></span></div><div class="level-row"><strong id="level">Lv. 1</strong><div class="progress"><i id="xpBar"></i></div></div></div></button>
+<div class="resources"><div class="resource plaque" title="Coins"><span class="ui-icon ui-coin resource-icon" aria-hidden="true"></span><strong id="coins">0</strong></div><div class="resource plaque" title="Bonding stars"><span class="ui-icon ui-star resource-icon" aria-hidden="true"></span><strong id="stars">0</strong></div><div class="resource plaque" title="Wood"><span class="ui-icon ui-wood resource-icon" aria-hidden="true"></span><strong id="wood">0</strong></div></div>
+<button class="round plaque settings" id="settingsBtn" aria-label="Settings"><span class="ui-icon ui-gear settings-icon" aria-hidden="true"></span></button>
+</header>
+<div class="left-ui"><button class="quest-bubble plaque" id="questBtn"><div class="quest-avatar sprite" data-sprite="0"></div><span class="quest-indicator" id="questIndicator">!</span><div><small>KANNA'S QUESTS</small><strong id="questTitle">A blooming beginning</strong><span id="questBrief">Build your first habitat</span></div><span class="quest-caret control-chevron" aria-hidden="true"></span></button><div class="quick-actions"><button class="mini plaque" id="collectionBtn" title="Collection"><span class="ui-icon ui-book quick-icon" aria-hidden="true"></span><small>Collection</small></button><button class="mini plaque" id="landBtn" title="Expand land"><span class="ui-icon ui-tree quick-icon" aria-hidden="true"></span><small>Expand</small></button><button class="mini plaque portal-btn" id="portalBtn" title="Enter Petalveil"><span class="ui-icon ui-portal quick-icon" aria-hidden="true"></span><small>Petal Portal</small></button><button class="mini plaque forage-btn" id="forageBtn" title="Kanna’s Mooncap hunt" hidden><span class="mooncap-icon" aria-hidden="true"></span><small>Forage</small></button><button class="mini plaque cove-btn" id="coveBtn" title="Moonpearl Cove" hidden><span class="cove-shell quick-icon" aria-hidden="true"></span><small>Moonpearl Cove</small></button><button class="mini plaque vet-btn" id="vetBtn" title="Vet clinic"><span class="care-atlas clinic-art quick-icon" aria-hidden="true"></span><small>Vet clinic <b id="vetCount" hidden></b></small></button></div></div>
+<div class="zone-label"><span class="ui-icon ui-tulip zone-icon" aria-hidden="true"></span> <span id="zoneName">Woodland Sanctuary</span></div><button id="clockBtn" class="clock-chip plaque" aria-label="Daytime"><i aria-hidden="true"></i><span>Daytime</span></button>
+<div class="map-tools"><button class="round plaque" id="zoomIn" aria-label="Zoom in"><span class="control-icon control-plus" aria-hidden="true"></span></button><button class="round plaque" id="zoomOut" aria-label="Zoom out"><span class="control-icon control-minus" aria-hidden="true"></span></button><button class="round plaque" id="recenter" aria-label="Center map"><span class="control-icon control-center" aria-hidden="true"></span></button><div class="save-status" id="saveStatus" data-status="ok">Saved</div></div>
+<div class="placement" id="placement" hidden><span id="placementText"></span><button id="rotateBtn" class="soft-btn"><span class="control-icon control-rotate" aria-hidden="true"></span> Rotate</button><button id="cancelPlace" class="soft-btn">Cancel</button></div>
+<nav class="dock" aria-label="Game tools"><button data-panel="build"><span class="ui-icon ui-hammer dock-icon" aria-hidden="true"></span><span>Build</span></button><button data-panel="decor"><span class="ui-icon ui-tulip dock-icon" aria-hidden="true"></span><span>Decor</span></button><button data-panel="adopt"><span class="ui-icon ui-paw dock-icon" aria-hidden="true"></span><span>Adopt</span></button><button data-panel="animals"><span class="animal-menu-icon dock-icon" aria-hidden="true"></span><span>Animals</span></button><button data-panel="breed"><span class="ui-icon ui-hearts dock-icon" aria-hidden="true"></span><span>Breed</span></button><button data-panel="team" id="teamBtn" title="Your sanctuary workers"><canvas class="team-dock-portrait dock-icon" id="teamPortrait" width="112" height="112" aria-hidden="true"></canvas><span>Team <small id="teamCount"></small></span></button></nav>
+<section id="panel" class="panel" hidden aria-modal="false" role="dialog"></section>
+<dialog id="pettingDialog" class="petting-dialog" aria-labelledby="pettingTitle">
+ <div class="petting-header"><div><h2 id="pettingTitle">Pet &amp; bond</h2><span id="pettingSubtitle" class="petting-subtitle"></span></div><button type="button" class="close petting-close" id="pettingClose" aria-label="Close petting game"><span class="control-icon control-close" aria-hidden="true"></span></button></div>
+ <div class="petting-body">
+  <p id="pettingInstruction" class="petting-instruction">Gently stroke your pet with your finger or mouse.</p>
+  <div class="petting-stage" id="pettingStage" data-biome="garden">
+   <div class="petting-habitat" id="pettingHabitat" aria-hidden="true"></div>
+   <div class="petting-ground" aria-hidden="true"></div>
+   <canvas id="pettingCanvas" width="640" height="480" tabindex="0" role="button" aria-label="Stroke your pet" aria-describedby="pettingInstruction pettingKeyboard"></canvas>
+   <div class="petting-effects" id="pettingEffects" aria-hidden="true"></div>
+   <div class="petting-loading" id="pettingLoading">Getting ready…</div>
+  </div>
+  <div class="petting-meter-label"><span><span class="ui-icon ui-heart" aria-hidden="true"></span> Happiness</span><strong id="pettingPercent">0%</strong></div>
+  <div class="petting-meter" id="pettingMeter" role="progressbar" aria-label="Happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="pettingFill"></div></div>
+  <p class="petting-keyboard" id="pettingKeyboard">Keyboard: focus the pet and press Space to stroke.</p>
+  <div id="pettingResult" class="petting-result" hidden role="status"></div>
+  <button type="button" class="primary wide petting-done" id="pettingDone" hidden>Done</button>
+ </div>
+</dialog>
+<dialog id="groomingDialog" class="petting-dialog grooming-dialog" aria-labelledby="groomingTitle">
+ <div class="petting-header"><div><h2 id="groomingTitle">Groom your pet</h2><span id="groomingSubtitle" class="petting-subtitle"></span></div><button type="button" class="close petting-close" id="groomingClose" aria-label="Close grooming game"><span class="control-icon control-close" aria-hidden="true"></span></button></div>
+ <div class="petting-body">
+  <p class="petting-instruction" id="groomingInstruction">Brush over each grooming spot.</p>
+  <div class="petting-stage grooming-stage" id="groomingStage" data-biome="garden">
+   <div class="petting-habitat" id="groomingHabitat" aria-hidden="true"></div><div class="petting-ground" aria-hidden="true"></div>
+   <canvas id="groomingCanvas" width="640" height="480" tabindex="0" role="button" aria-label="Groom your animal" aria-describedby="groomingInstruction groomingKeyboard"></canvas>
+   <div class="petting-effects" id="groomingEffects" aria-hidden="true"></div>
+   <div class="petting-loading" id="groomingLoading">Getting the grooming kit ready…</div>
+  </div>
+  <div class="petting-meter-label"><span><span class="ui-icon ui-bubbles" aria-hidden="true"></span> Groomed</span><strong id="groomingPercent">0%</strong></div>
+  <div class="petting-meter grooming-meter" id="groomingMeter" role="progressbar" aria-label="Groomed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="groomingFill"></div></div>
+  <p id="groomingKeyboard" class="petting-keyboard">Keyboard: focus the pet and press Space to groom one spot.</p>
+  <div id="groomingResult" class="petting-result" hidden role="status"></div>
+  <button type="button" class="primary wide petting-done" id="groomingDone" hidden>Done</button>
+ </div>
+</dialog>
+<dialog id="cleaningDialog" class="petting-dialog cleaning-dialog" aria-labelledby="cleaningTitle">
+ <div class="petting-header"><div><h2 id="cleaningTitle">Clean habitat</h2><span id="cleaningSubtitle" class="petting-subtitle"></span></div><button type="button" class="close petting-close" id="cleaningClose" aria-label="Close cleaning game"><span class="control-icon control-close" aria-hidden="true"></span></button></div>
+ <div class="petting-body">
+  <p id="cleaningInstruction" class="petting-instruction">Drag the sponge over the muddy patches to scrub them away.</p>
+  <div class="petting-stage cleaning-stage" id="cleaningStage" data-biome="garden">
+   <canvas id="cleaningCanvas" width="640" height="480" tabindex="0" role="button" aria-label="Scrub dirty habitat" aria-describedby="cleaningInstruction cleaningKeyboard"></canvas>
+   <div class="petting-effects" id="cleaningEffects" aria-hidden="true"></div>
+   <div class="petting-loading" id="cleaningLoading">Getting the habitat ready…</div>
+  </div>
+  <div class="petting-meter-label"><span><span class="clean-sponge" aria-hidden="true"></span> Cleanliness</span><strong id="cleaningPercent">0%</strong></div>
+  <div class="petting-meter cleaning-meter" id="cleaningMeter" role="progressbar" aria-label="Cleanliness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="cleaningFill"></div></div>
+  <p class="petting-keyboard" id="cleaningKeyboard">Keyboard: focus the habitat and press Space to scrub.</p>
+  <div id="cleaningResult" class="petting-result" hidden role="status"></div>
+  <button type="button" class="primary wide petting-done" id="cleaningDone" hidden>Done</button>
+ </div>
+</dialog>
+<dialog id="syringeDialog" class="petting-dialog syringe-dialog" aria-labelledby="syringeTitle">
+ <div class="petting-header"><div><h2 id="syringeTitle">Dr. Clover’s healing drops</h2><span id="syringeSubtitle" class="petting-subtitle"></span></div><button type="button" class="close petting-close" id="syringeClose" aria-label="Close syringe game"><span class="control-icon control-close" aria-hidden="true"></span></button></div>
+ <div class="petting-body">
+  <div class="syringe-patient"><div id="syringePatient" class="item-art"></div><p id="syringePatientText"></p></div>
+  <p id="syringeInstruction" class="petting-instruction"></p>
+  <div class="syringe-stage">
+   <div class="syringe-target-label"><i></i> Target band</div>
+   <div id="syringeTrack" class="syringe-track" aria-hidden="true">
+    <div class="syringe-nozzle"></div><div class="syringe-barrel"><div class="syringe-liquid"></div><div class="syringe-ticks"></div><div class="syringe-band"></div></div>
+    <div class="syringe-plunger"><div class="syringe-seal"></div><div class="syringe-rod"></div><div class="syringe-handle"></div></div>
+   </div>
+   <div class="row-between"><label for="syringeRange">Fill level</label><strong id="syringeValue">0%</strong></div>
+   <input id="syringeRange" type="range" min="0" max="100" step="1" value="0" aria-label="Fill level">
+  </div>
+  <p class="syringe-feedback" id="syringeFeedback" role="status"></p>
+  <button type="button" class="primary wide" id="syringeCheck">Check fill</button>
+  <button type="button" class="primary wide" id="syringeDone" hidden>Done</button>
+  <p class="hint">Just a magical game puzzle. No real medicine or doses. Closing the game lets the normal check-up continue.</p>
+ </div>
+</dialog>
+<dialog id="feedingDialog" class="petting-dialog feeding-dialog" aria-labelledby="feedingTitle">
+ <div class="petting-header"><div><h2 id="feedingTitle">Feeding time</h2><span id="feedingSubtitle" class="petting-subtitle"></span></div><button type="button" class="close petting-close" id="feedingClose" aria-label="Close feeding game"><span class="control-icon control-close" aria-hidden="true"></span></button></div>
+ <div class="petting-body">
+  <div class="feeding-stage" id="feedingStage"><div id="feedingPet" class="feeding-pet"></div><div id="feedingRequest" class="feeding-request" aria-live="polite"></div></div>
+  <div class="feeding-progress"><strong id="feedingScore">0 of 3 correct</strong><div id="feedingSteps" class="feeding-steps" aria-hidden="true"></div></div>
+  <div class="feeding-clock"><div class="feeding-clock-track" aria-hidden="true"><div id="feedingClockFill"></div></div><strong id="feedingClockText">12s</strong></div>
+  <p class="petting-instruction" id="feedingInstruction">Pick the food your animal asks for.</p>
+  <div id="feedingOptions" class="feeding-options"></div>
+  <p class="feeding-feedback" id="feedingFeedback" role="status"></p>
+  <button type="button" class="primary wide" id="feedingDone" hidden>Done</button>
+ </div>
+</dialog>
+<div id="toast" role="status"></div>
+<aside id="levelReward" class="level-reward" aria-label="Sanctuary level reward" hidden>
+ <div class="level-reward-art" aria-hidden="true"><div class="quest-avatar sprite" data-sprite="0"></div><span class="ui-icon ui-star"></span></div>
+ <div class="level-reward-copy" role="status" aria-live="polite">
+  <strong id="levelRewardTitle"></strong>
+  <span class="level-reward-amount"><span class="ui-icon ui-coin" aria-hidden="true"></span><strong id="levelRewardAmount"></strong></span>
+  <small id="levelRewardDetail"></small>
+ </div>
+ <button class="level-reward-close" id="levelRewardClose" aria-label="Dismiss level reward"><span class="control-icon control-close" aria-hidden="true"></span></button>
+</aside>
+<div id="intro" class="intro" hidden></div>
+</main>
+<script src="owner.js?v=masc1"></script><script src="staff.js?v=hornedhybrids68"></script><script src="care.js?v=autoclean1"></script><script src="cleaning.js?v=storage51"></script><script src="donations.js?v=storage51"></script><script src="feeding.js?v=hornedhybrids68"></script><script src="cove.js?v=hornedhybrids68"></script><script src="soundscape.js?v=hornedhybrids68"></script><script src="habitat-layout.js?v=hornedhybrids68"></script><script src="paths.js?v=path41"></script><script src="levels.js?v=level42"></script><script src="portal-effects.js?v=portal52"></script><script src="playtime.js?v=hornedhybrids68"></script><script src="grooming.js?v=hornedhybrids68"></script><script src="game.js?v=hornedhybrids68"></script></body></html>

@@ -1,0 +1,548 @@
+:root{--ink:#654035;--muted:#9a6a5c;--pink:#e387a2;--cream:#fff6e5;--outline:#bb896a;--shadow:0 4px 0 #9d684c,0 7px 17px #31462a44;--font:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;color:var(--ink);font-family:var(--font);font-weight:600}button,input,select{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d86b92;outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}button:not(:disabled):active{transform:translateY(2px)}[hidden]{display:none!important}#game{position:relative;height:100dvh;width:100vw;background:#779856;isolation:isolate}#world{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#world:active{cursor:grabbing}#vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #49603952;z-index:1}.hud{position:absolute;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;top:clamp(8px,2vw,18px);left:clamp(9px,2vw,22px);right:clamp(9px,2vw,22px);pointer-events:none}.hud>*{pointer-events:auto}.plaque{border:2px solid #b78666;background:linear-gradient(180deg,#fff8e9,#f7dfc3);border-radius:20px;box-shadow:inset 0 0 0 2px #fff8e4,var(--shadow)}.profile{display:flex;align-items:center;padding:5px 13px 5px 6px;gap:7px;text-align:left;min-width:215px;height:83px}.sprite{background-image:url('assets/animals.png');background-repeat:no-repeat;background-size:400% 300%;background-position:0 0;aspect-ratio:1;flex-shrink:0}.mascot{width:72px;border-radius:100%;background-color:#f4cdd4;border:2px solid #e5ad8a;box-shadow:inset 0 0 0 3px #fff6dc}.brand{font-family:Georgia,serif;font-size:23px;line-height:.94;color:#9e4e57;font-weight:bold;letter-spacing:-.7px;display:flex;align-items:center;gap:5px}.brand small{display:block;font-family:var(--font);font-size:10px;letter-spacing:3.4px;line-height:1.7;color:#80503f}.paw-logo{position:relative;width:24px;height:25px;display:block;transform:rotate(-13deg);flex:none}.paw-logo i,.paw-logo b{position:absolute;background:#d9849d;display:block}.paw-logo i{width:6px;height:9px;border-radius:50% 50% 50% 50%;clip-path:polygon(0 0,50% 17%,100% 0,100% 77%,50% 100%,0 77%)}.paw-logo i:nth-child(1){left:0;top:7px;transform:rotate(-34deg)}.paw-logo i:nth-child(2){left:6px;top:1px;transform:rotate(-12deg)}.paw-logo i:nth-child(3){left:13px;top:0;transform:rotate(12deg)}.paw-logo i:nth-child(4){left:19px;top:6px;transform:rotate(36deg)}.paw-logo b{width:17px;height:14px;left:4px;top:11px;border-radius:60% 60% 40% 40%}.level-row{margin-top:5px;display:flex;align-items:center;gap:7px;font-size:11px}.progress{height:10px;min-width:45px;flex:1;border-radius:10px;background:#d0a080;box-shadow:inset 0 1px 4px #82523b55;overflow:hidden}.progress i{display:block;height:100%;border-radius:10px;background:linear-gradient(#ffb3ce,#eb7599);width:0;transition:width .3s}.resources{display:flex;gap:8px;align-items:center;padding-top:7px}.resource{display:flex;align-items:center;gap:7px;padding:5px 13px 5px 5px;border-radius:40px;min-width:86px;font-size:18px;white-space:nowrap}.resource-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;color:#fff6c3;text-shadow:0 1px 1px #795c26}.coin{background:radial-gradient(circle at 30% 25%,#ffe8a4,#e8a13e);border:2px solid #b97d32;box-shadow:inset 0 0 0 2px #ffd673}.star{background:#f5b7cd;color:#fff3b2;border:2px solid #d886a3}.wood{background:#af784f;color:#f1d0a2;border:2px solid #8f5e42}.round{border-radius:50%;width:43px;height:43px;font-size:26px;display:grid;place-items:center;padding:0;line-height:1}.settings{margin-top:4px;width:49px;height:49px}.left-ui{z-index:4;position:absolute;left:clamp(12px,2vw,25px);top:112px;display:flex;flex-direction:column;gap:12px;pointer-events:none}.left-ui>*{pointer-events:auto}.quest-bubble{display:flex;position:relative;align-items:center;text-align:left;padding:6px 9px 6px 6px;gap:7px;border-radius:17px;max-width:270px}.quest-avatar{width:54px;background-color:#f8d4e0;border-radius:50%}.quest-indicator{position:absolute;top:-6px;left:47px;background:#da5d7f;color:white;border:2px solid #fff0dc;font-weight:900;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;animation:pulse 2s infinite}.quest-bubble small{display:block;font-size:10px;letter-spacing:1px;color:#a96e69}.quest-bubble strong{display:block;font-family:Georgia,serif;font-size:16px;color:#874e49;line-height:1.15}.quest-bubble #questBrief{display:block;font-size:11px;line-height:1.3;margin-top:4px;color:#9e705e}.quest-caret{font-size:23px;color:#b87972;font-weight:900;margin-left:auto}.quick-actions{display:flex;gap:8px}.mini{border-radius:14px;padding:5px 10px;min-width:65px;display:flex;flex-direction:column;align-items:center;gap:2px}.mini span{font-size:24px}.mini small{font-size:10px}.zone-label{position:absolute;top:83px;left:50%;transform:translateX(-50%);background:#425e38bd;padding:6px 13px;color:#fff8df;border:1px solid #fff6c24d;border-radius:30px;font-size:12px;text-shadow:0 1px 2px #324a29;pointer-events:none;z-index:3;white-space:nowrap}.zone-label>span:first-child{color:#ffd1dc}.map-tools{position:absolute;right:clamp(12px,2vw,24px);bottom:112px;z-index:3;display:flex;gap:9px;flex-direction:column;align-items:center}.save-status{font-size:10px;color:#fffce9;background:#365a3eaf;border-radius:10px;padding:5px 8px;white-space:nowrap}.dock{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:8px;background:#77523cc2;border:2px solid #e1b995;border-radius:27px;padding:7px;box-shadow:0 5px 22px #2d482c66;max-width:calc(100% - 16px)}.dock button{height:69px;min-width:82px;padding:5px 9px;background:linear-gradient(#fff8e8,#f2d1af);border:2px solid #b98565;border-radius:19px;box-shadow:inset 0 0 0 2px #fff2d5,0 3px 0 #9b674b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;font-size:13px}.dock button.active{background:linear-gradient(#ffe4ec,#ef9bb5);border-color:#b66e83;box-shadow:inset 0 0 0 2px #ffd9e4,0 3px 0 #974f64}.dock-icon{font-size:31px;line-height:36px;filter:drop-shadow(0 2px 1px #9e634555)}.panel{z-index:7;position:absolute;right:20px;top:104px;bottom:108px;max-height:calc(100% - 216px);width:360px;max-width:calc(100% - 24px);display:flex;flex-direction:column;background:linear-gradient(160deg,#fff7e7,#fce9d5);border:3px solid #bb896a;border-radius:23px;box-shadow:inset 0 0 0 3px #fff8e8,0 12px 36px #263d2e66;overflow:hidden}.panel-header{padding:17px 18px 12px;background:#efd1b3;border-bottom:1px solid #d9ae8e;display:flex;align-items:center;justify-content:space-between;gap:8px}.panel-header h2{font-size:23px;line-height:1.1;font-family:Georgia,serif;margin:0;color:#98545b}.close{width:29px;height:29px;border-radius:50%;border:1px solid #c58c75;background:#fff3df;font-size:20px;line-height:1}.panel-body{padding:14px;overflow:auto;flex:1;scrollbar-color:#db9db0 #f8e4d5}.panel-body p{font-size:14px;line-height:1.5;margin:5px 0 12px;font-weight:500}.panel-body h3{font-size:17px;margin:10px 0 6px}.item{display:flex;align-items:center;gap:10px;border:1px solid #e4bda3;background:#fffaf0;border-radius:14px;padding:9px;margin-bottom:9px}.item-art{width:84px;aspect-ratio:1;background-color:#f0ebd4;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}.item-art .sprite{width:100%}.building-sprite{background-image:url('assets/buildings.png');background-size:400% 300%;background-repeat:no-repeat;width:100%;aspect-ratio:1}.item-detail{flex:1;min-width:0}.item-detail strong{font-size:15px;display:block}.item-detail small{display:block;color:#976959;font-size:12px;line-height:1.35;margin:3px 0}.primary,.soft-btn{border:1px solid #ba778e;border-radius:11px;background:linear-gradient(#ffdbe6,#eda4bf);box-shadow:0 2px 0 #b8768c;padding:8px 12px;font-size:13px;font-weight:800}.primary{color:#783c54}.soft-btn{background:linear-gradient(#fff6e7,#f0d9b8);border-color:#cc9f7c;box-shadow:0 2px 0 #b58a6b}.wide{width:100%}.small{font-size:11px;padding:6px 8px}.tags{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}.tag{font-size:11px;background:#f3e4cb;padding:4px 7px;border-radius:8px;color:#8a634d}.tag.green{background:#e2edda;color:#4d794c}.tag.pink{background:#f5d6e1;color:#a45572}.choice{padding:7px 10px;border:1px solid #d1aa8e;border-radius:10px;background:#fffaf0;font-size:12px}.choice.selected{background:#f7ccdb;border-color:#ba7993}.choices{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 11px}.hero-pet{position:relative;display:grid;place-items:center;height:170px;background:radial-gradient(ellipse at 50% 85%,#cadcb1,#ecf2d8 54%,#fef4dd);border-radius:17px;overflow:hidden;border:1px solid #d5d9af}.hero-pet .sprite{width:155px;animation:breathe 2.8s infinite ease-in-out}.hero-pet .hero-name{position:absolute;bottom:6px;right:10px;background:#fff7e4d9;border-radius:20px;padding:5px 10px;font-size:12px}.care-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.care-grid button{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:13px}.care-grid button span{font-size:24px}.pet-progress{background:#ead9c0;border-radius:10px;height:10px;overflow:hidden;margin:5px 0}.pet-progress i{height:100%;display:block;background:linear-gradient(90deg,#efacc6,#d977a0);border-radius:10px}.row-between{display:flex;justify-content:space-between;gap:8px;align-items:center}.section{border-top:1px solid #e3c3a7;margin-top:14px;padding-top:12px}.notice{background:#e6efdb;color:#54704d;border:1px solid #c3d1ac;padding:10px;border-radius:12px;font-size:13px;margin:10px 0}.quest-dialog{display:flex;align-items:center;gap:10px}.quest-dialog .sprite{width:89px;background-color:#f8d6e0;border-radius:50%}.quest-dialog p{flex:1}.form-text{display:block;width:100%;background:#fffaf0;border:1px solid #d6ae91;border-radius:9px;color:#694535;padding:9px;margin:7px 0}.placement{z-index:5;position:absolute;bottom:110px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#fff2dbed;padding:9px;border:2px solid #bc8a6b;border-radius:16px;box-shadow:0 4px 15px #435b3e55;max-width:calc(100% - 110px);font-size:13px;white-space:nowrap}.placement #placementText{padding:0 6px}#toast{position:absolute;z-index:10;bottom:205px;left:50%;transform:translate(-50%,15px);max-width:calc(100% - 30px);border:1px solid #efc3a6;min-width:170px;background:#fff3de;color:#75463f;text-align:center;border-radius:16px;padding:10px 18px;box-shadow:0 5px 20px #34562e44;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;font-size:14px}#toast.show{opacity:1;transform:translate(-50%,0)}.intro{position:absolute;z-index:11;inset:0;display:grid;place-items:center;background:#4964438c;backdrop-filter:blur(3px);padding:16px}.intro-card{width:390px;max-width:100%;background:#fff2d9;border:3px solid #ca9477;box-shadow:inset 0 0 0 4px #fff9e9,0 12px 35px #203b2f80;border-radius:26px;padding:23px;text-align:center}.intro-card .sprite{width:132px;margin:auto;background-color:#f7d9de;border-radius:50%}.intro-card h1{font-family:Georgia,serif;color:#a15063;font-size:30px;margin:12px 0 4px}.intro-card p{font-size:15px;line-height:1.5;font-weight:500}.empty{text-align:center;padding:25px 8px;color:#9b725d;font-size:14px;line-height:1.6}.danger{color:#a74a4b}.hint{color:#92715a;font-size:12px;margin:8px 0}.select-row{display:flex;flex-direction:column;gap:4px;margin:9px 0}.select-row label{font-size:12px;color:#8b6555}select.form-text{margin:0}.hearts{position:absolute;top:25%;left:50%;font-size:33px;animation:hearts 1s ease-out forwards;pointer-events:none;z-index:3;color:#e67a9f}.countdown{font-variant-numeric:tabular-nums;font-size:12px;color:#a65d77}.badge-count{font-size:11px;background:#e5ecd0;border-radius:9px;padding:4px 7px}.separator{height:1px;background:#e4c5a9;margin:12px 0}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:translateY(-2px)}}@keyframes hearts{0%{transform:translate(-50%,30px);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-65px);opacity:0}}
+@media(max-width:650px){.hud{gap:6px;top:max(7px,env(safe-area-inset-top));left:8px;right:8px;align-items:center;flex-wrap:wrap}.profile{height:62px;min-width:auto;padding:4px 8px 4px 4px;gap:5px;border-radius:15px}.mascot{width:53px}.brand{font-size:17px;letter-spacing:-.4px}.brand small{font-size:8px;letter-spacing:2.4px}.paw-logo{display:none}.level-row{font-size:10px;margin-top:2px}.progress{height:7px}.resources{gap:4px;padding:0;flex:1;justify-content:flex-end}.resource{font-size:13px;padding:4px 6px 4px 3px;min-width:0;gap:3px;border-width:1px}.resource-icon{height:23px;width:23px;font-size:16px}.settings{position:absolute;top:69px;right:0;width:39px;height:39px;font-size:21px;margin:0}.left-ui{top:83px;left:9px;gap:8px}.quest-bubble{max-width:212px;padding:4px 7px 4px 4px;gap:5px}.quest-avatar{width:42px}.quest-indicator{left:36px;width:19px;height:19px;font-size:13px}.quest-bubble small{font-size:9px}.quest-bubble strong{font-size:14px}.quest-bubble #questBrief{font-size:10px}.quest-caret{font-size:17px}.quick-actions{gap:6px}.mini{min-width:55px;padding:4px 6px}.mini span{font-size:19px}.mini small{font-size:9px}.zone-label{top:144px;left:auto;right:9px;transform:none;font-size:10px;padding:5px 8px}.map-tools{right:8px;bottom:90px;gap:7px}.round{width:35px;height:35px;font-size:22px}.save-status{font-size:9px;padding:3px 5px}.dock{gap:4px;padding:5px;bottom:max(8px,env(safe-area-inset-bottom));border-radius:20px;width:max-content}.dock button{min-width:60px;height:57px;padding:3px 5px;font-size:11px;border-radius:14px}.dock-icon{font-size:24px;line-height:28px}.panel{top:auto;right:7px;left:7px;bottom:80px;width:auto;max-width:none;max-height:58dvh;border-radius:20px}.panel-header{padding:10px 13px}.panel-header h2{font-size:20px}.panel-body{padding:10px}.item-art{width:69px}.hero-pet{height:136px}.hero-pet .sprite{width:120px}.placement{bottom:80px;max-width:calc(100% - 55px);white-space:normal;padding:7px;gap:5px;left:7px;transform:none}.placement span{font-size:12px;flex:1}.placement button{padding:5px 7px;font-size:11px}#toast{bottom:155px}}
+@media(max-width:370px){.resource{padding-right:4px}.resource-icon{width:19px;height:19px}.brand{font-size:15px}.mascot{width:44px}.profile{height:55px}.dock button{min-width:54px}.resource{font-size:12px}}
+/* Larger habitats and their illustrated upgrade previews */
+.white-pom{background-image:url('assets/white-pom.png');background-size:contain;background-position:center!important;background-repeat:no-repeat}
+.habitat-sprite{background-image:url('assets/habitat-upgrades.webp');background-size:400% 400%;background-repeat:no-repeat;aspect-ratio:1;width:100%;flex-shrink:0}
+.habitat-hero{height:190px;border:1px solid #d5d9af;background:radial-gradient(ellipse at 50% 80%,#d4e4b3,#edf1d7 58%,#fff4de);position:relative;display:grid;place-items:center;border-radius:16px;overflow:hidden}
+.habitat-hero>.habitat-sprite,.habitat-hero>.building-sprite{width:185px;max-width:100%;height:185px}
+.habitat-hero .hero-name{position:absolute;right:9px;bottom:7px;background:#fff6e7e8;padding:5px 10px;border-radius:16px;font-size:12px}
+.next-upgrade .item-art{width:93px;overflow:hidden}
+.audio-label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#966c59;margin:9px 0 17px}.audio-label input{accent-color:#d7779b;width:100%;cursor:pointer}
+@media(max-width:650px){.habitat-hero{height:155px}.habitat-hero>.habitat-sprite,.habitat-hero>.building-sprite{width:155px;height:155px}.next-upgrade .item-art{width:76px}}
+.habitat-sprite{aspect-ratio:4/3}
+.habitat-hero>.habitat-sprite{width:235px;height:auto}
+@media(max-width:650px){.habitat-hero>.habitat-sprite{width:190px;height:auto}}
+/* Axolotl morph collection and undistorted sprite artwork */
+.axmorph1{background-image:url('assets/axolotl-morphs-1.png');background-size:400% 300%}
+.axmorph2{background-image:url('assets/axolotl-morphs-2.png');background-size:400% 300%}
+.hero-animal-canvas{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.morph-note{font-size:12px!important;line-height:1.4!important;color:#916757;background:#f3ead7;padding:8px;border-radius:9px}
+.morph-group{font-size:12px;margin:11px 0 6px;color:#9c6f59;text-transform:none}
+.morph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0 13px}
+.morph-card{overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;border:1px solid #e4bea2;background:#fffaf0;border-radius:11px;padding:5px}
+.morph-card .item-art{width:100%;aspect-ratio:1;margin-bottom:3px}
+.morph-card small{font-size:11px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.morph-card .morph-unlock{font-size:9px;color:#8c765f}
+.morph-card.unknown .item-art{filter:grayscale(.95);opacity:.55}
+@media(prefers-reduced-motion:reduce){.hero-pet .sprite{animation:none}}
+
+.gold-axolotl{background-image:url('assets/gold-axolotl.png');background-size:contain;background-position:center!important;background-repeat:no-repeat}
+
+/* Petalveil and its nursery */
+.axobun-base{background-image:url('assets/axobun-strawberry.png');background-size:contain;background-position:center!important;background-repeat:no-repeat}
+.axobun-variants{background-image:url('assets/axobun-variants.png');background-size:200% 100%;background-repeat:no-repeat}
+.magic-building{background-image:url('assets/petalveil-buildings.png');background-size:300% 200%;background-repeat:no-repeat;aspect-ratio:1;width:100%;flex-shrink:0}
+.habitat-hero>.magic-building{width:210px;max-width:100%;height:auto}
+.magical-nursery-hero,.portal-hero{height:194px;width:100%;background:radial-gradient(ellipse at 50% 76%,#e9efcb,#f2dff3 59%,#fcf0df);border:1px solid #d9b8dd;border-radius:16px;display:grid;place-items:center;overflow:hidden}
+.magical-nursery-hero .magic-building{width:210px;max-width:100%}
+.portal-hero .building-sprite{width:175px;max-width:100%;height:auto}
+.nursery-title{display:flex;align-items:center;justify-content:space-between;margin:12px 0 5px;gap:6px}
+.nursery-title strong{font-family:Georgia,serif;font-size:23px;color:#986698}
+.hybrid-match{display:flex;gap:12px;align-items:center;justify-content:center;margin:10px 0 0}
+.parent-art{background:#fff8ec;border:1px solid #e1bdcf;border-radius:16px;width:96px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.parent-art .sprite{width:100%;height:auto}.parent-art span{font-size:40px}
+.match-heart{font-size:26px;color:#dc8cb5}.hybrid-arrow{text-align:center;color:#bb86d8;font-size:24px;line-height:1.1}
+.hybrid-preview{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:16px;background:linear-gradient(145deg,#f7e5f0,#f9f3d9);padding:8px;border:1px solid #e5c3d6}
+.hybrid-preview .sprite{width:108px}.hybrid-preview div:last-child{display:flex;flex-direction:column;gap:3px}.hybrid-preview small{font-size:12px;color:#895f72}
+.hybrid-colours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+.hybrid-colours>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:#fffbf3;border:1px solid #e9d1d7;padding:5px;border-radius:12px}
+.hybrid-colours .sprite{width:100%}.hybrid-colours small{font-size:11px;font-weight:700}.hybrid-colours span{font-size:11px;color:#986898}
+.portal-btn{background:linear-gradient(140deg,#fff5ec,#f0d9f4)}
+.magic-zone .zone-label{background:#6e608ebd}.magic-zone .panel-header{background:linear-gradient(135deg,#e8d7f1,#f3d2d8);border-bottom-color:#d3b6d2}
+.magic-zone .panel{border-color:#ae86b1;background:linear-gradient(160deg,#fff8eb,#f1e2f5)}
+@media(max-width:650px){.habitat-hero>.magic-building{width:160px}.magical-nursery-hero{height:150px}.magical-nursery-hero .magic-building{width:170px}.parent-art{width:78px}.hybrid-preview .sprite{width:90px}.portal-hero{height:145px}.portal-hero .building-sprite{width:147px}}
+
+ /* Illustrated Petal Paws UI atlas; no system emoji fonts. */
+.ui-icon{display:inline-block;flex-shrink:0;width:26px;height:26px;background-image:url('assets/game-icons.png');background-size:500% 400%;background-repeat:no-repeat;background-color:transparent;border:0;box-shadow:none;text-shadow:none;vertical-align:middle;line-height:1;position:relative}
+.ui-coin{background-position:0% 0.000000%}
+.ui-star{background-position:25% 0.000000%}
+.ui-wood{background-position:50% 0.000000%}
+.ui-gear{background-position:75% 0.000000%}
+.ui-book{background-position:100% 0.000000%}
+.ui-tree{background-position:0% 33.333333%}
+.ui-portal{background-position:25% 33.333333%}
+.ui-home{background-position:50% 33.333333%}
+.ui-hammer{background-position:75% 33.333333%}
+.ui-tulip{background-position:100% 33.333333%}
+.ui-paw{background-position:0% 66.666667%}
+.ui-hearts{background-position:25% 66.666667%}
+.ui-lettuce{background-position:50% 66.666667%}
+.ui-bone{background-position:75% 66.666667%}
+.ui-seed{background-position:100% 66.666667%}
+.ui-worm{background-position:0% 100.000000%}
+.ui-heart{background-position:25% 100.000000%}
+.ui-teddy{background-position:50% 100.000000%}
+.ui-bubbles{background-position:75% 100.000000%}
+.ui-path{background-position:100% 100.000000%}
+
+.resource .ui-icon{width:31px;height:31px;border-radius:0}
+.settings .ui-icon{width:35px;height:35px}
+.mini .quick-icon{width:38px;height:38px}
+.dock .dock-icon{width:42px;height:42px;line-height:1;filter:drop-shadow(0 2px 1px #9e634533)}
+.animal-menu-icon{display:inline-block;flex-shrink:0;background-image:url('assets/animals.png');background-size:400% 300%;background-position:100% 0%;background-repeat:no-repeat}
+.zone-label{display:flex;align-items:center;gap:4px}.zone-label .zone-icon{width:18px;height:18px}
+.inline-icon{width:1.42em;height:1.42em;margin:0 1px;vertical-align:-.33em}
+.collection-icon{width:27px;height:27px}
+.path-icon{width:100%;height:auto;aspect-ratio:1}
+.care-grid button .care-icon{width:43px;height:43px}
+.match-icon{width:38px;height:38px}.match-spark{width:22px;height:22px}
+.hearts.ui-icon{width:42px;height:42px}
+.control-icon{display:inline-block;position:relative;width:21px;height:21px;vertical-align:middle;flex-shrink:0;color:#946348}
+.control-plus::before,.control-minus::before,.control-plus::after,.control-close::before,.control-close::after{content:'';position:absolute;left:3px;right:3px;top:9px;height:2.4px;border-radius:3px;background:currentColor}
+.control-plus::after{transform:rotate(90deg)}
+.control-close::before{transform:rotate(45deg)}.control-close::after{transform:rotate(-45deg)}
+.control-center{border:2px solid currentColor;border-radius:50%;width:19px;height:19px}
+.control-center::before,.control-center::after{content:'';position:absolute;background:currentColor;border-radius:3px}
+.control-center::before{width:2px;height:23px;left:6.5px;top:-4px}
+.control-center::after{height:2px;width:23px;top:6.5px;left:-4px}
+.control-rotate{border:2px solid currentColor;border-left-color:transparent;border-radius:50%;width:15px;height:15px;margin:0 3px 1px 0}
+.control-rotate::after{content:'';position:absolute;left:-3px;top:-2px;border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:5px solid currentColor;transform:rotate(-45deg)}
+.control-chevron{width:9px;height:9px;border-top:2px solid #b87972;border-right:2px solid #b87972;transform:rotate(45deg);flex-shrink:0;margin-right:3px}
+.quest-done::after,.save-status[data-status="ok"]::before{content:'';display:inline-block;width:6px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);border-radius:1px}
+.save-status[data-status="ok"]::before{width:4px;height:7px;margin:0 5px 1px 0;vertical-align:middle}
+.save-status[data-status="blocked"]{background:#a75e5ee8}
+@media(max-width:650px){
+ .resource .ui-icon{width:24px;height:24px}.settings .ui-icon{width:27px;height:27px}
+ .mini .quick-icon{width:31px;height:31px}.dock .dock-icon{width:34px;height:34px}
+ .care-grid button .care-icon{width:37px;height:37px}.zone-label .zone-icon{width:14px;height:14px}
+ .control-icon{transform:scale(.9)}.control-chevron{transform:rotate(45deg)}
+}
+@media(max-width:360px){.resource .ui-icon{width:20px;height:20px}.dock .dock-icon{width:30px;height:30px}}
+
+.hearts.ui-icon{position:absolute}
+
+.ui-bubbles{clip-path:inset(0 8% 0 0)}
+
+/* Woodland wildlife: original natural and snowy sprite atlases. */
+.wild-animal{background-image:url('assets/wildlife.png');background-size:400% 200%;background-repeat:no-repeat}
+.lion-animal{background-image:url('assets/lions.png');background-size:200% 200%;background-repeat:no-repeat}
+.wildhabA{background-image:url('assets/wild-habitats-a.png');background-size:500% 200%;background-repeat:no-repeat}
+.wildhabB{background-image:url('assets/wild-habitats-b.png');background-size:500% 200%;background-repeat:no-repeat}
+
+.wildhabA,.wildhabB{aspect-ratio:1}
+.habitat-hero>.wildhabA,.habitat-hero>.wildhabB{width:185px;height:auto}
+@media(max-width:650px){.habitat-hero>.wildhabA,.habitat-hero>.wildhabB{width:155px}}
+
+/* Young animals have their own resting and cuddling silhouettes. */
+.babyPets{background-image:url('assets/babies-pets.png');background-size:300% 200%}
+.babyAxolotl{background-image:url('assets/babies-axolotl.png');background-size:300% 200%}
+.babyBirdAxobun{background-image:url('assets/babies-birds-axobun.png');background-size:300% 200%}
+.babyWild{background-image:url('assets/babies-wildlife.png');background-size:400% 200%}
+.hero-pet .baby-art{animation:none}
+
+/* Original Spongleboop family and five magical moss-grove stages. */
+.spongle-art{background-image:url('assets/spongleboops.png');background-size:300% 100%;background-repeat:no-repeat}
+.spongle-habitat{background-image:url('assets/spongleboop-groves.png');background-size:300% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.habitat-hero>.spongle-habitat{width:185px;height:auto}
+@media(max-width:650px){.habitat-hero>.spongle-habitat{width:155px}}
+
+/* Meadow residents: distinct adult and curled baby sprites, five habitat stages. */
+.meadow-animal{background-image:url('assets/meadow-animals.png');background-size:400% 200%;background-repeat:no-repeat}
+.babyMeadow{background-image:url('assets/meadow-babies.png');background-size:400% 200%;background-repeat:no-repeat}
+.meadowHabA{background-image:url('assets/meadow-habitats-a.webp');background-size:500% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.meadowHabB{background-image:url('assets/meadow-habitats-b.png');background-size:500% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.habitat-hero>.meadowHabA,.habitat-hero>.meadowHabB{width:185px;height:auto}
+@media(max-width:650px){.habitat-hero>.meadowHabA,.habitat-hero>.meadowHabB{width:155px}}
+
+/* Cat and coastal animals have distinct adult and baby atlases. */
+.coast-animal{background-image:url('assets/coast-animals.png');background-size:400% 300%;background-repeat:no-repeat}
+.babyCoast{background-image:url('assets/coast-babies.png');background-size:400% 300%;background-repeat:no-repeat}
+.catHabA{background-image:url('assets/cat-habitats-a.webp');background-size:500% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.catHabB{background-image:url('assets/cat-habitats-b.png');background-size:500% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.sealHab{background-image:var(--seal-atlas,url('assets/seal-coves.png'));background-size:300% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.habitat-hero>.catHabA,.habitat-hero>.catHabB,.habitat-hero>.sealHab{width:185px;height:auto}
+@media(max-width:650px){.habitat-hero>.catHabA,.habitat-hero>.catHabB,.habitat-hero>.sealHab{width:155px}}
+.ui-fish{background-image:none;position:relative}
+.ui-fish::before{content:'';position:absolute;inset:23% 8%;background:linear-gradient(155deg,#9ce0df,#4b9eaa 68%,#367c95);clip-path:polygon(100% 50%,75% 9%,50% 9%,27% 36%,0 0,0 100%,27% 64%,50% 91%,75% 91%)}
+.ui-fish::after{content:'';position:absolute;left:70%;top:40%;width:8%;height:8%;background:#345269;border-radius:50%}
+
+/* Habitat dimensions and growing capacity are shown side by side. */
+.habitat-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.habitat-stats>div{display:flex;flex-direction:column;gap:3px;background:#f0eddb;border:1px solid #ded7b9;border-radius:12px;padding:9px 10px}
+.habitat-stats small{font-size:12px;color:#836f60}.habitat-stats strong{font-size:15px;color:#695447}
+
+/* A close-up, touch-first petting game using the existing sanctuary artwork. */
+.petting-dialog{border:3px solid #bb896a;border-radius:26px;padding:0;width:min(94vw,546px);max-height:calc(100dvh - 24px);overflow:auto;background:linear-gradient(155deg,#fff9e9,#fce7d9);color:var(--ink);box-shadow:inset 0 0 0 3px #fff8e8,0 20px 65px #273b2a75;scrollbar-color:#db9db0 #f8e4d5}
+.petting-dialog::backdrop{background:#283b2d98;backdrop-filter:blur(4px)}
+.petting-header{padding:15px 18px 13px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#f8dbc8,#efd0b5);border-bottom:1px solid #debc9f;gap:10px}
+.petting-header h2{font:700 25px/1.15 Georgia,serif;color:#98545b;margin:0;overflow-wrap:anywhere}
+.petting-subtitle{display:block;font-size:13px;margin-top:4px;color:#896455}
+.petting-close{flex:none;width:35px;height:35px;display:grid;place-items:center}
+.petting-body{padding:15px 18px 18px;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.petting-instruction{font-size:15px;line-height:1.35;text-align:center;font-weight:600;margin:0;color:#825f51}
+.petting-stage{position:relative;width:100%;max-width:min(100%,65dvh,500px);aspect-ratio:4/3;align-self:center;overflow:hidden;border-radius:20px;border:1px solid #cdd1ae;isolation:isolate;background:radial-gradient(ellipse at 50% 82%,#baca97 0%,#dfe8bd 48%,#fff4dc 100%);touch-action:none;user-select:none;-webkit-user-select:none}
+.petting-stage[data-biome="water"]{background:radial-gradient(ellipse at 50% 82%,#94cbd0,#d2e6d8 52%,#fff0d9);border-color:#9ecac6}
+.petting-stage[data-biome="magic"]{background:radial-gradient(ellipse at 50% 82%,#c2b6dd,#e5daec 52%,#f9eced);border-color:#c6b1d7}
+.petting-habitat{position:absolute;inset:0;display:grid;place-items:center;opacity:.20;filter:blur(2.2px);pointer-events:none;transform:scale(1.18)}
+.petting-habitat>.habitat-sprite,.petting-habitat>.building-sprite,.petting-habitat>.magic-building{width:100%;max-width:none;height:auto;aspect-ratio:1;align-self:center}
+.petting-ground{position:absolute;left:13%;right:13%;bottom:7%;height:20%;border-radius:50%;background:radial-gradient(ellipse,#56724c44 0%,#56724c20 45%,transparent 72%);pointer-events:none}
+.petting-stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none;animation:petting-appear .24s ease-out}
+.petting-stage canvas:active{cursor:grabbing}
+.petting-stage canvas:focus-visible{outline:3px solid #d86b92;outline-offset:-5px;border-radius:18px}
+.petting-effects{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petting-heart.ui-icon{position:absolute;width:40px;height:40px;filter:drop-shadow(0 2px 3px #9d526447);animation:petting-heart-rise 1.05s ease-out forwards}
+.petting-heart-big.ui-icon{width:54px;height:54px}
+@keyframes petting-heart-rise{0%{opacity:.25;transform:translate(-50%,-35%) scale(.65)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}100%{opacity:0;transform:translate(calc(-50% + var(--heart-sway,0px)),-170%) scale(.85)}}
+@keyframes petting-appear{from{opacity:.15;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.petting-loading{position:absolute;inset:0;display:grid;place-items:center;background:#fff4e1b0;text-align:center;padding:16px;color:#8d6554;font-size:14px;pointer-events:none}
+.petting-meter-label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;margin-top:4px}
+.petting-meter-label>span{display:flex;align-items:center;gap:6px}
+.petting-meter-label .ui-icon{width:25px;height:25px}
+.petting-meter-label strong{font-size:16px;font-variant-numeric:tabular-nums;color:#a05270}
+.petting-meter{height:24px;border:1px solid #cf9a9c;border-radius:30px;padding:3px;background:#f5dacc;box-shadow:inset 0 2px 4px #a06d5925;overflow:hidden}
+.petting-meter>div{width:0;height:100%;background:linear-gradient(180deg,#ffbbd3,#dc779d);border:1px solid #d1789a;border-radius:30px;transition:width .12s ease-out;box-shadow:inset 0 2px 0 #ffdfed98}
+.petting-keyboard{font-size:12px;color:#9a7769;text-align:center;margin:0}
+.petting-result{padding:11px;border:1px solid #ddd7ae;border-radius:15px;background:linear-gradient(180deg,#fff9df,#edf0d5);text-align:center;color:#547348}
+.petting-result>strong{font-family:Georgia,serif;font-size:19px}
+.petting-rewards{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.petting-rewards span{display:inline-flex;align-items:center;gap:4px;font-size:13px}
+.petting-rewards .ui-icon{width:22px;height:22px}
+.petting-done{min-height:42px;font-size:15px}
+@media(max-width:650px){.petting-dialog{border-radius:21px;width:min(94vw,490px)}.petting-header{padding:12px 14px 10px}.petting-header h2{font-size:22px}.petting-body{padding:12px;gap:9px}.petting-keyboard{font-size:11px}.petting-heart.ui-icon{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.petting-stage canvas{animation:none}.petting-heart.ui-icon{animation:petting-heart-reduced .5s linear forwards}.petting-meter>div{transition:none}@keyframes petting-heart-reduced{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}}
+
+/* Owner's wardrobe — a large live preview and independently selectable traits. */
+.owner-portrait{height:auto;aspect-ratio:1;object-fit:contain;background:radial-gradient(circle at 50% 45%,#fff5e6,#f3d2d9);flex:none}
+.panel.owner-editor{top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,-50%);width:min(900px,94vw);max-width:none;max-height:min(90dvh,790px);height:auto;z-index:9;box-shadow:0 0 0 100vmax #2a382d75,inset 0 0 0 3px #fff8e8,0 18px 54px #34413275;border-radius:25px}
+.owner-editor .panel-header{padding:15px 19px;background:linear-gradient(110deg,#f7d6c6,#f6d2df)}
+.owner-editor .panel-body{display:flex;flex-direction:column;min-height:0;padding:16px;overflow:hidden;gap:12px}
+.owner-editor-layout{display:grid;grid-template-columns:minmax(210px,.85fr) minmax(280px,1.3fr);min-height:0;gap:18px;flex:1}
+.owner-preview-column{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;padding:0 4px}
+.owner-preview-stage{width:100%;aspect-ratio:4/5;max-height:440px;isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #d2c8a6;border-radius:22px;background:radial-gradient(ellipse at 50% 80%,#d8e6ba,#e8ebcf 48%,#fff2da 92%);box-shadow:inset 0 0 30px #fff5dc88}
+.owner-preview-stage:before{content:"";position:absolute;inset:6%;border:1px solid #fff8e0;border-radius:50%;opacity:.65;pointer-events:none}
+.owner-preview-pedestal{position:absolute;bottom:5%;left:14%;width:72%;height:12%;border-radius:50%;background:radial-gradient(ellipse,#6d89543d 0%,#6d895421 48%,transparent 72%)}
+.owner-preview-stage canvas{position:relative;width:100%;height:100%;object-fit:contain;max-height:100%;filter:drop-shadow(0 4px 3px #92735f1c)}
+.owner-preview-name{font:700 22px Georgia,serif;color:#945b65;text-align:center;overflow-wrap:anywhere}
+.owner-find{font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px}
+.owner-find .control-icon{width:18px;height:18px}
+.owner-editor-choices{min-width:0;display:flex;flex-direction:column;min-height:0;max-height:min(65dvh,560px);border:1px solid #e9cbb8;border-radius:18px;overflow:hidden;background:#fff7eb}
+.owner-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px;background:#fae2df;border-bottom:1px solid #ebc6c7;flex:none}
+.owner-tabs button{border:1px solid transparent;border-radius:11px;padding:10px 5px;background:none;font-size:13px;line-height:1.1;font-weight:700;color:#9b6c68;white-space:normal;min-height:42px}
+.owner-tabs button[aria-pressed="true"]{background:#fff8ed;border-color:#dba6ab;box-shadow:0 2px 5px #bf8a8422;color:#9b536c}
+.owner-controls{padding:12px;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-color:#e4b0be #fff2e3}
+.owner-controls h3{font-size:16px;margin:0 0 9px;color:#845948}
+.owner-controls h3:not(:first-child){margin-top:17px}
+.owner-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.owner-swatch{background:#fffaf1;border:1px solid #ead6c5;border-radius:11px;padding:7px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:58px;font-size:11px;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.owner-swatch i{width:29px;height:29px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 2px #ffffff54,0 1px 2px #75442b2c;border:1px solid #9c766448;display:block}
+.owner-swatch i.signature-swatch{background:conic-gradient(#d98fa8,#aa93c5,#84a98a,#87aecf,#d9ba8c,#d98fa8)}
+.owner-option[aria-pressed="true"],.owner-swatch[aria-pressed="true"]{background:#fce4e9;border-color:#d78aa2;box-shadow:inset 0 0 0 1px #d78aa2;color:#925365}
+.owner-option-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.owner-option{background:#fff9ec;border:1px solid #ead6c5;border-radius:12px;padding:3px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;overflow:hidden;font-size:12px;line-height:1.2}
+.owner-option canvas{display:block;width:100%;height:auto;max-height:122px;aspect-ratio:auto;object-fit:contain}
+.owner-editor-footer{display:flex;gap:9px;align-items:center;justify-content:flex-end;flex:none}
+.owner-editor-footer .owner-save{min-height:44px;flex:1;max-width:300px;font-size:15px}
+.owner-reset{min-height:44px;padding:8px 16px}
+.owner-form-label{display:block;margin:8px 0 5px;font-size:14px;color:#945d55}
+.owner-controls .form-text{width:100%;margin-bottom:8px;font-size:16px}
+.owner-companion{margin-top:12px;padding:9px;display:flex;align-items:center;gap:8px;border:1px solid #e6c3bb;background:#fff0e1;border-radius:14px}
+.owner-companion .sprite{width:86px;height:86px;flex:none}
+.owner-companion small{display:block;color:#957668;font-weight:500;font-size:12px}
+@media(max-width:650px){
+ .panel.owner-editor{width:calc(100vw - 14px);max-height:94dvh;top:50%;bottom:auto;border-radius:20px}
+ .owner-editor .panel-header{padding:10px 12px}
+ .owner-editor .panel-body{padding:9px;gap:7px}
+ .owner-editor-layout{display:flex;flex-direction:column;gap:7px}
+ .owner-preview-column{display:grid;grid-template-columns:minmax(120px,1fr) minmax(100px,.70fr);grid-template-rows:auto auto;gap:6px;align-items:center;flex:none;padding:0}
+ .owner-preview-stage{grid-row:1/3;width:100%;height:min(26dvh,210px);aspect-ratio:auto;max-height:210px}
+ .owner-preview-name{grid-column:2;font-size:19px;align-self:end}
+ .owner-find{grid-column:2;align-self:start;font-size:12px;min-height:40px;padding:7px}
+ .owner-editor-choices{max-height:min(45dvh,420px);min-height:0;flex:1}
+ .owner-controls{padding:9px;min-height:0}
+ .owner-tabs{padding:4px;gap:2px}.owner-tabs button{min-height:38px;padding:6px 2px;font-size:12px}
+ .owner-swatches{gap:5px}.owner-swatch{min-height:56px;font-size:11px}
+ .owner-option canvas{max-height:106px}.owner-option{font-size:12px}
+ .owner-editor-footer .owner-save{max-width:none}
+}
+@media(max-height:620px) and (min-width:651px){.owner-preview-stage{max-height:55dvh}.owner-editor .panel-body{padding:9px}.owner-editor-choices{max-height:63dvh}.owner-editor-footer .owner-save,.owner-reset{min-height:36px}}
+
+/* Sanctuary team and progression */
+.team-dock-portrait{display:block;border-radius:50%;background:radial-gradient(circle,#fff8de,#e3d9bb);object-fit:contain}
+#teamCount{font-size:10px;color:#805e54;font-weight:700}
+.staff-summary{display:flex;align-items:center;justify-content:space-between;padding:12px;background:linear-gradient(120deg,#edf2db,#f8efda);border:1px solid #cdd9b5;border-radius:13px;margin-bottom:12px;gap:6px}
+.staff-summary strong{font-size:16px;color:#55784b}
+.staff-card{padding:10px;border:1px solid #ddba9f;border-radius:16px;background:#fffbef;margin:10px 0}
+.staff-card.locked{background:#f5ecde}
+.staff-card-head{display:flex;gap:12px;align-items:center}
+.staff-portrait{display:block;flex:none;width:94px;height:106px;border-radius:12px;background:radial-gradient(ellipse at 50% 73%,#e2ebcf,#fff1d8);object-fit:contain}
+.staff-card.locked .staff-portrait{filter:saturate(.45);opacity:.72}
+.staff-card-head>div{min-width:0;flex:1}
+.staff-name{font:bold 20px Georgia,serif;color:#9b5864;display:block;margin-bottom:3px}
+.staff-role{display:block;font-size:13px;color:#886752;margin-bottom:8px}
+.staff-status{display:inline-block;font-size:12px;font-weight:800;background:#e6edda;border-radius:10px;padding:4px 8px;color:#52744d}
+.staff-status.away{background:#f0e1f8;color:#8a599a}.staff-status.locked{background:#eaddcc;color:#8e715d}
+.staff-action{margin-top:10px}
+.staff-mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.staff-mission-grid button{padding:9px 6px;font-size:12px;min-height:74px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;line-height:1.2;text-align:center}
+.staff-mission-grid button strong{font-size:13px;color:#8f4a60}
+.staff-mission-grid button small{font-size:11px;color:#806354}
+.staff-trip{padding:9px 10px;background:#f5eaf8;border:1px solid #ddc6e7;border-radius:10px;margin-top:9px}
+.staff-trip .countdown{font-size:15px;font-weight:800;color:#9269a3}
+.staff-last{font-size:12px;color:#608158;margin-top:6px}
+.staff-requirement{font-size:12px;font-weight:700;color:#628157}
+.staff-requirement.missing,.progress-locked{color:#a67458}
+.progress-card.locked{background:#f3ebdd}.progress-card.locked .item-art{opacity:.65;filter:saturate(.55)}
+.progress-level{color:#946850;font-size:12px;font-weight:700}
+.progress-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.choices .locked-choice{background:#eee4d7;color:#a28d7d}
+@media(max-width:650px){.dock{width:calc(100% - 12px);gap:3px;padding:4px}.dock button{flex:1;min-width:0;padding:3px 2px;font-size:10px}.dock .dock-icon{width:32px;height:32px}.team-dock-portrait{width:32px;height:32px}#teamCount{font-size:9px}.staff-portrait{width:80px;height:94px}}
+@media(max-width:360px){.dock .dock-icon{width:28px;height:28px}.dock button{font-size:9px}}
+
+/* Nursery supplies, clinic and construction */
+.care-atlas{display:inline-block;flex:none;background-image:url('assets/sanctuary-care.png');background-size:200% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.clinic-art{background-position:0 0}.vet-art{background-position:100% 0}.milk-art{background-position:0 100%}.vitamins-art{background-position:100% 100%}
+.vet-btn{position:relative}.vet-btn b{color:#ae526d;background:#ffebed;border-radius:8px;padding:2px 4px;font-size:10px}
+.care-inventory{display:flex;gap:6px;flex-wrap:wrap;padding:7px 0;margin:5px 0}
+.supply-token{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;background:#fff4e2;border:1px solid #e3c5a6;border-radius:9px;font-size:12px;line-height:1.15;white-space:nowrap}
+.supply-token b{font-variant-numeric:tabular-nums}
+.supply-art{width:23px;height:23px;display:inline-block;flex:none;vertical-align:middle;object-fit:contain}
+.supply-art.clay-art{background:linear-gradient(145deg,#e5ae82,#b76f52);border:1px solid #9e674c;border-radius:35% 45% 25% 35%;height:16px;box-shadow:inset 0 2px 0 #f5c8a0}
+.supply-art.stone-art{background:linear-gradient(135deg,#dfded2,#8c9290);border:1px solid #8c9290;clip-path:polygon(17% 6%,71% 2%,100% 43%,83% 94%,24% 100%,0 58%);height:19px}
+.supply-art.metal-art{background:linear-gradient(145deg,#f7f5e7,#99a8ad 63%,#6d828a);border:1px solid #859499;clip-path:polygon(17% 12%,86% 12%,100% 81%,0 81%);height:19px}
+.trip-supplies{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px}
+.trip-supplies .supply-art{width:16px;height:16px}.trip-supplies .supply-token{padding:2px 3px;font-size:10px;gap:2px}
+.staff-status.busy{background:#f4e4c6;color:#91683f}
+.care-hero{display:flex;align-items:center;gap:12px;background:linear-gradient(140deg,#e5efda,#fff1dd);border:1px solid #cbd6b6;border-radius:16px;padding:10px;margin:0 0 11px}
+.care-hero .vet-art{width:100px;height:118px;background-size:200% 200%;border-radius:12px}
+.care-hero .clinic-art{width:104px;height:104px}
+.care-hero h3{margin:0;color:#597d69;font:700 21px Georgia,serif}
+.care-hero p{margin:5px 0;font-size:13px}
+.health-badge{display:inline-block;font-size:11px;padding:3px 7px;margin:4px 0;border-radius:12px;background:#e3efda;color:#598255;font-weight:700}
+.health-badge.unwell{background:#f8dfd9;color:#ab6170}.health-badge.treating{background:#e0e9f2;color:#557894}
+.patient-card,.nursery-card,.construction-card{border:1px solid #e1bea6;background:#fffbef;border-radius:14px;padding:10px;margin:9px 0}
+.patient-card .item,.nursery-card .item,.construction-card .item{padding:0;border:0;margin:0;background:transparent}
+.boost-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.boost-grid button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:6px;font-size:12px}
+.boost-grid .supply-art{width:25px;height:25px}
+.boost-grid small{display:block;font-weight:500;font-size:11px}
+.nursery-card .countdown,.construction-card .countdown{font-weight:800;font-size:17px}
+.care-timer{margin:6px 0;font-variant-numeric:tabular-nums}
+.grow-card{background:#f9e5ed;border:1px solid #e4b6ca;border-radius:13px;padding:11px;margin:12px 0}
+.grow-card p{font-size:13px;margin:4px 0 8px}
+.grow-card .choices{margin:4px 0;display:flex}
+.grow-card .choices button{flex:1}
+.care-progress{background:#eadcc7;border-radius:10px;overflow:hidden;height:10px;margin:7px 0}
+.care-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9dc9a1,#77a88a);border-radius:10px;transition:width .3s}
+@media(max-width:650px){.vet-btn{min-width:55px}.left-ui .quick-actions{gap:4px}.left-ui .mini{min-width:50px;padding:4px}.zone-label{top:204px}.care-hero .vet-art{width:84px;height:92px}.care-hero .clinic-art{width:84px;height:84px}}
+@media(max-width:370px){.zone-label{top:199px}.left-ui .mini{min-width:46px}.left-ui .mini small{font-size:9px}}
+
+/* Soft sponge and scrub game, alongside the petting mini-game. */
+.clean-sponge{display:inline-block;width:27px;height:19px;flex:none;vertical-align:middle;position:relative;border:1.4px solid #bb8b49;border-radius:6px;background:radial-gradient(ellipse 2px 1.7px at 22% 25%,#bb8b4d 96%,transparent),radial-gradient(ellipse 2.6px 1.9px at 62% 38%,#c89b56 96%,transparent),radial-gradient(ellipse 1.6px 1.4px at 82% 18%,#c69a56 96%,transparent),radial-gradient(ellipse 1.7px 1.4px at 36% 61%,#c69a56 96%,transparent),linear-gradient(#fff6b4,#e7b75d);box-shadow:inset 0 -4px 0 #92b883,0 1px 2px #7558402b;transform:rotate(-10deg)}
+.cleaning-notice{display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,#fef8e0,#f0ecd1);border:1px solid #ddcba1;border-radius:13px;padding:10px 11px;margin:10px 0;color:#795e4c}
+.cleaning-notice>div{flex:1;min-width:0}.cleaning-notice strong{display:block;color:#80613c;font-size:14px}.cleaning-notice small{display:block;font-size:12px;margin-top:3px}.cleaning-notice .primary{flex:none}.cleaning-notice .clean-sponge{width:30px;height:22px}
+.cleaning-stage{background:radial-gradient(ellipse at 50% 70%,#c6d4a4,#e1ead0 60%,#fff4df);max-width:min(100%,67dvh,500px)}
+.cleaning-stage[data-biome="water"]{background:radial-gradient(ellipse at 50% 78%,#9bcfd3,#d8ece0 55%,#fff0d9)}
+.cleaning-stage[data-biome="magic"]{background:radial-gradient(ellipse at 50% 78%,#c4b7df,#eae2ee 55%,#f9eced)}
+.cleaning-stage canvas{cursor:grab}.cleaning-stage canvas:active{cursor:grabbing}
+.cleaning-meter>div{background:linear-gradient(#c9e6a7,#87b985);border-color:#83ae78;box-shadow:inset 0 2px 0 #e7f3d8}
+.cleaning-bubble{position:absolute;border:1px solid #fdfdf8b5;background:radial-gradient(circle at 28% 26%,#fff 0 11%,#d9f5f461 16%,#ecfff44a 53%,#a8e0dc92 73%,#fff8);border-radius:50%;width:18px;height:18px;box-shadow:0 0 7px #fbfff5aa;animation:cleaning-bubble .75s ease-out forwards}
+@keyframes cleaning-bubble{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}20%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--bubble-drift,0px)),-180%) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.cleaning-bubble{animation:cleaning-bubble .25s linear forwards}}
+/* Dr. Clover's toy-like medicine puzzle. */
+.syringe-dialog{max-width:540px}
+.syringe-patient{display:flex;align-items:center;gap:13px;padding:7px 12px;border:1px solid #d1dec1;border-radius:16px;background:linear-gradient(145deg,#e6f0da,#fff5e4)}
+.syringe-patient .item-art{width:80px;height:80px;min-width:80px;display:grid;place-items:center}
+.syringe-patient .vet-art{width:80px;height:80px}.syringe-patient p{font-size:15px;font-weight:650;color:#57775f;line-height:1.35;margin:0}
+.syringe-stage{padding:16px 18px 16px;border-radius:19px;background:radial-gradient(ellipse at 50% 35%,#f8ffef,#e1edd9 65%,#d7e8d9);border:1px solid #c8d8bc;color:#547661;overflow:hidden}
+.syringe-target-label{display:flex;align-items:center;gap:7px;justify-content:center;font-weight:700;font-size:14px}
+.syringe-target-label i{width:18px;height:12px;border:2px dashed #659b75;background:#bde3b5;border-radius:3px}
+.syringe-track{height:110px;position:relative;margin:10px 76px 10px 26px;cursor:ew-resize;touch-action:none;--fill:0%;--target:50%;--band:10%;user-select:none}
+.syringe-barrel{position:absolute;top:25px;left:0;right:0;height:60px;background:linear-gradient(#fffef7d9,#e2f2efe6 37%,#ffffffb8);border:2px solid #8fada3;border-radius:12px 7px 7px 12px;box-shadow:0 4px 7px #58766124,inset 0 3px 0 #fff;overflow:hidden}
+.syringe-liquid{position:absolute;inset:0 auto 0 0;width:var(--fill);background:linear-gradient(180deg,#ffd8e7,#f2a8ca 45%,#d88daf);box-shadow:inset 0 5px 0 #ffffff80}
+.syringe-band{position:absolute;top:0;bottom:0;left:calc(var(--target) - 5%);width:var(--band);border:2px dashed #589867;background:#b5dca63f;box-sizing:border-box}
+.syringe-ticks{position:absolute;top:0;left:5%;right:3%;height:14px;background:repeating-linear-gradient(90deg,#709c90 0 1px,transparent 1px 10%)}
+.syringe-nozzle{position:absolute;top:44px;left:-24px;width:27px;height:20px;background:linear-gradient(#d9e8df,#99beae,#d5f0e0);border:1.5px solid #89aa9d;border-radius:7px 0 0 7px}
+.syringe-plunger{position:absolute;left:var(--fill);top:23px;height:64px;display:flex;align-items:center;pointer-events:none}
+.syringe-seal{width:8px;height:54px;background:linear-gradient(#d3e7dd,#8eafa0);border:1px solid #88a89b;border-radius:4px}
+.syringe-rod{width:38px;height:14px;background:linear-gradient(#fdfdfa,#b9d6ce);border:1px solid #94b3aa}
+.syringe-handle{width:23px;height:66px;border:2px solid #bd7696;background:linear-gradient(90deg,#ffd9e9,#e8a8c6);border-radius:10px;box-shadow:0 3px 5px #75556c30}
+.syringe-stage input[type=range]{width:100%;accent-color:#df8ab2;min-height:30px;cursor:pointer}
+.syringe-stage .row-between{font-size:15px}.syringe-feedback{margin:0;min-height:0;text-align:center;color:#966349;font-weight:650;font-size:14px}.syringe-success{background:#e8f2d7;color:#4c8054;text-align:center}
+@media(max-width:420px){.syringe-track{margin-right:61px;margin-left:22px}.syringe-rod{width:26px}.syringe-handle{width:20px}.syringe-stage{padding:12px}}
+/* Kanna's guide uses the familiar quest styling with brief contextual hints. */
+.guide-entry{margin:0 0 12px}.guide-progress{margin-bottom:12px;color:#94624f}.guide-progress .pet-progress{margin:6px 0}
+.guide-story,.guide-tip{display:flex;align-items:flex-start;gap:12px;background:linear-gradient(145deg,#fff2e6,#f8e2ed);padding:12px;border:1px solid #e5b7c3;border-radius:16px;margin-bottom:12px}
+.guide-kanna{width:74px;height:74px;flex:none;display:grid;place-items:center}
+.guide-kanna .sprite{width:100%;height:100%}.guide-story h3{margin:0 0 7px;color:#a15976;font:700 21px Georgia,serif}.guide-story p{font-size:15px;line-height:1.5;margin:0}.guide-tip{padding:9px;gap:9px}
+.guide-tip .guide-kanna{width:50px;height:50px}.guide-tip strong{color:#a15976;font-size:14px}.guide-tip p{font-size:13px;line-height:1.4;margin:3px 0 5px}.guide-tip button{padding:4px 9px}.guide-nav{display:flex;margin:10px 0}.guide-nav button{flex:1}
+/* Visitor gifts use the same warm, illustrated gold coin as the resource counter. */
+.donation-notice{background:linear-gradient(145deg,#fff8dd,#f7ebc9);border-color:#dec58b}
+.donation-notice .donation-icon{width:32px;height:32px;flex:none}
+.donation-notice .primary{background:linear-gradient(#ffe8b0,#f1c878);border-color:#c99a55;color:#805326}
+
+.staff-recruit{margin-top:10px;padding:9px 10px;background:#f6ead9;border:1px solid #e8cdaa;border-radius:10px;color:#84654c;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.staff-recruit small{font-size:12px;font-weight:500}
+.staff-recruit .staff-action{margin-top:3px}
+
+.owner-preset-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.owner-preset-row button{padding:9px 4px;min-height:42px;font-size:14px}
+.owner-preset-row button[aria-pressed=true]{background:#fce4e9;border-color:#d78aa2;box-shadow:inset 0 0 0 1px #d78aa2;color:#925365}
+
+.feeding-stage{display:flex;align-items:center;justify-content:center;gap:12px;min-height:176px;padding:12px;border-radius:19px;border:1px solid #cbd8b6;background:radial-gradient(ellipse at 50% 90%,#d9e6b9,#edf0d2 55%,#fff1dc);overflow:hidden}
+.feeding-stage[data-biome=water]{background:radial-gradient(ellipse at 50% 80%,#9bd5d6,#d8efeb 70%,#f8f3da)}
+.feeding-stage[data-biome=magic]{background:radial-gradient(ellipse at 50% 80%,#d9c5ef,#ebdcef 65%,#fff1dc)}
+.feeding-pet{flex:1;max-width:56%;min-width:0;display:grid;place-items:center}
+.feeding-pet .sprite{width:100%;height:auto;aspect-ratio:1;max-width:215px}
+.feeding-request{position:relative;background:#fffcf2;border:2px solid #e6c5ae;border-radius:21px;padding:10px 8px;min-width:116px;max-width:45%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#89596a;gap:3px;box-shadow:0 3px 7px #8c735523}
+.feeding-request:before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:#fffcf2;border-left:2px solid #e6c5ae;border-bottom:2px solid #e6c5ae;transform:rotate(45deg)}
+.feeding-request span:not(.food-icon):not(.feeding-reward-icon){font-size:13px}
+.food-icon{display:block;aspect-ratio:1;width:min(100%,100px);background-image:url('assets/feeding-foods.png');background-size:400% 400%;background-position:var(--fx) var(--fy);background-repeat:no-repeat;flex:none}
+.feeding-request .food-icon{width:76px}
+.feeding-progress{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;color:#8d5865}
+.feeding-steps{display:flex;gap:5px}.feed-step{width:32px;height:32px;border-radius:12px;background:#f2e4d5;display:grid;place-items:center}
+.feed-step .ui-icon{width:25px;height:25px;opacity:.28;filter:grayscale(1)}
+.feed-step.earned{background:#fff0c8}.feed-step.earned .ui-icon{opacity:1;filter:none}
+.feeding-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.feeding-option{min-width:0;min-height:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #e0c4ac;border-radius:15px;background:#fffbef;padding:7px 4px;color:#87596a;font-size:13px;text-align:center}
+.feeding-option:not(:disabled):hover,.feeding-option:focus-visible{background:#fce4e9;border-color:#d78aa2}
+.feeding-option:disabled{opacity:.65}.feeding-feedback{min-height:24px;text-align:center;font-size:15px;font-weight:700;color:#9b647c;margin:8px 0}
+.feeding-reward-icon{width:65px;height:65px}
+.feeding-options[hidden]{display:none}
+@media(max-width:450px){.feeding-stage{min-height:140px;padding:8px;gap:8px}.feeding-request{min-width:105px}.feeding-request .food-icon{width:60px}.feeding-option{min-height:99px;font-size:12px}}
+
+.auto-clean-workers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.auto-clean-worker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 3px;text-align:center;min-width:0;font-size:13px}
+.auto-clean-worker canvas{display:block;width:100%;max-width:80px;height:auto;aspect-ratio:100/110;object-fit:contain}
+.feeding-clock{display:flex;align-items:center;gap:10px;margin:8px 0 12px;color:#976378}
+.feeding-clock-track{height:11px;background:#e7d5c5;border-radius:12px;overflow:hidden;flex:1}
+#feedingClockFill{height:100%;width:100%;background:linear-gradient(90deg,#9ab77c,#c9db9b);border-radius:12px;transition:width .12s linear}
+#feedingClockFill.urgent{background:linear-gradient(90deg,#e8a2a1,#d77b8a)}
+#feedingClockText{font-variant-numeric:tabular-nums;min-width:29px;text-align:right}
+
+
+/* Art cutouts retain their original proportions inside square UI slots. */
+.new-animal,.new-habitat{background-image:none;display:grid;place-items:center;aspect-ratio:1}
+.atlas-cutout{display:block;background-repeat:no-repeat;flex:none}
+.atlas-cutout[hidden]{display:none}
+
+.nectar-food{width:min(100%,100px);height:auto;aspect-ratio:1;display:block}
+
+/* Mystery bassinets and permanent breeding journal */
+.mystery-baby{position:relative;width:76px;height:74px;flex:0 0 76px;display:grid;place-items:center;background:#f9dbe6;border:1px solid #e3afc7;border-radius:50% 50% 45% 45%;box-shadow:inset 0 -9px 0 #eabed054}
+.mystery-baby .ui-icon{position:absolute;width:61px;height:61px;opacity:.35}.mystery-baby b{position:relative;color:#a15b7b;font-size:33px;line-height:1;text-shadow:0 1px #fff}
+.journal-button{margin:8px 0}.journal-pair{font-size:13px;margin-top:8px}.journal-card{border:1px solid #e6c7bb;border-radius:14px;background:#fffaf0;padding:12px;margin:12px 0}
+.journal-parents{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 0}.journal-animal{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:0;flex:1}
+.journal-animal .item-art{width:72px;height:72px;max-width:100%}.journal-animal small{font-size:12px;color:#80665e;overflow-wrap:anywhere}.journal-animal strong{font-size:13px}.journal-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.journal-outcomes>div{display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid #ead8cb;border-radius:9px;padding:6px;background:#fffdf6}.journal-outcomes .tag{font-size:11px}
+
+/* Petalveil mushroom hunt */
+.forage-btn[hidden]{display:none!important}
+.mooncap-stock{display:flex;align-items:center;gap:12px;background:#f6ebfc;border:1px solid #e3d2ee;border-radius:14px;padding:10px;margin:10px 0}
+.mooncap-stock p{margin:4px 0;font-size:13px}
+.mooncap-art{width:78px;height:78px;flex:0 0 78px;display:flex;align-items:center;justify-content:center}
+.mooncap-icon{width:30px;height:30px;display:block;background-image:url(assets/fawngi-groves.png);background-size:480% 320%;background-position:96% 91%;margin:auto}
+@media(max-width:650px){.left-ui .quick-actions{flex-wrap:wrap;max-width:280px}}
+
+.new-food-icon{display:flex;align-items:center;justify-content:center;width:min(100%,100px);aspect-ratio:1;flex:none}
+.feeding-request .new-food-icon{width:76px}
+@media(max-width:450px){.feeding-request .new-food-icon{width:60px}}
+
+/* Petal Paws keepsake scrapbook and sanctuary lighting. */
+.album-cover{display:flex;align-items:center;gap:12px;padding:15px 12px;background:linear-gradient(135deg,#f9dce3,#f7ebd4);border:1px solid #dcb7aa;border-radius:15px;box-shadow:inset 0 0 0 4px #fff5e5;}
+.album-cover .ui-book{width:54px;height:54px;flex:none}.album-cover h3{font-size:18px;margin:0 0 4px;color:#8b5365}.album-cover p{font-size:12px;margin:0;color:#785e55}
+.album-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.album-tabs button{font-size:12px;padding:9px 4px;line-height:1.2}.album-tabs .selected{background:#f4c8d7;color:#75475a;border-color:#c984a2;box-shadow:inset 0 -2px #d791ac}
+.album-page{border-radius:12px;background:#fff8eb;border:1px solid #e8d4bb;padding:8px;margin:10px 0}.album-page h3{margin:3px 0 6px}.album-page .morph-grid{margin:0}.album-polaroid{background:#fffcf4;border-color:#dccaad;box-shadow:0 2px 2px #8c694017;min-width:0}.album-stage{font-size:10px;color:#806557}.album-baby-preview{width:54px;height:42px;display:flex;justify-content:center;align-items:center;background:#fce9ec;border-radius:6px}.album-baby-preview .sprite{width:100%;height:100%}
+.album-memory{padding:10px;margin:10px 0;background:#fdf3e6;border:1px solid #decaab;border-radius:12px}.album-memory-head{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:8px}.album-memory-head small{display:block;font-size:10px;color:#8a7366;margin-top:3px}.album-memories{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:7px}.album-memories .album-polaroid{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5px 6px 8px;border:1px solid #dfceb4;border-radius:7px}.album-memories .item-art{width:100%;aspect-ratio:1;max-height:130px}.album-memories small{font-size:12px;font-weight:700}.album-memories span:not(.atlas-cutout){font-size:10px;color:#8a7366}
+.clock-chip{position:absolute;z-index:4;top:121px;right:clamp(12px,2vw,25px);display:flex;align-items:center;gap:7px;border-radius:24px;padding:6px 10px;font-size:12px;font-weight:700;color:#795a43;cursor:pointer}.clock-chip i{display:block;width:14px;height:14px;border-radius:50%;background:#f5bd54;box-shadow:0 0 0 3px #f8dfaa}.clock-chip.night{background:#eee5ff;color:#5d4e89;border-color:#b4a5ce}.clock-chip.night i{background:#eee5ff;box-shadow:inset -5px -2px #8d7dc0}.lamp-preview{width:100%;height:100%;display:flex;align-items:center;justify-content:center}.lamp-preview .atlas-cutout{max-height:100%}
+@media(max-width:650px){.clock-chip{top:228px;right:9px;font-size:11px;padding:5px 8px}.clock-chip i{width:11px;height:11px}.album-cover .ui-book{width:43px;height:43px}}
+
+/* Moonpearl Cove */
+.cove-shell{display:inline-block;width:1.15em;height:1em;vertical-align:-.1em;flex:none;clip-path:polygon(50% 100%,24% 77%,7% 55%,0% 29%,8% 13%,22% 17%,31% 2%,44% 9%,51% 0%,60% 9%,73% 2%,80% 17%,92% 12%,100% 30%,93% 56%,76% 78%);background:repeating-conic-gradient(from -57deg at 50% 98%,#d193af 0deg 8deg,#ffdddf 9deg 21deg,#eab5ce 22deg 27deg);filter:drop-shadow(0 1px 1px #a17084)}.cove-btn .cove-shell{width:31px;height:28px}
+.cove-hero{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:12px;padding:12px;border:1px solid #bbbad8;border-radius:16px;background:radial-gradient(ellipse at 12% 10%,#fce5f1,#e1e6fa 54%,#e4f1eb);box-shadow:inset 0 0 0 4px #fff8f7a0}.nerielle-art{height:130px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 4px #b49ac26b)}.cove-hero h3{color:#786292;font-size:18px;margin:0 0 5px}.cove-hero p{font-size:13px;line-height:1.45;margin:0 0 8px;color:#665676}.cove-hero button{background:#f8e9f1}
+.cove-stock{margin:10px 0;padding:8px 9px;border-radius:11px;background:#f8eef4;border:1px solid #e5bfd5}.cove-balance{font-size:13px;color:#79536c}.cove-balance .cove-shell{font-size:18px}.cove-stock .tag{background:#e4dff4;color:#675782;border-color:#c8bddf}.cove-tabs .selected{background:#dbcfef;border-color:#b0a0d4;color:#67527e;box-shadow:inset 0 -2px #b0a0d4}
+.cove-help{font-size:13px;color:#6b6173;line-height:1.45}.cove-gem{display:flex;align-items:center;justify-content:center;width:100%;height:100%}.cove-shop-item{border-color:#e0c8e2;background:#fffbff}.cove-shop-item .item-art{background:linear-gradient(#f8e6f5,#eae7f9)}.cove-item-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.cove-item-actions .primary{background:#d4b5e6;border-color:#b597d1;color:#674c80}.cove-item-actions .primary:disabled{opacity:.55}
+.cove-scout{margin-bottom:10px;padding:10px;border:1px solid #d4c6dd;border-radius:12px;background:#fcf5ff}.cove-scout h3{margin:0 0 2px;color:#786392}.cove-scout small,.cove-trip small{display:block;font-size:11px;color:#826e88}.cove-trip{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;padding:8px 0;border-top:1px solid #e7d9ec}.cove-trip strong{font-size:12px}.cove-trip button{white-space:nowrap}.cove-trip-running{display:grid;gap:5px;background:#e8f2f0;padding:10px;border-radius:10px;margin-top:8px;color:#5a7d78}.cove-trip-running [data-staff-due]{font-size:17px;font-weight:700;color:#557d8c}
+.cove-preview{display:grid;grid-template-columns:1fr 38px 1fr;align-items:center;gap:5px;padding:9px;border:1px solid #d6c0e4;background:#f7ecfa;border-radius:12px;margin:8px 0;text-align:center}.cove-preview .item-art{width:100%;height:100px}.cove-preview strong{font-size:12px}.cove-preview-gem{height:38px}
+@media(max-width:390px){.cove-hero{grid-template-columns:76px 1fr;gap:7px;padding:9px}.nerielle-art{height:110px}.cove-hero p{font-size:12px}}
+.nerielle-art .atlas-cutout{width:auto!important;height:100%!important;max-width:100%;aspect-ratio:613/887}
+.cove-preview .item-art .sprite{width:min(100%,100px);height:auto;aspect-ratio:1;max-height:100px;flex-shrink:1}
+
+.path-preview{display:block;width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
+#rotateBtn[hidden]{display:none!important}
+
+/* Level milestones are a non-blocking celebration, separate from action toasts. */
+.level-reward{position:absolute;z-index:12;left:50%;top:108px;transform:translateX(-50%);width:min(335px,calc(100% - 22px));display:flex;align-items:center;gap:10px;padding:12px 32px 12px 10px;border:2px solid #c89572;border-radius:21px;background:linear-gradient(135deg,#fff9e9,#ffe4e9);box-shadow:inset 0 0 0 3px #fff8f0,0 8px 24px #5b4a3f50;animation:level-arrival .35s ease-out}
+.level-reward[hidden]{display:none}
+.level-reward-art{width:67px;height:67px;position:relative;flex:none;border-radius:50%;background:radial-gradient(circle,#fff8db,#f8d3bc);border:1px solid #e8b68a}
+.level-reward-art .quest-avatar{width:100%;height:100%;margin:0;position:relative}
+.level-reward-art>.ui-star{position:absolute;right:-5px;top:-6px;width:27px;height:27px;filter:drop-shadow(0 1px 2px #91623555)}
+.level-reward-copy{display:grid;gap:3px;min-width:0;text-align:left}
+.level-reward-copy>strong{font-size:16px;color:#805044}
+.level-reward-amount{display:flex;align-items:center;gap:5px;color:#a56a20}
+.level-reward-amount .ui-coin{width:26px;height:26px;flex:none}
+.level-reward-amount strong{font-size:20px;line-height:1.1}
+.level-reward-copy small{font-size:12px;color:#825c59}
+.level-reward-close{position:absolute;right:7px;top:7px;width:27px;height:27px;display:grid;place-items:center;background:#fff4e5;border:1px solid #d7ac94;border-radius:50%}
+.level-reward-close .control-icon{width:13px;height:13px}
+@keyframes level-arrival{from{opacity:0;transform:translate(-50%,-12px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:650px){.level-reward{top:125px;width:min(320px,calc(100% - 18px))}}
+@media(prefers-reduced-motion:reduce){.level-reward{animation:none}}
+
+/* Dr. Clover uses her dedicated chibi sprite in the clinic and practice game. */
+.care-atlas.vet-art,.care-hero .care-atlas.vet-art{background-image:url('assets/dr-clover-chibi.png');background-size:contain;background-position:center;background-repeat:no-repeat}
+
+/* Portal preview uses the exact same illustrated sprite as the map. */
+.portal-hero .portal-preview{display:block;width:190px;height:190px;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #966a9140)}
+@media(max-width:650px){.portal-hero .portal-preview{width:145px;height:145px}}
+
+/* Close-up play: compositor-driven movement on the visible animal sprite. */
+.play-inline{display:flex;flex-direction:column;gap:10px}
+.play-inline .play-stage{max-width:100%;aspect-ratio:4/3;touch-action:pan-y;--play-duration:3000ms}
+.play-inline .petting-subtitle{margin:0;text-align:center}
+.play-inline .petting-instruction{min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center}
+.play-stage .petting-habitat{opacity:.24}
+.play-stage[data-biome="water"]{background:radial-gradient(ellipse at 50% 78%,#a9dfe3,#a8cbdc 52%,#edf8ed)}
+.play-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:9px;width:100%}
+.play-actions button{min-height:44px;min-width:0;white-space:normal}
+.play-result[hidden]{display:none}
+.play-animal{position:absolute;z-index:2;left:14%;bottom:8%;width:60%;height:auto;aspect-ratio:1;display:flex;justify-content:center;align-items:center;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;transform-origin:50% 83%;touch-action:manipulation}
+.play-animal:not(:disabled):active{transform:none}
+.play-animal .sprite{width:100%;height:100%;max-width:100%;max-height:100%}
+.play-animal .play-clean-art{position:static;inset:auto;width:100%;height:100%;object-fit:contain;animation:none;pointer-events:none}
+.play-animal[data-facing=left]>.sprite,.play-animal[data-facing=left]>.play-clean-art{transform:scaleX(-1)}
+.play-shadow{position:absolute;z-index:1;left:27%;bottom:9%;width:35%;height:9%;border-radius:50%;background:radial-gradient(ellipse,#44583d55,transparent 70%)}
+.play-toy{position:absolute;z-index:1;right:12%;bottom:12%;width:12%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(18px,5vw,36px);pointer-events:none;filter:drop-shadow(0 3px 2px #51483845)}
+.play-toy[data-toy=ball]{border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff1a8,#f3b5ce 30%,#dc77a2 65%,#ac5480);border:1px solid #b75c8a}
+.play-toy[data-toy=bubble]{border-radius:50%;border:2px solid #ecffffdf;background:radial-gradient(circle at 30% 25%,#fff9 10%,#a9e7fa88 40%,#7cbcd6aa);box-shadow:0 0 10px #e8ffffb0;bottom:28%}
+.play-hearts{position:absolute;z-index:3;inset:0;pointer-events:none}
+.play-hearts span{position:absolute;left:37%;top:28%;font-size:clamp(17px,4vw,30px);color:#e779ab;opacity:0;text-shadow:0 1px 2px #fff}
+.play-hearts span:nth-child(2){left:55%;top:24%;color:#e4ac4e}
+.play-hearts span:nth-child(3){left:66%;top:35%;font-size:24px}
+.play-hearts span:nth-child(4){left:25%;top:36%;color:#fff2bd}
+.play-stage.playing .play-animal{animation:play-hop var(--play-duration) ease-in-out both}
+.play-stage.playing[data-motion=pounce] .play-animal{animation-name:play-pounce}
+.play-stage.playing[data-motion=flutter] .play-animal{animation-name:play-flutter}
+.play-stage.playing[data-motion=swim] .play-animal{animation-name:play-swim}
+.play-stage.playing[data-motion=prance] .play-animal{animation-name:play-hop}
+.play-stage.playing[data-motion=scurry] .play-animal{animation-name:play-scurry}
+.play-stage.playing[data-motion=peck] .play-animal,.play-stage.playing[data-motion=crawl] .play-animal{animation-name:play-peck}
+.play-stage.playing[data-motion=sway] .play-animal,.play-stage.playing[data-motion=plod] .play-animal{animation-name:play-sway}
+.play-stage.playing.hello .play-animal{animation-name:play-hello}
+.play-stage.playing:not(.hello) .play-toy{animation:play-toy-wiggle var(--play-duration) ease-in-out both}
+.play-stage.playing .play-hearts span{animation:play-heart 1.55s .35s ease-out 1 both}
+.play-stage.playing .play-hearts span:nth-child(2){animation-delay:.65s}
+.play-stage.playing .play-hearts span:nth-child(3){animation-delay:1.05s}
+.play-stage.playing .play-hearts span:nth-child(4){animation-delay:1.3s}
+@keyframes play-hop{0%,100%{transform:none}20%{transform:translate(12%,-23%) rotate(-7deg)}37%{transform:translate(24%,0) rotate(4deg)}57%{transform:translate(24%,-25%) rotate(-5deg)}76%{transform:translate(9%,0)}}
+@keyframes play-pounce{0%,100%{transform:none}15%{transform:translate(-4%,5%) rotate(-7deg)}42%{transform:translate(28%,-25%) rotate(8deg)}63%{transform:translate(26%,0) rotate(-5deg)}80%{transform:translate(12%,-12%)}}
+@keyframes play-flutter{0%,100%{transform:none}20%{transform:translate(9%,-20%) rotate(-11deg)}40%{transform:translate(24%,-32%) rotate(10deg)}60%{transform:translate(15%,-19%) rotate(-10deg)}80%{transform:translate(10%,-12%) rotate(7deg)}}
+@keyframes play-swim{0%,100%{transform:none}25%{transform:translate(18%,-18%) rotate(-10deg)}50%{transform:translate(28%,-7%) rotate(10deg)}75%{transform:translate(10%,-20%) rotate(-8deg)}}
+@keyframes play-scurry{0%,100%{transform:none}20%{transform:translate(25%,-8%) rotate(-5deg)}45%{transform:translate(32%,0) rotate(5deg)}65%{transform:translate(10%,-10%) rotate(-5deg)}80%{transform:translate(20%,0)}}
+@keyframes play-peck{0%,100%{transform:none}25%{transform:translate(15%,0) rotate(11deg)}45%{transform:translate(20%,-7%) rotate(-8deg)}62%{transform:translate(20%,0) rotate(12deg)}80%{transform:translate(8%,-5%)}}
+@keyframes play-sway{0%,100%{transform:none}22%{transform:translate(12%,-8%) rotate(-9deg)}46%{transform:translate(15%,0) rotate(9deg)}70%{transform:translate(6%,-11%) rotate(-8deg)}}
+@keyframes play-hello{0%,100%{transform:none}25%{transform:translateY(-12%) rotate(-9deg)}50%{transform:translateY(-4%) rotate(9deg)}75%{transform:translateY(-12%) rotate(-7deg)}}
+@keyframes play-toy-wiggle{0%,100%{transform:none}25%{transform:translate(-30%,-18%) rotate(-22deg)}50%{transform:translate(-15%,0) rotate(18deg)}75%{transform:translate(-5%,-15%) rotate(-12deg)}}
+@keyframes play-heart{0%{opacity:0;transform:translateY(17px) scale(.6)}20%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-42px) scale(1.15)}}
+@keyframes play-gentle{0%,100%{transform:none}35%{transform:translateY(-5%) rotate(-3deg)}65%{transform:translateY(-3%) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.play-stage.playing .play-animal{animation-name:play-gentle!important}.play-stage.playing .play-toy{animation:none!important}.play-stage.playing .play-hearts span{animation:play-heart 1.55s .15s ease-out both}}
+
+/* Grooming uses the same cozy care dialog and live animal art. */
+.grooming-stage{background:radial-gradient(ellipse at 50% 78%,#b7c99b,#e7edcb 56%,#fff2db);max-width:min(100%,67dvh,500px)}
+.grooming-stage canvas{cursor:grab}.grooming-stage canvas:active{cursor:grabbing}
+.grooming-meter>div{background:linear-gradient(180deg,#d3e7ad,#91b873);border-color:#85a465;box-shadow:inset 0 2px 0 #f2ffd4b0}
+.grooming-sparkle{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);animation:groom-sparkle .75s ease-out forwards;filter:drop-shadow(0 0 5px #fff7ba);pointer-events:none;background:#fff5bf;clip-path:polygon(50% 0,61% 36%,100% 50%,61% 63%,50% 100%,38% 63%,0 50%,38% 36%)}
+.grooming-stage.grooming-complete{box-shadow:inset 0 0 25px #fffbd7,0 0 10px #e7c98a}
+@keyframes groom-sparkle{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1;transform:translate(-50%,-65%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-140%) scale(.7)}}
+@media(prefers-reduced-motion:reduce){.grooming-sparkle{animation:groom-sparkle-reduced .45s linear forwards}@keyframes groom-sparkle-reduced{from{opacity:1}to{opacity:0}}}
