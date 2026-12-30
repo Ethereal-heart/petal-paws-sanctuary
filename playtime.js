@@ -27,6 +27,7 @@ const SanctuaryPlaytime=(()=>{
  };
  function profile(type,baby=false,magical=false){
   if(baby&&['butterfly','ladybug'].includes(type))return profiles.crawl;
+  if(["ballPython","cornSnake","boaConstrictor","hognose","kingSnake","leopardGecko","crestedGecko","gargoyleGecko","tokayGecko","dayGecko","beardedDragon","nileCrocodile","saltwaterCrocodile"].includes(type))return profiles.crawl;
   if(type==='ladybug'||type==='tortoise')return profiles.crawl;
   if(type==='chicken')return baby?profiles.hop:profiles.peck;
   if(baby&&['bird','budgie','cockatoo','pigeon','sugarglider','eagle'].includes(type))return profiles.peck;

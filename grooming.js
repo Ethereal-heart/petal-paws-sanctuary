@@ -45,6 +45,6 @@ const SanctuaryGrooming=(()=>{
  }
  function progress(spots){return spots.length?(spots.every(p=>p.remaining<=0)?100:Math.min(99,Math.floor(100*(1-spots.reduce((n,p)=>n+p.remaining,0)/spots.length)))):0}
  const aquatic=new Set(['narwhal','axolotl','axobun','squid','seal','bunseal','hippo']),feathered=new Set(['bird','budgie','cockatoo','pigeon','chicken','eagle']),delicate=new Set(['butterfly','flutterfox','ladybug','tortoise','hedgehog','rhino','elephant','fawngi']);
- function profile(type){return aquatic.has(type)?{tool:'sponge',verb:'rinse',label:'Rinse & freshen'}:feathered.has(type)?{tool:'soft',verb:'gently groom',label:'Feather care'}:delicate.has(type)?{tool:'soft',verb:'freshen',label:'Gentle grooming'}:{tool:'brush',verb:'brush',label:'Grooming'};}
+ function profile(type){if(["ballPython","cornSnake","boaConstrictor","hognose","kingSnake","leopardGecko","crestedGecko","gargoyleGecko","tokayGecko","dayGecko","beardedDragon","nileCrocodile","saltwaterCrocodile"].includes(type))return {tool:'sponge',verb:'freshen',label:'Gentle scale care'};return aquatic.has(type)?{tool:'sponge',verb:'rinse',label:'Rinse & freshen'}:feathered.has(type)?{tool:'soft',verb:'gently groom',label:'Feather care'}:delicate.has(type)?{tool:'soft',verb:'freshen',label:'Gentle grooming'}:{tool:'brush',verb:'brush',label:'Grooming'};}
  return {hit,targets,stroke,progress,profile};
 })();

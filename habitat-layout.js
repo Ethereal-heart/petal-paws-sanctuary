@@ -3,7 +3,7 @@
 const SanctuaryHabitatLayout=(()=>{
  // Front-centre ground line, measured as a fraction of the trimmed artwork
  // height, from its top. Five entries correspond to the five upgrade tiers.
- const FRONT={unicorn:[.85,.85,.85,.85,.85],pomacorn:[.85,.85,.82,.85,.85],dachshund:[.89,.83,.89,.89,.89],eagle:[.87,.87,.87,.87,.87],narwhal:[.82,.82,.82,.82,.82],hedgehog:[.79,.79,.79,.79,.79],squid:[.79,.79,.79,.79,.79],chicken:[.80,.80,.80,.80,.80],pigeon:[.86,.86,.86,.86,.86],
+ const FRONT={reptileDesert:[.90,.90,.90,.90,.90],reptileTropical:[.90,.90,.90,.90,.90],crocWetland:[.90,.90,.90,.90,.90],unicorn:[.85,.85,.85,.85,.85],pomacorn:[.85,.85,.82,.85,.85],dachshund:[.89,.83,.89,.89,.89],eagle:[.87,.87,.87,.87,.87],narwhal:[.82,.82,.82,.82,.82],hedgehog:[.79,.79,.79,.79,.79],squid:[.79,.79,.79,.79,.79],chicken:[.80,.80,.80,.80,.80],pigeon:[.86,.86,.86,.86,.86],
   gembutterfly:[.88,.88,.88,.88,.88],gemwolf:[.89,.89,.89,.89,.89],gemaxolotl:[.79,.79,.79,.79,.79],gemfox:[.88,.88,.88,.88,.88],gemrabbit:[.73,.77,.79,.77,.80],mouse:[.83,.83,.84,.84,.85],rat:[.79,.80,.82,.82,.83],
   gerbil:[.76,.77,.77,.78,.78],chinchilla:[.79,.80,.80,.80,.81],sugarglider:[.89,.88,.88,.88,.89],
   hamster:[.79,.80,.79,.80,.80],guineapig:[.78,.79,.79,.79,.80],
@@ -22,7 +22,7 @@ const SanctuaryHabitatLayout=(()=>{
   wolf:[.79,.79,.79,.79,.80],deer:[.80,.80,.80,.80,.81],fawngi:[.77,.78,.78,.78,.79],
   spongleboop:[.74,.78,.78,.79,.79]
  };
- const angular=new Set(['mouse','gerbil','chinchilla','guineapig','panda','koala','husky','giraffe','rhino','hippo','ladybug','fawngi']);
+ const angular=new Set(['reptileDesert','reptileTropical','crocWetland','mouse','gerbil','chinchilla','guineapig','panda','koala','husky','giraffe','rhino','hippo','ladybug','fawngi']);
  const narrow=new Set(['bird','budgie','cockatoo','pigeon','sugarglider']);
  const shallow=new Set(['bird','budgie','cockatoo','sugarglider','chimp','koala']);
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -35,7 +35,7 @@ const SanctuaryHabitatLayout=(()=>{
   const front=(FRONT[type]||[.72,.75,.76,.77,.78])[clamp((level||1)-1,0,4)];
   const span=['lion','dachshund','unicorn','pomacorn'].includes(type)?.34:narrow.has(type)?.34:angular.has(type)?.37:.39;
   const slope=angular.has(type)?.18:narrow.has(type)?.10:.145;
-  const depth=['dachshund','unicorn','pomacorn'].includes(type)?.30:type==='eagle'?.26:type==='gembutterfly'?.27:type==='gemwolf'?.31:['dog','gemfox','rabbit'].includes(type)?.225:shallow.has(type)?.14:['forestbear','husky','wolf','lion','tiger','elephant','rhino','hippo','giraffe','panda','polar'].includes(type)?.23:.19;
+  const depth=type==='crocWetland'?.25:['reptileDesert','reptileTropical'].includes(type)?.28:['dachshund','unicorn','pomacorn'].includes(type)?.30:type==='eagle'?.26:type==='gembutterfly'?.27:type==='gemwolf'?.31:['dog','gemfox','rabbit'].includes(type)?.225:shallow.has(type)?.14:['forestbear','husky','wolf','lion','tiger','elephant','rhino','hippo','giraffe','panda','polar'].includes(type)?.23:.19;
   // Protect the whole sprite width, not just the feet's centre. Include the
   // shadow/water ripple and a small padding for the illustrated fence itself.
   const half=Math.min(width*.47,Math.max(spriteWidth/2+2,width*.045));
@@ -48,7 +48,7 @@ const SanctuaryHabitatLayout=(()=>{
   const desired=front-.035-depth*(1-clamp((slotY+18)/46,0,1));
   // Pom gardens have a purpose-built clear lawn; the lowest rear ground
   // line stays below the kennel/ramp/hoop even in the rotated layout.
-  const floorY=type==='lion'?Math.min(safeFront,Math.max([.52,.56,.62,.63,.67][clamp((level||1)-1,0,4)],desired)):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit'].includes(type)?Math.max(type==='rabbit'?(level>=4?.65:.53):['dachshund','unicorn','pomacorn'].includes(type)?(.49+.12*(Math.abs(dx)/width*2)**2):type==='eagle'?([.55,.57,.59,.64,.64][clamp((level||1)-1,0,4)]+.10*(Math.abs(dx)/width*2)**2):type==='gembutterfly'?([.52,.53,.55,.60,.62][clamp((level||1)-1,0,4)]+.11*(Math.abs(dx)/width*2)**2):type==='gemwolf'?(.55+.12*(Math.abs(dx)/width*2)**2):type==='gemfox'?.65:.62,Math.min(desired,safeFront)):Math.min(desired,safeFront);
+  const floorY=['reptileDesert','reptileTropical','crocWetland'].includes(type)?Math.min(safeFront,Math.max(type==='crocWetland'?.64:.58,desired)):type==='lion'?Math.min(safeFront,Math.max([.52,.56,.62,.63,.67][clamp((level||1)-1,0,4)],desired)):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit'].includes(type)?Math.max(type==='rabbit'?(level>=4?.65:.53):['dachshund','unicorn','pomacorn'].includes(type)?(.49+.12*(Math.abs(dx)/width*2)**2):type==='eagle'?([.55,.57,.59,.64,.64][clamp((level||1)-1,0,4)]+.10*(Math.abs(dx)/width*2)**2):type==='gembutterfly'?([.52,.53,.55,.60,.62][clamp((level||1)-1,0,4)]+.11*(Math.abs(dx)/width*2)**2):type==='gemwolf'?(.55+.12*(Math.abs(dx)/width*2)**2):type==='gemfox'?.65:.62,Math.min(desired,safeFront)):Math.min(desired,safeFront);
   return {x:centerX+dx,y:baseY-height+height*Math.min(floorY,safeFront)-Math.max(0,lift),safeFront,dx,half,span};
  }
  // Exclusion zones for the illustrated logs, stumps, water and agility
@@ -80,7 +80,7 @@ const SanctuaryHabitatLayout=(()=>{
   }
   const water=['squid','gemaxolotl','narwhal'].includes(type);
   const picked=[],result=[],obstacles=OBSTACLES[type]?.[clamp((level||1)-1,0,4)]||[];
-  const xs=type==='lion'?Array.from({length:18},(_,i)=>-68+i*8):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion'].includes(type)?[-68,-56,-44,-32,-20,-8,4,16,28,40,52,64,68]:[-64,-48,-32,-16,0,16,32,48,64],ys=type==='lion'?[-18,-14,-10,-6,-2,2,6,10,14,18,22,26,28]:['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion'].includes(type)?[-18,-12,-6,0,6,12,18,24,28]:[-18,-9,0,9,18,28];
+  const xs=type==='lion'?Array.from({length:18},(_,i)=>-68+i*8):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion','reptileDesert','reptileTropical','crocWetland'].includes(type)?[-68,-56,-44,-32,-20,-8,4,16,28,40,52,64,68]:[-64,-48,-32,-16,0,16,32,48,64],ys=type==='lion'?[-18,-14,-10,-6,-2,2,6,10,14,18,22,26,28]:['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion','reptileDesert','reptileTropical','crocWetland'].includes(type)?[-18,-12,-6,0,6,12,18,24,28]:[-18,-9,0,9,18,28];
   for(let j=0;j<n;j++){
    const r=residents[j],pref=slots[j];let best=null;
    // Try preferred point and a fine grid of alternatives. Score visible body
