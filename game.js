@@ -156,7 +156,10 @@ const STRUCT={cottage:{name:'Owner’s cottage',art:0},adoption:{name:'Adoption 
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 // World scale uses fixed silhouette lengths at 1x zoom, independent of enclosure level,
  // number of residents, coat, and camera. Tiny species are deliberately enlarged for playability.
-const SCALE_LAYOUT_VERSION=1;
+const SCALE_LAYOUT_VERSION=2;
+// Retain the previous footprint calculations until each existing habitat has
+// safely moved or expanded. Unchanged species keep their exact plot sizes.
+const SCALE_V1_ENVELOPES={elephant:265,horse:185,lion:210,tiger:175,leopard:155,zebra:155};
 const ANIMAL_SCALE={
  ladybug:[17,12],butterfly:[24,15],gembutterfly:[28,17],mouse:[24,18],gerbil:[27,19],hamster:[30,21],
  rat:[34,23],sugarglider:[35,24],budgie:[30,21],bird:[36,25],pigeon:[40,27],hedgehog:[34,23],
@@ -165,13 +168,13 @@ const ANIMAL_SCALE={
  pomacorn:[62,37],dachshund:[62,36],bengal:[59,35],ragdoll:[64,37],mainecoon:[72,41],axobun:[55,34],
  spongleboop:[57,35],fox:[79,45,106],gemfox:[85,49],flutterfox:[83,48,115],koala:[73,45,115],eagle:[83,49],
  husky:[91,50],wolf:[104,56],gemwolf:[109,61],chimp:[102,58,128],panda:[116,64],bunseal:[91,52],
- seal:[133,72],leopard:[123,67,155],lion:[142,77,210],tiger:[149,81,175],deer:[139,74],fawngi:[145,78,175],
- zebra:[155,84],horse:[166,89,185],unicorn:[173,94],forestbear:[151,80,175],polar:[177,89,200],
- rhino:[201,104],hippo:[196,103],elephant:[241,125,265],giraffe:[260,144,240],narwhal:[258,123]
+ seal:[133,72],leopard:[170,86,175],lion:[195,99,260],tiger:[208,105,195],deer:[139,74],fawngi:[145,78,175],
+ zebra:[213,109,187],horse:[230,116,218],unicorn:[173,94],forestbear:[151,80,175],polar:[177,89,200],
+ rhino:[201,104],hippo:[196,103],elephant:[315,160,300],giraffe:[260,144,240],narwhal:[258,123]
 };
 function animalWorldSize(p,baby){
  const profile=ANIMAL_SCALE[p.type]||[50,32];let size=profile[baby?1:0];
- if(!baby&&p.type==='horse')size=({Clydesdale:185,Friesian:174,Arabian:151,'Quarter Horse':158})[horseVariant(p.color).breed]||size;
+ if(!baby&&p.type==='horse')size=({Clydesdale:253,Friesian:240,Arabian:208,'Quarter Horse':219})[horseVariant(p.color).breed]||size;
  if(!baby&&p.type==='narwhal'&&p.sex==='F')size*=.85;
  if(!baby&&p.type==='lion'&&p.sex==='F')size*=.94;
  if(!baby&&p.type==='tortoise')size*=p.color===3?1.35:p.color===4?.76:1;
@@ -191,14 +194,14 @@ const plotLevel=o=>Math.max(1,Math.min(5,Number.isInteger(o?.plotLevel)?o.plotLe
 const tier=level=>HABITAT_TIERS[Math.max(0,Math.min(4,(Number(level)||1)-1))];
 // Keep all old footprints until migration has reserved a new, collision-free position.
 // Larger species' space increases with full adult capacity, not just current residents.
-function scalePlotDimensions(type,level,w,h){
+function scalePlotDimensions(type,level,w,h,layout=SCALE_LAYOUT_VERSION){
  const a=ANIMAL_SCALE[type];if(!a)return [w,h];
- const envelope=a[2]||a[0]*(type==='tortoise'?1.35:1);
+ const envelope=(layout===1?SCALE_V1_ENVELOPES[type]:undefined)||a[2]||a[0]*(type==='tortoise'?1.35:1);
  const factor=[4.8,5.5,6.3,7.05,7.8][level-1];
  const side=Math.ceil(envelope*factor/108);
  return [Math.max(w,side),Math.max(h,side)];
 }
-function footprint(o){if(o?.kind==='structure')return o.structureCompact?[1,1]:[2,2];if(o?.kind==='decor'&&THEMED_DECOR[o.type]?.tiles){const [w,h]=THEMED_DECOR[o.type].tiles;return o.rot%2?[h,w]:[w,h]}if(!o||o.kind!=='habitat'||o.compact)return [1,1];let {w,h}=tier(plotLevel(o));if(o.roomy===true)[w,h]=(LARGE_HOMES.has(o.type)?(o.grand?LARGE_PLOTS:OLD_LARGE_PLOTS):ROOMY_PLOTS)[plotLevel(o)-1];if(o.scaleLayout===SCALE_LAYOUT_VERSION)[w,h]=scalePlotDimensions(o.type,plotLevel(o),w,h);return o.rot%2?[h,w]:[w,h]}
+function footprint(o){if(o?.kind==='structure')return o.structureCompact?[1,1]:[2,2];if(o?.kind==='decor'&&THEMED_DECOR[o.type]?.tiles){const [w,h]=THEMED_DECOR[o.type].tiles;return o.rot%2?[h,w]:[w,h]}if(!o||o.kind!=='habitat'||o.compact)return [1,1];let {w,h}=tier(plotLevel(o));if(o.roomy===true)[w,h]=(LARGE_HOMES.has(o.type)?(o.grand?LARGE_PLOTS:OLD_LARGE_PLOTS):ROOMY_PLOTS)[plotLevel(o)-1];if(o.scaleLayout===1||o.scaleLayout===SCALE_LAYOUT_VERSION)[w,h]=scalePlotDimensions(o.type,plotLevel(o),w,h,o.scaleLayout);return o.rot%2?[h,w]:[w,h]}
 const plotText=o=>footprint(o).join(' × ');
 const solidBuilding=o=>o?.kind==='habitat'||o?.kind==='structure';
 // Main landmarks now have doors scaled to the 85-pixel workers.
