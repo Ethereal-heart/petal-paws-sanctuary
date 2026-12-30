@@ -4,12 +4,12 @@ const SanctuaryPlaytime=(()=>{
  const clamp=x=>Math.max(0,Math.min(1,x)),sin=Math.sin,PI=Math.PI;
  const set=(...a)=>new Set(a);
  const hop=set('rabbit','uprightRabbit','gemrabbit','chinchilla','axobun','spongleboop');
- const pounce=set('fennec','redPanda',"saintBernard","newfoundland","corgi","cardiganCorgi","lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
+ const pounce=set('lemur','fennec','redPanda',"saintBernard","newfoundland","corgi","cardiganCorgi","lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
  const flying=set('bird','budgie','cockatoo','pigeon','sugarglider','eagle','flutterfox','butterfly');
- const water=set('seaTurtle','narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
- const large=set('forestbear','panda','koala','chimp','elephant','rhino');
- const prance=set('unicorn','horse','zebra','deer','fawngi','giraffe');
- const scurry=set('meerkat','mouse','rat','gerbil','hamster','guineapig','hedgehog');
+ const water=set("emperorPenguin","gentooPenguin","africanPenguin","littlePenguin",'seaTurtle','narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
+ const large=set('sloth','forestbear','panda','koala','chimp','elephant','rhino');
+ const prance=set('kangaroo','unicorn','horse','zebra','deer','fawngi','giraffe');
+ const scurry=set('squirrel','raccoon','meerkat','mouse','rat','gerbil','hamster','guineapig','hedgehog');
  const profiles={
   hop:{motion:'hop',toy:'ball',action:'Roll the ball',response:'Happy little hops!',duration:1350},
   pounce:{motion:'pounce',toy:'ball',action:'Roll the ball',response:'A playful pounce!',duration:1450},
@@ -26,6 +26,8 @@ const SanctuaryPlaytime=(()=>{
   glimmer:{motion:'hop',toy:'flower',action:'Wave the flower',response:'A magical little bounce!',duration:1500}
  };
  function profile(type,baby=false,magical=false){
+  if(["galapagosTortoise","aldabraTortoise"].includes(type))return profiles.crawl;
+  if(['peafowl','flamingo'].includes(type))return profiles.peck;
   if(baby&&['butterfly','ladybug'].includes(type))return profiles.crawl;
   if(["ballPython","cornSnake","boaConstrictor","hognose","kingSnake","leopardGecko","crestedGecko","gargoyleGecko","tokayGecko","dayGecko","beardedDragon","nileCrocodile","saltwaterCrocodile"].includes(type))return profiles.crawl;
   if(type==='ladybug'||type==='tortoise')return profiles.crawl;
