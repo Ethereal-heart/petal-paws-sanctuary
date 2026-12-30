@@ -4,12 +4,12 @@ const SanctuaryPlaytime=(()=>{
  const clamp=x=>Math.max(0,Math.min(1,x)),sin=Math.sin,PI=Math.PI;
  const set=(...a)=>new Set(a);
  const hop=set('rabbit','uprightRabbit','gemrabbit','chinchilla','axobun','spongleboop');
- const pounce=set("saintBernard","newfoundland","corgi","cardiganCorgi","lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
+ const pounce=set('fennec','redPanda',"saintBernard","newfoundland","corgi","cardiganCorgi","lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
  const flying=set('bird','budgie','cockatoo','pigeon','sugarglider','eagle','flutterfox','butterfly');
- const water=set('narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
+ const water=set('seaTurtle','narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
  const large=set('forestbear','panda','koala','chimp','elephant','rhino');
  const prance=set('unicorn','horse','zebra','deer','fawngi','giraffe');
- const scurry=set('mouse','rat','gerbil','hamster','guineapig','hedgehog');
+ const scurry=set('meerkat','mouse','rat','gerbil','hamster','guineapig','hedgehog');
  const profiles={
   hop:{motion:'hop',toy:'ball',action:'Roll the ball',response:'Happy little hops!',duration:1350},
   pounce:{motion:'pounce',toy:'ball',action:'Roll the ball',response:'A playful pounce!',duration:1450},
@@ -31,7 +31,7 @@ const SanctuaryPlaytime=(()=>{
   if(type==='ladybug'||type==='tortoise')return profiles.crawl;
   if(type==='chicken')return baby?profiles.hop:profiles.peck;
   if(baby&&['bird','budgie','cockatoo','pigeon','sugarglider','eagle'].includes(type))return profiles.peck;
-  if(['bengal','ragdoll','mainecoon','lion','tiger','leopard'].includes(type))return profiles.cat;
+  if(['bengal','ragdoll','mainecoon','lion','tiger','leopard','lynx','cheetah'].includes(type))return profiles.cat;
   if(['flutterfox','butterfly'].includes(type))return profiles.flutter;
   if(water.has(type))return profiles.swim;
   if(flying.has(type))return profiles.bird;
