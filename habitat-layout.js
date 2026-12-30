@@ -55,6 +55,7 @@ const SanctuaryHabitatLayout=(()=>{
  // apparatus in the two especially busy habitats. Coordinates are relative
  // to the trimmed artwork; mirror them when the player rotates a habitat.
  const OBSTACLES={
+  leopard:[[[.24,.53,.19,.10],[.75,.54,.12,.10]],[[.26,.51,.16,.13],[.77,.55,.10,.10]],[[.34,.55,.16,.12],[.75,.53,.13,.10]],[[.25,.50,.18,.12],[.72,.73,.13,.08],[.81,.56,.12,.10]],[[.31,.55,.17,.13],[.75,.57,.13,.11]]],
   elephant:[[[.80,.55,.13,.09]],[],[[.69,.51,.24,.14]],[[.79,.55,.13,.09]],[[.73,.50,.23,.14]]],
   giraffe:[[[.79,.44,.13,.13]],[[.62,.42,.26,.12]],[[.73,.70,.18,.12]],[[.77,.69,.18,.13]],[[.79,.51,.19,.17]]],
   zebra:[[],[],[[.72,.53,.22,.13]],[[.65,.48,.21,.14]],[[.75,.55,.16,.12]]],
@@ -88,7 +89,7 @@ const SanctuaryHabitatLayout=(()=>{
     const x=spot.x,y=spot.y,fx=(rot?-x:x)/width+.5,fy=y/height;
     let score=((sx-pref[0])/68)**2*.7+((sy-pref[1])/46)**2*.65;
     if(type==='lion'&&level===5&&(fx<.23||fx>.73||fy<.665||(fx>.64&&fy<.70)))score+=1000;
-    for(const [ox,oy,rx,ry] of obstacles){const d=((fx-ox)/rx)**2+((fy-oy)/ry)**2;if(d<1.35)score+=(type==='lion'?70:['elephant','zebra','giraffe'].includes(type)?20:3)*(1.35-d)}
+    for(const [ox,oy,rx,ry] of obstacles){const d=((fx-ox)/rx)**2+((fy-oy)/ry)**2;if(d<1.35)score+=(type==='lion'?70:['elephant','zebra','giraffe','leopard'].includes(type)?20:3)*(1.35-d)}
     for(const prev of picked){
      const overlapX=Math.max(0,Math.min(x+r.width*.53,prev.x+prev.w*.53)-Math.max(x-r.width*.53,prev.x-prev.w*.53));
      const overlapY=Math.max(0,Math.min(y,prev.y)-Math.max(y-r.height,prev.y-prev.h));
