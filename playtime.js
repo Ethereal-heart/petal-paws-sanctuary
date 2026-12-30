@@ -4,7 +4,7 @@ const SanctuaryPlaytime=(()=>{
  const clamp=x=>Math.max(0,Math.min(1,x)),sin=Math.sin,PI=Math.PI;
  const set=(...a)=>new Set(a);
  const hop=set('rabbit','uprightRabbit','gemrabbit','chinchilla','axobun','spongleboop');
- const pounce=set("lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
+ const pounce=set("saintBernard","newfoundland","corgi","cardiganCorgi","lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
  const flying=set('bird','budgie','cockatoo','pigeon','sugarglider','eagle','flutterfox','butterfly');
  const water=set('narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
  const large=set('forestbear','panda','koala','chimp','elephant','rhino');
