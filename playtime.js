@@ -33,7 +33,7 @@ const SanctuaryPlaytime=(()=>{
   if(type==='ladybug'||type==='tortoise')return profiles.crawl;
   if(type==='chicken')return baby?profiles.hop:profiles.peck;
   if(baby&&['bird','budgie','cockatoo','pigeon','sugarglider','eagle'].includes(type))return profiles.peck;
-  if(['bengal','ragdoll','mainecoon','lion','tiger','leopard','lynx','cheetah','housecat'].includes(type))return profiles.cat;
+  if(['bengal','ragdoll','mainecoon','lion','tiger','leopard','lynx','cheetah','housecat',"siamese","persian","scottishFold","devonRex"].includes(type))return profiles.cat;
   if(['flutterfox','butterfly'].includes(type))return profiles.flutter;
   if(water.has(type))return profiles.swim;
   if(flying.has(type))return profiles.bird;

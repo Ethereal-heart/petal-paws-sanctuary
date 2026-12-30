@@ -28,7 +28,7 @@ const SanctuarySound=(()=>{
   if(['narwhal','axolotl','seal','bunseal','axobun','hippo'].includes(type)&&['fish','waterplants','aquatic','worms'].includes(food))return 'feed-water';
   if(food==='nectar'||['butterfly','ladybug'].includes(type))return 'feed-nectar';
   if(['pomacorn','dachshund','dog','husky','wolf',"dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier","lapphund","saintBernard","newfoundland","corgi","cardiganCorgi"].includes(type))return 'feed-dog';
-  if(['bengal','ragdoll','mainecoon','housecat'].includes(type))return 'feed-cat';
+  if(['bengal','ragdoll','mainecoon','housecat',"siamese","persian","scottishFold","devonRex"].includes(type))return 'feed-cat';
   if(['mouse','rat','gerbil','hamster'].includes(type)||food==='seeds')return 'feed-seed';
   if(['elephant','horse','zebra','giraffe','rhino','hippo','deer','panda','koala'].includes(type))return 'feed-graze';
   if(['tiger','lion','leopard','fox','polar','forestbear'].includes(type)&&['meat','fish'].includes(food))return 'feed-meat';
