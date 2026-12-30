@@ -49,7 +49,7 @@ const SanctuaryHabitatLayout=(()=>{
   // Pom gardens have a purpose-built clear lawn; the lowest rear ground
   // line stays below the kennel/ramp/hoop even in the rotated layout.
   const floorY=type==='lion'?Math.min(safeFront,Math.max([.52,.56,.62,.63,.67][clamp((level||1)-1,0,4)],desired)):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit'].includes(type)?Math.max(type==='rabbit'?(level>=4?.65:.53):['dachshund','unicorn','pomacorn'].includes(type)?(.49+.12*(Math.abs(dx)/width*2)**2):type==='eagle'?([.55,.57,.59,.64,.64][clamp((level||1)-1,0,4)]+.10*(Math.abs(dx)/width*2)**2):type==='gembutterfly'?([.52,.53,.55,.60,.62][clamp((level||1)-1,0,4)]+.11*(Math.abs(dx)/width*2)**2):type==='gemwolf'?(.55+.12*(Math.abs(dx)/width*2)**2):type==='gemfox'?.65:.62,Math.min(desired,safeFront)):Math.min(desired,safeFront);
-  return {x:centerX+dx,y:baseY-height+height*floorY-Math.max(0,lift),safeFront,dx,half,span};
+  return {x:centerX+dx,y:baseY-height+height*Math.min(floorY,safeFront)-Math.max(0,lift),safeFront,dx,half,span};
  }
  // Exclusion zones for the illustrated logs, stumps, water and agility
  // apparatus in the two especially busy habitats. Coordinates are relative
@@ -70,15 +70,15 @@ const SanctuaryHabitatLayout=(()=>{
   if(!residents.length)return [];
   const key=[type,level,width.toFixed(1),height.toFixed(1),rot,...residents.map(r=>[r.id,r.width.toFixed(1),r.height.toFixed(1),+r.baby].join(':'))].join('|');
   if(layoutCache.has(key))return layoutCache.get(key);
-  const n=residents.length,rows=n<=2?1:n<=6?2:Math.ceil(n/3.4),slots=[];
+  const n=residents.length,wideRoom=width>=4.2*Math.max(...residents.map(r=>r.width)),rows=n<=2||n===3&&wideRoom?1:n<=6?2:Math.ceil(n/3.4),slots=[];
   let left=n;
   for(let row=0;row<rows;row++){
    const count=Math.ceil(left/(rows-row));left-=count;
    const yy=rows===1?18:-15+43*row/(rows-1);
-   const limit=count===1?0:count===2?37:count===3?53:60;
+   const limit=count===1?0:count===2?40:count===3?59:66;
    for(let col=0;col<count;col++)slots.push([count===1?0:-limit+2*limit*col/(count-1),yy]);
   }
-  if(type==='squid'||type==='gemaxolotl'||type==='narwhal')return slots;
+  const water=['squid','gemaxolotl','narwhal'].includes(type);
   const picked=[],result=[],obstacles=OBSTACLES[type]?.[clamp((level||1)-1,0,4)]||[];
   const xs=type==='lion'?Array.from({length:18},(_,i)=>-68+i*8):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion'].includes(type)?[-68,-56,-44,-32,-20,-8,4,16,28,40,52,64,68]:[-64,-48,-32,-16,0,16,32,48,64],ys=type==='lion'?[-18,-14,-10,-6,-2,2,6,10,14,18,22,26,28]:['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion'].includes(type)?[-18,-12,-6,0,6,12,18,24,28]:[-18,-9,0,9,18,28];
   for(let j=0;j<n;j++){
@@ -86,7 +86,7 @@ const SanctuaryHabitatLayout=(()=>{
    // Try preferred point and a fine grid of alternatives. Score visible body
    // overlap and foot clearance, not just a tile's centre. Never hide a pet.
    for(const [sx,sy] of [pref,...xs.flatMap(x=>ys.map(y=>[x,y]))]){
-    const spot=position({type,level,width,height,centerX:0,baseY:height,spriteWidth:r.width,slotX:sx,slotY:sy});
+    const args={type,level,width,height,centerX:0,baseY:height,rot,spriteWidth:r.width,spriteHeight:r.height,slotX:sx,slotY:sy};const spot=water?(type==='squid'?squidPosition(args):aquariumPosition(args)):position(args);
     const x=spot.x,y=spot.y,fx=(rot?-x:x)/width+.5,fy=y/height;
     let score=((sx-pref[0])/68)**2*.7+((sy-pref[1])/46)**2*.65;
     if(type==='lion'&&level===5&&(fx<.23||fx>.73||fy<.665||(fx>.64&&fy<.70)))score+=1000;
@@ -94,9 +94,9 @@ const SanctuaryHabitatLayout=(()=>{
     for(const prev of picked){
      const overlapX=Math.max(0,Math.min(x+r.width*.53,prev.x+prev.w*.53)-Math.max(x-r.width*.53,prev.x-prev.w*.53));
      const overlapY=Math.max(0,Math.min(y,prev.y)-Math.max(y-r.height,prev.y-prev.h));
-     score+=(['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion'].includes(type)?34:12)*overlapX*overlapY/Math.max(1,Math.min(r.width*r.height,prev.w*prev.h));
+     const overlap=overlapX*overlapY/Math.max(1,Math.min(r.width*r.height,prev.w*prev.h));score+=70*overlap+180*overlap*overlap;
      const footDx=Math.abs(x-prev.x)/Math.max(1,(r.width+prev.w)*.57),footDy=Math.abs(y-prev.y)/Math.max(1,(r.height+prev.h)*.28);
-     score+=Math.max(0,1-footDx**2-footDy**2)*(['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit','lion'].includes(type)?4.2:2.4);
+     score+=24*Math.max(0,1-footDx**2-footDy**2);
      if(type==='lion')score+=90*Math.max(0,1-footDx**2*2.5-footDy**2*2.5);
     }
     if(!best||score<best.score)best={sx,sy,x,y,score,w:r.width,h:r.height};
@@ -123,5 +123,11 @@ const SanctuaryHabitatLayout=(()=>{
   const y=clamp(start+(bottom-start)*(.10+.82*f)+swimY,start,bottom);
   return {x:centerX+((rot?1-xSafe:xSafe)-.5)*width,y:baseY-height+height*y,artX:xSafe,top,bottom};
  }
- return {FRONT,dimensions,position,arrange,aquariumPosition};
+ function squidPosition({width,height,centerX,baseY,spriteWidth,spriteHeight,slotX,slotY,swimX=0,swimY=0}){
+  const lim=Math.max(0,width*.29-spriteWidth/2),x=centerX+clamp(slotX/225*width+swimX,-lim,lim);
+  const top=.33,bottom=.80,waterTop=baseY-height*(1-top),waterBottom=baseY-height*(1-bottom),start=Math.min(waterBottom,waterTop+spriteHeight);
+  const f=clamp((slotY+18)/46,0,1);
+  return {x,y:clamp(start+(waterBottom-start)*f+swimY,start,waterBottom),top,bottom};
+ }
+ return {FRONT,dimensions,position,arrange,aquariumPosition,squidPosition};
 })();
