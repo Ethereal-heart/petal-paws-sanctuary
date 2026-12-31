@@ -11,7 +11,8 @@ const SanctuaryCommunity=(()=>{
  const SNAKES=['cornSnake','ballPython','boaConstrictor','hognose','kingSnake'];
  const FROGS=['poisonDartFrog','bullfrog','whitesTreeFrog','redEyedTreeFrog'];
  const GIANT_TORTOISES=['galapagosTortoise','aldabraTortoise'];
- const sharedGroup=type=>[SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES].find(group=>group.includes(type));
+ const ELEPHANTS=['elephant','asianElephant'];
+ const sharedGroup=type=>[SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES,ELEPHANTS].find(group=>group.includes(type));
  const compatibleHome=(homeType,petType)=>homeType===petType||!!sharedGroup(homeType)?.includes(petType);
  const zone=o=>['petalveil','ocean'].includes(o.zone)?o.zone:'woodland';
  function validate(raw,rules){
@@ -66,7 +67,7 @@ const SanctuaryCommunity=(()=>{
    if(location.hash.startsWith('#visit='))incoming=await decode(location.hash.slice(7));
    else if(location.hash==='#visit-local'){const raw=sessionStorage.getItem(SESSION_KEY);if(!raw||raw.length>MAX_BYTES)throw Error('This postcard is unavailable. Open the original file again.');incoming=validate(JSON.parse(raw))}
    if(incoming)document.body.classList.add('sanctuary-visit');
-   const script=document.createElement('script');script.src='game.js?v=horse118';document.body.appendChild(script);
+   const script=document.createElement('script');script.src='game.js?v=asian119';document.body.appendChild(script);
   }catch(e){showError(e)}
  }
  function showError(e){document.body.classList.add('sanctuary-visit');const card=document.getElementById('visitError');card.hidden=false;card.querySelector('p').textContent=e.message||'Unable to open this postcard.';card.querySelector('a').href=homeURL();document.getElementById('visitBanner').hidden=true}
@@ -75,5 +76,5 @@ const SanctuaryCommunity=(()=>{
  // A fragment is not sent to the hosting server. Never accept an external URL
  // as a navigation target: copy only its validated visit token to this origin.
  async function visitLink(input){let token=input.trim();if(token.includes('#visit='))token=token.split('#visit=')[1];else if(token.startsWith('visit='))token=token.slice(6);const snapshot=await decode(token);visitFile(snapshot)}
- return {SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES,sharedGroup,compatibleHome,validate,capture,encode,decode,serialize,link,visitFile,visitLink,homeURL,boot,showError,MAX_LINK,MAX_BYTES,get incoming(){return incoming}};
+ return {SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES,ELEPHANTS,sharedGroup,compatibleHome,validate,capture,encode,decode,serialize,link,visitFile,visitLink,homeURL,boot,showError,MAX_LINK,MAX_BYTES,get incoming(){return incoming}};
 })();

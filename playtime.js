@@ -7,7 +7,7 @@ const SanctuaryPlaytime=(()=>{
  const pounce=set("springerSpaniel","cockerSpaniel","bulldog",'lemur','fennec','redPanda',"saintBernard","newfoundland","corgi","cardiganCorgi","lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
  const flying=set("macaw","africanGrey","amazonParrot","owl",'bird','budgie','cockatoo','pigeon','sugarglider','eagle','flutterfox','butterfly');
  const water=set("emperorPenguin","gentooPenguin","africanPenguin","littlePenguin",'seaTurtle','narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
- const large=set('sloth','forestbear','panda','koala','chimp','elephant','rhino');
+ const large=set('sloth','forestbear','panda','koala','chimp','elephant','asianElephant','rhino');
  const prance=set('sheep','goat','llama','alpaca','kangaroo','unicorn','horse','zebra','deer','fawngi','giraffe');
  const scurry=set('squirrel','raccoon','meerkat','mouse','rat','gerbil','hamster','guineapig','hedgehog');
  const profiles={
@@ -50,7 +50,7 @@ const SanctuaryPlaytime=(()=>{
   if(flying.has(type))return profiles.bird;
   if(pounce.has(type))return profiles.pounce;
   if(prance.has(type))return profiles.prance;
-  if(['elephant','rhino'].includes(type))return profiles.plod;
+  if(['elephant','asianElephant','rhino'].includes(type))return profiles.plod;
   if(large.has(type))return profiles.sway;
   if(magical&&hop.has(type))return profiles.glimmer;
   if(hop.has(type))return profiles.hop;

@@ -94,7 +94,7 @@ for(let level=1;level<=5;level++){
 }
 assert.equal(new Set(lionRects).size,5);
 // A single shared build entry supports every snake/frog while retaining species identity.
-for(const group of [SNAKE_TYPES,FROG_TYPES,SONG_BIRDS,GIANT_TORTOISE_TYPES]){
+for(const group of [SNAKE_TYPES,FROG_TYPES,SONG_BIRDS,GIANT_TORTOISE_TYPES,ELEPHANT_TYPES]){
  const representative=homeRepresentative(group[0]);
  for(const type of group){
   assert.equal(homeRepresentative(type),representative);
@@ -146,7 +146,7 @@ const badPost=JSON.parse(JSON.stringify(postcard));badPost.pets[0].type='rabbit'
 renderSongbirdAdopt(snake.id);assert(panel.innerHTML.includes('Adopt a snake'));assert(panel.innerHTML.includes('Boa constrictor'));assert(!panel.innerHTML.includes('American bullfrog'));
 focusAdoption('boaConstrictor',snake.id);assert.equal(adoptHomeId,snake.id);assert(panel.innerHTML.includes('Adopt a boa constrictor'));
 renderSongbirdAdopt(frog.id);assert(panel.innerHTML.includes('Adopt a frog'));assert(panel.innerHTML.includes('American bullfrog'));
-renderBuild();const buildIds=[...panel.innerHTML.matchAll(/data-kind="habitat" data-type="([^"]+)"/g)].map(m=>m[1]);assert.equal(buildIds.filter(t=>SNAKE_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>FROG_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>GIANT_TORTOISE_TYPES.includes(t)).length,1);
+renderBuild();const buildIds=[...panel.innerHTML.matchAll(/data-kind="habitat" data-type="([^"]+)"/g)].map(m=>m[1]);assert.equal(buildIds.filter(t=>SNAKE_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>FROG_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>GIANT_TORTOISE_TYPES.includes(t)).length,1);assert.deepEqual(buildIds.filter(t=>ELEPHANT_TYPES.includes(t)),['elephant']);
 resetAdoptFocus();adoptCategory='reptiles';renderAdopt(false);
 const catIds=[...panel.innerHTML.matchAll(/data-act="adoptCategory" data-category="([^"]+)"/g)].map(m=>m[1]);
 const catLabels=catIds.map(id=>ADOPTION_GROUPS.find(g=>g[0]===id)[1]);assert.deepEqual(catLabels,[...catLabels].sort((a,b)=>a.localeCompare(b)));
@@ -295,6 +295,42 @@ for(let tier=1;tier<=5;tier++){
  for(const rot of [0,1])assert(SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents}).every(q=>q.box.deficit===0));
 }
 console.log('PASS: five HD horse paddocks and maximum-size full-herd clearance in both rotations.');
+// Asian elephants share existing meadows without changing African elephant IDs or plots.
+assert.equal(SPECIES.elephant.sprites[0],83);assert.equal(SPECIES.elephant.sprites[1],87);
+assert.equal(SPECIES.elephant.name,'African elephant');
+assert.equal(SanctuaryStaff.requiredLevel('asianElephant'),SanctuaryStaff.requiredLevel('elephant'));
+assert.deepEqual(SanctuaryFeeding.DIETS.asianElephant,SanctuaryFeeding.DIETS.elephant);
+assert.equal(SanctuarySound.feedCue('asianElephant','branch'),'feed-graze');
+const asianIds=new Set();
+for(const sex of ['M','F'])for(const baby of [false,true]){
+ const p={type:'asianElephant',sex,baby,color:0};
+ const id=petSprite(p),[key,index]=animalRef(id);asianIds.add(id);
+ assert.equal(key,'asianElephantFamily');assert(NEW_ATLASES[key].rects[index]);
+ assert(sprite(id).includes('asian-elephant-family.webp'));
+ assert.equal(petAgeLabel(p),baby?'Calf':'Adult');
+}
+assert.equal(asianIds.size,4);
+for(let level=1;level<=5;level++){
+ const african=createObj('habitat','elephant',0,0,{level,plotLevel:level,zone:'woodland'});
+ const asian=createObj('habitat','asianElephant',0,0,{level,plotLevel:level,zone:'woodland'});
+ assert.deepEqual(habitatImageRef(asian),habitatImageRef(african));assert.deepEqual(footprint(asian),footprint(african));
+}
+const eleSave=JSON.parse(JSON.stringify(oldState));eleSave.zone='woodland';eleSave.size=40;eleSave.objects=[];eleSave.pets=[];eleSave.births=[];eleSave.xp=100000;eleSave.coins=2000;
+const meadow=createObj('habitat','elephant',1,1,{level:2,plotLevel:2,zone:'woodland'});
+eleSave.objects.push(meadow);
+eleSave.pets.push({id:'african',type:'elephant',home:meadow.id,name:'Ellie',sex:'F',color:0,baby:false});
+state=eleSave;
+assert(habitatFor('asianElephant').includes(meadow));assert.equal(habitatFor('asianElephant').length,1);
+renderSongbirdAdopt(meadow.id);assert(panel.innerHTML.includes('African elephant'));assert(panel.innerHTML.includes('Asian elephant'));assert(panel.innerHTML.includes('Adopt an elephant'));
+focusAdoption('asianElephant',meadow.id);assert.equal(adoptHomeId,meadow.id);assert(panel.innerHTML.includes('Asian elephant'));
+const asianMale=addPet('asianElephant','M',0,meadow.id,'Ari');
+const asianFemale=addPet('asianElephant','F',0,meadow.id,'Mali');
+assert.equal(usedSpace(meadow),3);assert(breedingPartners(asianFemale).includes(asianMale));assert(!breedingPartners(asianFemale).some(p=>p.type==='elephant'));assert(!breedingPartners(state.pets[0]).some(p=>p.type==='asianElephant'));
+const eleCard=SanctuaryCommunity.capture(state,isBaby,{habitat:SPECIES,decor:DECOR,structure:STRUCT});assert.equal(eleCard.pets.length,3);
+assert.equal(SanctuaryCommunity.validate(eleCard).pets.filter(p=>p.type==='asianElephant').length,2);
+state=oldState;resetAdoptFocus();
+console.log('PASS: Asian elephant poses, diets, shared meadow, existing IDs and plots, same-species breeding, postcard and adoption.');
+
 console.log('PASS: five HD flamingo levels, giant tortoise sex and baby poses, shared reserve, existing saves and same-species breeding.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');
 console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');

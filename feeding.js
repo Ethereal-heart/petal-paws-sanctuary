@@ -12,7 +12,7 @@ const SanctuaryFeeding=(()=>{
   polar:['fish','meat'],panda:['bamboo'],koala:['eucalyptus'],forestbear:['berries','fish','meat'],husky:['biscuit','meat'],giraffe:['branch','greens'],rhino:['hay','greens','branch'],hippo:['hay','greens','waterplants'],chimp:['berries','greens','branch','apple'],tortoise:['greens','wildflowers','hay'],ladybug:['aphids'],mildewLadybug:['mildew'],wolf:['meat','fish'],deer:['greens','hay','branch','berries','apple'],fawngi:['moss','berries','moonfruit'],rabbit:['greens','hay','carrot'],butterfly:['nectar'],flutterfox:['nectar','berries','moonfruit'],caterpillar:['greens','branch'],uprightRabbit:['greens','hay','carrot'],bunseal:['fish','waterplants','greens'],dog:['biscuit','meat'],axolotl:['aquatic','worms'],
   bird:['seeds','birdpellets','greens'],budgie:['seeds','birdpellets','greens'],cockatoo:['birdpellets','seeds','greens'],
   tiger:['meat','fish'],leopard:['meat','fish'],lion:['meat','fish'],fox:['meat','berries','fish'],
-  elephant:['branch','greens','hay'],horse:['hay','carrot','greens','apple'],zebra:['hay','greens'],
+  elephant:['branch','greens','hay'],asianElephant:['branch','greens','hay'],horse:['hay','carrot','greens','apple'],zebra:['hay','greens'],
   bengal:['catfood','meat','fish'],ragdoll:['catfood','fish','meat'],mainecoon:['catfood','meat','fish'],
   seal:['fish'],axobun:['waterplants','greens','moonfruit'],spongleboop:['moss','moonfruit','berries']
  };
