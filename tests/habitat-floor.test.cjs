@@ -94,7 +94,7 @@ for(let level=1;level<=5;level++){
 }
 assert.equal(new Set(lionRects).size,5);
 // A single shared build entry supports every snake/frog while retaining species identity.
-for(const group of [SNAKE_TYPES,FROG_TYPES,SONG_BIRDS]){
+for(const group of [SNAKE_TYPES,FROG_TYPES,SONG_BIRDS,GIANT_TORTOISE_TYPES]){
  const representative=homeRepresentative(group[0]);
  for(const type of group){
   assert.equal(homeRepresentative(type),representative);
@@ -146,7 +146,7 @@ const badPost=JSON.parse(JSON.stringify(postcard));badPost.pets[0].type='rabbit'
 renderSongbirdAdopt(snake.id);assert(panel.innerHTML.includes('Adopt a snake'));assert(panel.innerHTML.includes('Boa constrictor'));assert(!panel.innerHTML.includes('American bullfrog'));
 focusAdoption('boaConstrictor',snake.id);assert.equal(adoptHomeId,snake.id);assert(panel.innerHTML.includes('Adopt a boa constrictor'));
 renderSongbirdAdopt(frog.id);assert(panel.innerHTML.includes('Adopt a frog'));assert(panel.innerHTML.includes('American bullfrog'));
-renderBuild();const buildIds=[...panel.innerHTML.matchAll(/data-kind="habitat" data-type="([^"]+)"/g)].map(m=>m[1]);assert.equal(buildIds.filter(t=>SNAKE_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>FROG_TYPES.includes(t)).length,1);
+renderBuild();const buildIds=[...panel.innerHTML.matchAll(/data-kind="habitat" data-type="([^"]+)"/g)].map(m=>m[1]);assert.equal(buildIds.filter(t=>SNAKE_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>FROG_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>GIANT_TORTOISE_TYPES.includes(t)).length,1);
 resetAdoptFocus();adoptCategory='reptiles';renderAdopt(false);
 const catIds=[...panel.innerHTML.matchAll(/data-act="adoptCategory" data-category="([^"]+)"/g)].map(m=>m[1]);
 const catLabels=catIds.map(id=>ADOPTION_GROUPS.find(g=>g[0]===id)[1]);assert.deepEqual(catLabels,[...catLabels].sort((a,b)=>a.localeCompare(b)));
@@ -257,6 +257,31 @@ for(const zone of ['petalveil','woodland','ocean']) {
 state.zone='petalveil';albumTab='statues';renderAlbum();assert(panel.innerHTML.includes('Dwayne’s statues'));assert(panel.innerHTML.includes('1/8'));assert(panel.innerHTML.includes('Collected'));assert(panel.innerHTML.includes('Not discovered'));albumTab='varieties';
 state=oldState;
 console.log('PASS: Dwayne statues, unique rewards, legacy migration, zero-cost cross-world placement, no XP farming, return to collection, album and community postcard.');
+// Giant tortoises use distinctly posed adult females and baby sprites, without changing saves.
+for(const type of GIANT_TORTOISE_TYPES){
+ const adult={type,color:0,sex:'M',baby:false,adultAt:0};
+ const male=petSprite(adult),female=petSprite({...adult,sex:'F'}),baby=petSprite({...adult,baby:true,parents:['a','b']});
+ assert.notEqual(male,female);assert.notEqual(baby,male);assert.notEqual(baby,female);
+ assert.equal(animalRef(female)[0],'giantTortoisePoses');assert.equal(animalRef(baby)[0],'giantTortoisePoses');
+}
+for(let level=1;level<=5;level++){
+ const o=createObj('habitat','flamingo',0,0,{level,plotLevel:level,zone:'woodland'});
+ const [key,index]=habitatImageRef(o);
+ assert.equal(key,'flamingoHD'+level);assert.equal(index,0);
+ assert(NEW_ATLASES[key].rects[0][2]>=1400);
+ assert(habitatArt('flamingo',level,'woodland').includes('flamingoHD'+level+'.webp'));
+}
+// Upgrade existing individual tortoise reserves without losing animals or paid upgrades.
+const tortoiseSave=JSON.parse(JSON.stringify(oldState));tortoiseSave.zone='woodland';tortoiseSave.size=40;tortoiseSave.objects=[];tortoiseSave.pets=[];tortoiseSave.births=[];tortoiseSave.xp=100000;tortoiseSave.mixedHabitatVersion=1;
+const ghome=createObj('habitat','galapagosTortoise',1,1,{level:2,plotLevel:2,zone:'woodland',mixedSpace:false}),ahome=createObj('habitat','aldabraTortoise',22,22,{zone:'woodland',mixedSpace:false});
+tortoiseSave.objects.push(ghome,ahome);
+tortoiseSave.pets.push({id:'gan',type:'galapagosTortoise',home:ghome.id,name:'Gan',color:0,sex:'F',baby:false},{id:'al',type:'aldabraTortoise',home:ahome.id,name:'Al',color:0,sex:'M',baby:false});
+const originalTortoises=JSON.stringify(tortoiseSave.pets),originalTortoiseCoins=tortoiseSave.coins;
+migrateMixedHabitats(tortoiseSave);assert.equal(tortoiseSave.mixedHabitatVersion,2);assert(ghome.mixedSpace&&ahome.mixedSpace);assert.equal(ghome.level,2);assert.equal(JSON.stringify(tortoiseSave.pets),originalTortoises);assert.equal(tortoiseSave.coins,originalTortoiseCoins);
+for(const o of [ghome,ahome])assert(freeRegion(tortoiseSave.objects,o.x,o.y,tortoiseSave.size,o,o.id));
+state=tortoiseSave;assert(habitatFor('galapagosTortoise').includes(ahome));assert(habitatFor('aldabraTortoise').includes(ghome));renderSongbirdAdopt(ghome.id);assert(panel.innerHTML.includes('Adopt a giant tortoise'));assert(panel.innerHTML.includes('Aldabra giant tortoise'));assert(panel.innerHTML.includes('Galápagos giant tortoise'));
+const tortoiseCard=SanctuaryCommunity.capture(state,isBaby,{habitat:SPECIES,decor:DECOR,structure:STRUCT});assert.equal(tortoiseCard.pets.length,2);state=oldState;
+console.log('PASS: five HD flamingo levels, giant tortoise sex and baby poses, shared reserve, existing saves and same-species breeding.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');
 console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');
 console.log('PASS: every current habitat has a clearance map; cached plans, full-foot support, rotation, swimming, animation, husky regression and all lion coats, ages and five savannah tiers at capacity.');
