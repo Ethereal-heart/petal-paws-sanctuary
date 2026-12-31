@@ -637,7 +637,16 @@ function migrateSave(s){
 let loadedLocal=false,loadedCurrent=false,wroteCurrent=false;
 function readStored(key){try{let raw=localStorage.getItem(key);if(raw){let s=JSON.parse(raw);if(validSave(s))return s}}catch(e){}return null}
 function load(){for(let key of [KEY,KEY+'-backup',...LEGACY_KEYS.flatMap(k=>[k,k+'-backup'])]){let s=readStored(key);if(s){loadedLocal=true;loadedCurrent=key.startsWith(KEY);return migrateSave(s)}}return defaultState()}
-let state=load(),storageOK=true;
+const visiting=!!SanctuaryCommunity.incoming;
+const communityRules={habitat:SPECIES,decor:DECOR,structure:STRUCT};
+function visitState(){
+ const post=SanctuaryCommunity.validate(SanctuaryCommunity.incoming,communityRules);
+ const fresh=defaultState();
+ return {...fresh,objects:post.objects.map(o=>({...o,id:'v'+o.id})),pets:post.pets.map(p=>({...p,id:'p'+p.id,home:'v'+p.home,adultAt:0,bond:0,health:null})),size:post.size,magicSize:post.magicSize,magicUnlocked:post.magicUnlocked,zone:'woodland',sanctuary:post.title,owner:'Host',ownerLook:OwnerAvatar.normalise(post.ownerLook),xp:(post.level-1)*100,daylightOnly:true,introSeen:true,guideActive:false,settings:{sound:false,music:false,ambient:false,musicVolume:0,effectsVolume:0,ambientVolume:0}};
+}
+let state;
+try{state=visiting?visitState():load()}catch(e){SanctuaryCommunity.showError(e);throw e}
+let storageOK=true;
 const isMagic=()=>state.zone==='petalveil';
 const zoneOf=o=>o?.zone==='petalveil'?'petalveil':'woodland';
 const zoneObjects=()=>state.objects.filter(o=>zoneOf(o)===state.zone&&!o.stored);
@@ -648,6 +657,7 @@ const zoneSize=()=>isMagic()?state.magicSize:state.size;
 const landCost=()=>{const free=state[isMagic()?'scaleFreePetalveil':'scaleFreeWoodland'];return 250+Math.max(0,zoneSize()-(isMagic()?7:START_WOODLAND_SIZE)-Math.max(0,Number.isSafeInteger(free)?free:0))*120};let backupDB=null;let initialized=false;
 function adoptSyncedState(s,message){clearLevelReward();state=migrateSave(s);refresh();closePanel();cancelPlacement();centerCamera();updateAudio();$('intro').hidden=!!state.introSeen;if(message)notify(message)}
 function save(force=false){
+ if(visiting)return false;
  const stored=readStored(KEY);
  // Older tabs write their own legacy keys, never the new Petalveil save.
  // If another new tab made a newer change, don't overwrite it with an older copy.
@@ -673,8 +683,8 @@ function setUpIDB(){try{let req=indexedDB.open('petal-paws-backup-v3',1);req.onu
  let finish=()=>{initialized=true;save()};
  if(!validSave(recovered)&&!loadedCurrent&&!wroteCurrent)restoreLegacyDB(finish);else finish();
  };q.onerror=()=>{initialized=true;save()}};req.onerror=()=>{initialized=true;save()}}catch(e){initialized=true;save()}}
-setUpIDB();
-window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{let remote=JSON.parse(e.newValue);if(validSave(remote)&&remote.updated>state.updated){adoptSyncedState(remote,'Progress synced from another sanctuary tab.');if(backupDB)backupDB.transaction('saves','readwrite').objectStore('saves').put(state,'current')}}catch(e){}});
+if(!visiting)setUpIDB();
+window.addEventListener('storage',e=>{if(visiting||e.key!==KEY||!e.newValue)return;try{let remote=JSON.parse(e.newValue);if(validSave(remote)&&remote.updated>state.updated){adoptSyncedState(remote,'Progress synced from another sanctuary tab.');if(backupDB)backupDB.transaction('saves','readwrite').objectStore('saves').put(state,'current')}}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const level=()=>SanctuaryLevels.levelFor(state.xp);
 const busyWorkers=()=>SanctuaryCare.busy(state);
@@ -718,7 +728,7 @@ function enterZone(zone,nursery=false){
 }
 
 function earn(coins=0,xp=0,stars=0,wood=0){state.coins+=coins;state.xp+=xp;state.stars+=stars;state.wood+=wood}
-function commit(){if(ownerWalk)ownerWalk.dirty=true;checkQuest();save();refresh()}
+function commit(){if(visiting)return;if(ownerWalk)ownerWalk.dirty=true;checkQuest();save();refresh()}
 function refresh(){$('coveBtn').hidden=!isMagic();$('coins').textContent=Math.floor(state.coins).toLocaleString();$('stars').textContent=state.stars;$('wood').textContent=state.wood;$('level').textContent='Lv. '+level();$('xpBar').style.width=(state.xp%100)+'%';$('xpBar').parentElement.title=(state.xp%100)+' / 100 XP to the next level · '+SanctuaryLevels.bonusFor(level()+1).toLocaleString()+' coin level-up bonus';$('xpBar').parentElement.setAttribute('aria-label',(state.xp%100)+' of 100 XP towards level '+(level()+1)+' · '+SanctuaryLevels.bonusFor(level()+1).toLocaleString()+' coin level-up bonus');$('zoneName').textContent=isMagic()?'Petalveil · Magical Sanctuary':state.sanctuary||'Woodland Sanctuary';$('game').classList.toggle('magic-zone',isMagic());$('portalBtn').querySelector('small').textContent=isMagic()?'Woodland':'Petal Portal';$('portalBtn').querySelector('span').className='ui-icon quick-icon ui-'+(isMagic()?'home':'portal');$('portalBtn').title=isMagic()?'Return to woodland':'Enter Petalveil';renderQuestSummary();updateOwnerHud();updateTeamHud();updateVetHud();const b=$('forageBtn');b.hidden=!isMagic();b.querySelector('small').textContent='Forage · '+state.mooncaps}
 let toastTimer;function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
 // Independent of normal action toasts, so another action can't hide a level-up.
@@ -1339,7 +1349,57 @@ function portalTravel(zone,nursery=false){
  const button=panel.querySelector('[data-act="enterMagic"],[data-act="leaveMagic"]');if(button){button.disabled=true;button.textContent='Opening the portal…'}
  setTimeout(()=>{if(portalTravelPending!==token)return;portalTravelPending=null;if(state.zone===token.from)enterZone(zone,nursery);},portalQuiet()?450:1050);
 }
-function renderPanel(key){switch(key){
+let communityPostcard=null;
+function renderCommunity(){
+ communityPostcard=null;
+ open('Sanctuary community','<div class="community-intro"><span class="community-flower" aria-hidden="true">❀</span><div><h3>Visit a sanctuary</h3><p>Explore a friend’s woodland and Petalveil gardens using their visit link or postcard.</p></div></div><label for="communityLinkIn">Friend’s visit link</label><textarea id="communityLinkIn" class="form-text community-link" rows="3" placeholder="Paste a sanctuary visit link"></textarea><div class="choices"><button class="primary" data-act="communityVisit">Visit sanctuary</button><button class="soft-btn" data-act="communityFile">Open postcard</button></div><hr><h3>Invite friends to yours</h3><p>Share a read-only snapshot of your current layout, animals and their names. Your coins, inventory and private save are not included. Friends cannot change anything.</p><button class="primary wide" data-act="communityShare">Create visit link</button><div id="communityResult" aria-live="polite"></div><p class="hint">Share a new link after you redesign your sanctuary. Visits are snapshots, not live multiplayer.</p>','community');
+}
+async function shareCommunity(){
+ const result=$('communityResult');if(!result)return;result.textContent='Preparing your sanctuary postcard…';
+ try{
+  const post=SanctuaryCommunity.capture(state,isBaby,communityRules);
+  const url=await SanctuaryCommunity.link(post);if(!result.isConnected)return;communityPostcard=post;
+  const fileButton='<button class="soft-btn wide" data-act="communityDownload">Download postcard file</button>';
+  result.innerHTML=url.length<=SanctuaryCommunity.MAX_LINK?'<div class="notice">Your sanctuary is ready to share.</div><textarea id="communityLinkOut" class="form-text community-link" rows="3" readonly aria-label="Your visit link"></textarea><button class="primary wide" data-act="communityCopy">Copy visit link</button>'+fileButton:'<div class="notice">Your sanctuary is too large for a reliable link. Share a postcard file instead.</div>'+fileButton;
+  if($('communityLinkOut'))$('communityLinkOut').value=url;
+ }catch(e){result.textContent=e.message}
+}
+async function copyCommunity(){
+ const el=$('communityLinkOut');if(!el)return;try{await navigator.clipboard.writeText(el.value);notify('Visit link copied!')}catch(e){el.focus();el.select();notify('Select and copy your visit link.')}
+}
+function downloadCommunity(){
+ if(!communityPostcard)return;const url=URL.createObjectURL(new Blob([SanctuaryCommunity.serialize(communityPostcard)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='petal-paws-postcard.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function visitCommunity(){
+ try{const input=$('communityLinkIn');if(!input?.value.trim()){notify('Paste a friend’s visit link first.');return}await SanctuaryCommunity.visitLink(input.value)}catch(e){notify(e.message)}
+}
+$('communityFile').addEventListener('change',async e=>{
+ if(visiting)return;const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ try{if(f.size>SanctuaryCommunity.MAX_BYTES)throw Error('This postcard is too large.');const post=SanctuaryCommunity.validate(JSON.parse(await f.text()),communityRules);SanctuaryCommunity.visitFile(post)}catch(err){notify(err.message||'Unable to read this postcard.')}
+});
+function setupVisit(){
+ const b=$('visitBanner');b.hidden=false;$('visitTitle').textContent=state.sanctuary;
+ $('visitStats').textContent='Level '+level()+' · '+state.pets.length+' animals · Read-only visit';
+ $('visitHome').href=SanctuaryCommunity.homeURL();
+ $('visitZone').hidden=!state.magicUnlocked;
+ $('visitZone').onclick=()=>{state.zone=isMagic()?'woodland':'petalveil';$('visitZone').textContent=isMagic()?'Visit woodland':'Visit Petalveil';closePanel();refresh();centerCamera()};
+ $('saveStatus').textContent='Visiting';$('world').setAttribute('aria-label','Read-only sanctuary visit. Drag to explore, tap animals or habitats to see details.');
+}
+function visitPetRow(p){
+ return '<article class="item"><div class="item-art">'+sprite(petSprite(p))+'</div><div class="item-detail"><strong>'+esc(p.name)+'</strong><small>'+esc(petSpeciesName(p))+' · '+esc(petColourName(p)||'')+'</small><small>'+esc(petAgeLabel(p))+' · '+(p.sex==='F'?'Female':'Male')+'</small></div></article>';
+}
+function visitTap(x,y){
+ const w=inverse(x,y),wx=(x-cam.x)/cam.z,wy=(y-cam.y)/cam.z;
+ const t=[...hit].reverse().find(h=>['pet','object'].includes(h.kind)&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);
+ if(t?.kind==='pet'){const p=state.pets.find(p=>p.id===t.id);if(p)open(p.name,visitPetRow(p),'visit');return}
+ const o=t?state.objects.find(o=>o.id===t.id):zoneObjects().find(o=>occupies(o,Math.round(w.x),Math.round(w.y)));
+ if(o?.kind==='habitat'){const pets=animalsIn(o.id);open(objName(o),'<div class="notice">Level '+o.level+' · '+pets.length+' residents</div>'+(pets.length?pets.map(visitPetRow).join(''):'<p>No residents in this habitat yet.</p>'),'visit')}
+ else if(o?.type==='portal'&&state.magicUnlocked)$('visitZone').click();
+ else if(o){open(objName(o),'<p>Part of '+esc(state.sanctuary)+'.</p>','visit')}
+ else if(!panel.hidden)closePanel();
+}
+function renderPanel(key){if(visiting)return;switch(key){
+case 'community':renderCommunity();break;
 case 'cove':renderCove();break;
 case 'forage':renderForage();break;case 'deerList':renderDeerList();break;
 case 'guide':renderGuide();break;
@@ -2364,7 +2424,12 @@ function guideChange(index){state.guideActive=true;state.guideStep=Math.max(0,Ma
 
 panel.addEventListener('input',e=>{if(ownerDraft&&['ownerName','sanctuaryName'].includes(e.target.id)){if(e.target.id==='ownerName')ownerDraft.name=e.target.value;else ownerDraft.sanctuary=e.target.value;paintOwnerPreviews()}if(e.target.id==='adoptName')adoptName=e.target.value;if(['musicVolume','effectsVolume','ambientVolume'].includes(e.target.id)){state.settings[e.target.id]=Number(e.target.value);updateAudio()}});
 panel.addEventListener('change',e=>{if(e.target.id==='homeSel'){adoptHomeId=e.target.value;return}if(e.target.id==='coveGemSel'){coveGem=e.target.value;renderCove();return}if(e.target.id==='covePetSel'){covePetId=e.target.value;renderCove();return}if(e.target.id==='albumSpecies'){albumSpecies=e.target.value;renderAlbum();return}if(e.target.id==='journalSpecies'){journalSpecies=e.target.value;renderBreedingJournal();return}if(e.target.id==='guideTopic'){guideChange(Number(e.target.value));return}if(['musicVolume','effectsVolume','ambientVolume'].includes(e.target.id)){save();if(e.target.id==='effectsVolume')playAnimal('rabbit')}if(e.target.id==='hybridRabbit'){hybridRabbit=e.target.value;hybridAx='';renderHybrid()}if(e.target.id==='hybridAx'){hybridAx=e.target.value;renderHybrid()}if(e.target.id==='hybridHome'){hybridHome=e.target.value}if(e.target.id==='femaleSel'){breedF=e.target.value;if(!breedFocus)breedM='';renderBreed()}if(e.target.id==='maleSel'){breedM=e.target.value;renderBreed()}if(e.target.id==='importFile'){let file=e.target.files[0];if(file)file.text().then(t=>{try{let s=JSON.parse(t);if(!validSave(s))throw Error();if(confirm('Replace your current sanctuary with this save?')){state=migrateSave(s);state.introSeen=true;updateAudio();save(true);refresh();centerCamera();closePanel();notify('Sanctuary restored!')}}catch(e){notify('That file is not a valid sanctuary save.')}})}});
-panel.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled)return;let d=b.dataset,a=d.act;switch(a){
+panel.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled)return;let d=b.dataset,a=d.act;if(visiting){if(a==='close')closePanel();return}switch(a){
+case 'communityShare':shareCommunity();break;
+case 'communityCopy':copyCommunity();break;
+case 'communityDownload':downloadCommunity();break;
+case 'communityVisit':visitCommunity();break;
+case 'communityFile':$('communityFile').click();break;
 case 'covePet':if(enterZone('petalveil')){coveTab='use';covePetId=d.id;renderCove()}break;
 case 'coveTalk':coveTalking=!coveTalking;renderCove();break;
 case 'coveTab':if(['shop','trips','use'].includes(d.tab)){coveTab=d.tab;renderCove()}break;
@@ -2427,6 +2492,7 @@ document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{cancelPlacem
 $('portalBtn').onclick=()=>{cancelPlacement();if(isMagic())portalTravel('woodland');else renderPanel('portal')};
 $('forageBtn').onclick=()=>{cancelPlacement();renderForage()};$('vetBtn').onclick=()=>{cancelPlacement();renderVet()};$('questBtn').onclick=()=>{playAnimal('dog');renderPanel('quest')};$('collectionBtn').onclick=()=>renderPanel('collection');$('landBtn').onclick=()=>renderPanel('land');$('settingsBtn').onclick=()=>renderPanel('settings');$('profileBtn').onclick=()=>renderPanel('profile');
 function tick(forceChanged=false){
+ if(visiting)return;
  const now=Date.now();let changed=forceChanged,important=forceChanged;
  if(completeMooncapDig(state,now)){playSfx('discovery');changed=important=true;notify('Kanna found a Mooncap mushroom!');if(currentPanel==='forage')renderForage()}
  else if(currentPanel==='forage'&&state.mooncapNextDig&&now>=state.mooncapNextDig){state.mooncapNextDig=0;changed=true;renderForage()}
@@ -2833,7 +2899,7 @@ function draw(now){if(!W||!H)return requestAnimationFrame(draw);ctx.setTransform
  if(placement&&hover&&isPath(placement.type)&&validPlot(hover.x,hover.y))pathTile({...hover,type:placement.type},true);
  if(placement&&hover&&!isPath(placement.type))drawObject({x:hover.x,y:hover.y,kind:placement.kind,type:placement.type,rot:placement.rot,level:placement.level||1,plotLevel:placement.plotLevel,roomy:placement.roomy,grand:placement.grand,scaleLayout:placement.scaleLayout},now,true)
  drawLights(objects,now,lightPhase(state));
- if(!placement){for(const o of objects){drawCleaningBubble(o,now);drawDonationBubble(o,now)}drawDonationEffects(now)}
+ if(!visiting&&!placement){for(const o of objects){drawCleaningBubble(o,now);drawDonationBubble(o,now)}drawDonationEffects(now)}
  // Floating petals, drawn in world space.
  for(let i=0;i<10;i++){let x=((now*.009+i*143)%((n+6)*TW))-(n+6)*TW/2,y=((now*.013+i*83)%((n+4)*TH))-100;ctx.save();ctx.translate(x,y);ctx.rotate(now*.001+i);ctx.fillStyle='#ffe1e8ae';ctx.beginPath();ctx.ellipse(0,0,3.8,1.8,0,0,7);ctx.fill();ctx.restore()}
  animateHero();drawPortalPreview(now);requestAnimationFrame(draw)}
@@ -2946,7 +3012,7 @@ function renderDecor(){
 }
 function decorArt(type){if(isPath(type))return '<img class="path-preview" alt="" src="'+SanctuaryPaths.preview(type)+'">';const d=THEMED_DECOR[type];if(d)return '<div class="lamp-preview">'+cutout(d.atlas,d.index)+'</div>';return LAMPS[type]?'<div class="lamp-preview">'+cutout('lampArt',LAMPS[type].index)+'</div>':building(DECOR[type].art)}
 function openObject(o){if(o.kind==='habitat'){playAnimal(o.type);renderHabitat(o.id);return}if(o.kind==='structure'){renderPanel(({adoption:'adopt',nursery:'nursery',portal:'portal',cottage:'cottage',crossnursery:'hybrid',vet:'vet',cove:'cove'})[o.type]);return}open(objName(o),'<div class="item-art" style="width:100%;height:130px;aspect-ratio:auto">'+decorArt(o.type)+'</div><div class="choices"><button class="primary" data-act="move" data-id="'+o.id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+o.id+'">Sell · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+Math.floor(DECOR[o.type].cost/2)+'</button></div>','decorObj')}
-function tap(x,y){let world=inverse(x,y),tx=Math.round(world.x),ty=Math.round(world.y);if(placement){const [fw,fh]=footprint(placement);place(Math.round(world.x-(fw-1)/2),Math.round(world.y-(fh-1)/2));return}
+function tap(x,y){if(visiting){visitTap(x,y);return}let world=inverse(x,y),tx=Math.round(world.x),ty=Math.round(world.y);if(placement){const [fw,fh]=footprint(placement);place(Math.round(world.x-(fw-1)/2),Math.round(world.y-(fh-1)/2));return}
  let wx=(x-cam.x)/cam.z,wy=(y-cam.y)/cam.z;
  let target=[...hit].reverse().find(h=>h.kind==='donation'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){collectDonation(target.id);return}
  target=[...hit].reverse().find(h=>h.kind==='clean'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){const o=state.objects.find(o=>o.id===target.id);if(o){renderCleaningChoice(o.id)}return}
@@ -2969,4 +3035,4 @@ function startSanctuaryIntro(onComplete){if(typeof SanctuaryIntro==='undefined')
  function showIntro(){if(state.introSeen)return;$('intro').hidden=false;$('intro').innerHTML='<div class="intro-card">'+sprite(0)+'<h1>Petal Paws Sanctuary</h1><p>Woof! I’m Kanna. We’ve inherited a beautiful little woodland sanctuary. Together, let’s make it a home for the sweetest animals.</p><button class="primary wide" id="startGame">Let’s begin!</button><p class="hint">Drag to explore · tap to interact · progress saves automatically</p></div>';$('startGame').onclick=()=>startSanctuaryIntro(()=>{state.introSeen=true;state.guideActive=true;state.guideStep=0;save();$('intro').hidden=true;renderGuide()})}
 $('coveBtn').onclick=()=>{cancelPlacement();if(isMagic()){coveTab='shop';renderCove()}};
 $('clockBtn').onclick=()=>{if(lightPhase(state).night){state.dayStarted=Date.now();commit();updateClock();notify('Good morning, sanctuary!')}else renderPanel('settings')};updateClock();setInterval(updateClock,1000);
-refresh();checkQuest();tick();showIntro();if(state.layoutNotice){let message=state.layoutNotice;delete state.layoutNotice;setTimeout(()=>{notify(message);save()},1500)}requestAnimationFrame(draw);
+if(visiting){setupVisit();refresh()}else{refresh();checkQuest();tick();showIntro()}if(!visiting&&state.layoutNotice){let message=state.layoutNotice;delete state.layoutNotice;setTimeout(()=>{notify(message);save()},1500)}requestAnimationFrame(draw);

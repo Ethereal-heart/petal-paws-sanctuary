@@ -9,3 +9,14 @@ Publish the main branch, root directory, in the repository's **Settings → Page
 Game progress is stored in the browser on the current website's origin. To move progress from another website or device, export a save from the game's Settings and import it on the new website. Do not commit personal save backups to this repository.
 
 Artwork and audio are original assets prepared for Petal Paws Sanctuary. No open-source licence is granted by this README.
+
+## Community visits
+
+The Community menu creates read-only sanctuary postcards. A visit link contains
+a compressed visual snapshot in the URL fragment, not a complete save. Large
+sanctuaries can be shared as a postcard JSON file; open it through Community,
+not Settings. No trade, editing or progression is possible in the guest view.
+The original save is neither loaded nor updated while visiting. Visiting from a
+file or a pasted link uses session storage only for the postcard. These visits
+are snapshots, not live multiplayer: a public directory, likes, and live updates
+would require an authenticated shared database and access rules.
