@@ -69,7 +69,7 @@ const SanctuaryHabitatLayout=(()=>{
  function arrange({type,level,width,height,rot=0,residents}){
   if(!residents.length)return [];
   const key=[type,level,width.toFixed(1),height.toFixed(1),rot,...residents.map(r=>[r.id,r.width.toFixed(1),r.height.toFixed(1),+r.baby].join(':'))].join('|');
-  if(layoutCache.has(key))return layoutCache.get(key);
+  if(layoutCache.has(key)){const hit=layoutCache.get(key);layoutCache.delete(key);layoutCache.set(key,hit);return hit;}
   const n=residents.length,wideRoom=width>=4.2*Math.max(...residents.map(r=>r.width)),rows=n<=2||n===3&&wideRoom?1:n<=6?2:Math.ceil(n/3.4),slots=[];
   let left=n;
   for(let row=0;row<rows;row++){
@@ -103,7 +103,7 @@ const SanctuaryHabitatLayout=(()=>{
    }
    picked.push(best);result.push([best.sx,best.sy]);
   }
-  if(layoutCache.size>350)layoutCache.clear();layoutCache.set(key,result);return result;
+  layoutCache.set(key,result);while(layoutCache.size>1200)layoutCache.delete(layoutCache.keys().next().value);return result;
  }
  // Water-volume calibration against the five trimmed crystal tank sprites.
  // X values are mirrored in artwork space when the player rotates a tank.
@@ -132,3 +132,4 @@ const SanctuaryHabitatLayout=(()=>{
  }
  return {FRONT,dimensions,position,arrange,aquariumPosition,squidPosition};
 })();
+

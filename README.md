@@ -20,3 +20,13 @@ The original save is neither loaded nor updated while visiting. Visiting from a
 file or a pasted link uses session storage only for the postcard. These visits
 are snapshots, not live multiplayer: a public directory, likes, and live updates
 would require an authenticated shared database and access rules.
+
+## Performance
+
+Settings → Graphics & performance offers Balanced (default, 30 fps target),
+Smooth (60 fps target and up to 2x pixel density) and Low power (24 fps target
+and 1x pixel density). These affect the world canvas only, not animal art,
+minigame gameplay, breeding, progress, or save format. Balanced automatically limits pixel density further on mobile touch devices. Sprite atlases decode
+on demand with a bounded queue; terrain and visibility are cached and reused
+until camera/layout changes. Large maps do not need to render offscreen
+habitats, residents, or lights each frame.
