@@ -1333,8 +1333,82 @@ function renderAlbum(){
  }
  open('Petal Paws scrapbook','<div class="album-cover"><span class="ui-icon ui-book" aria-hidden="true"></span><div><h3>Our little family</h3><p>'+discovered+' / '+total+' varieties collected · '+(state.album||[]).length+' individual memories</p></div></div><div class="pet-progress"><i style="width:'+discovered/total*100+'%"></i></div>'+tabs+selector+body,'collection');
 }
-function open(title,body,key){if(key!=='hatch'&&hatchSession){hatchSession=null;refreshArrivalNotice()}if(key!=='breed'&&key!=='journal')resetBreedFocus();if(key!=='pet'&&groomingSession)closeGrooming(false);if(currentPanel==='play'&&key!=='play')closePlay(false);if(key!=='adopt')resetAdoptFocus();if(key==='quest'||key==='settings')body=guideEntry()+body;body=guidePanelTip(key)+body;if(key!=='profile')ownerDraft=null;panel.classList.toggle('owner-editor',key==='profile');currentPanel=key;refreshArrivalNotice();syncSoundscape();panel.hidden=false;panel.innerHTML='<div class="panel-header"><h2>'+esc(title)+'</h2><button class="close" data-act="close" aria-label="Close panel"><span class="control-icon control-close" aria-hidden="true"></span></button></div><div class="panel-body">'+body+'</div>';document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active',b.dataset.panel===(key==='hybrid'?'breed':key)));}
-function closePanel(){if(hatchSession){hatchSession=null;refreshArrivalNotice()}resetBreedFocus();resetAdoptFocus();sellConfirmId='';growConfirmId='';closePetting(false);closePlay(false);closeGrooming(false);closeCleaning(false);closeSyringe(false);closeFeeding(false);closeCafeGame(false);panel.hidden=true;panel.classList.remove('owner-editor');ownerDraft=null;currentPanel='';refreshArrivalNotice();syncSoundscape();document.querySelectorAll('.dock button').forEach(b=>b.classList.remove('active'))}
+// The panel body is a persistent scrolling surface while looking at the same
+// page or animal. Background events must not reset it to the start.
+let panelView='',panelScrollAt=-Infinity,panelPointerDown=false,pendingPanelRefresh='',panelRefreshTimer=null;
+function panelIdentity(title,key){
+ const details={
+  habitat:()=>selectedHabitat,construction:()=>selectedHabitat,pet:()=>selectedPet,play:()=>selectedPet,pantryFeed:()=>selectedPet,
+  housekeeping:()=>selectedCleaningHabitat,crop:()=>selectedCrop,
+  adopt:()=>adoptFocused?adoptType+'|'+adoptOrigin:'catalogue|'+adoptCategory,
+  breed:()=>breedFocus,hybrid:()=>hybridType,market:()=>marketTab,cafe:()=>cafeTab,cove:()=>coveTab,
+  collection:()=>albumTab+'|'+albumSpecies
+ };
+ return JSON.stringify([key,state.zone,title,details[key]?.()||'']);
+}
+function capturePanelScroll(el){
+ if(!el)return null;
+ const top=el.scrollTop||0,max=Math.max(0,(el.scrollHeight||0)-(el.clientHeight||0));
+ return {top,bottom:max>12&&max-top<=12};
+}
+function restorePanelScroll(el,position){
+ if(!el||!position)return;
+ const max=Math.max(0,(el.scrollHeight||0)-(el.clientHeight||0));
+ el.scrollTop=position.bottom?max:Math.min(position.top,max);
+}
+function clearPendingPanelRefresh(){
+ pendingPanelRefresh='';if(panelRefreshTimer!==null)clearTimeout(panelRefreshTimer);panelRefreshTimer=null;
+}
+function panelEditing(){
+ const active=document.activeElement;
+ return !!active&&panel.contains?.(active)&&active.matches?.('input,select,textarea,[contenteditable="true"]');
+}
+function panelBusy(){
+ return panelPointerDown||panelEditing()||performance.now()-panelScrollAt<280||
+  !!(pettingSession||playSession||groomingSession||cleaningSession||syringeSession||feedingSession||cafeSession||hatchSession);
+}
+function schedulePanelRefresh(){
+ if(panelRefreshTimer!==null)clearTimeout(panelRefreshTimer);
+ panelRefreshTimer=setTimeout(()=>{panelRefreshTimer=null;flushPanelRefresh()},panelEditing()?900:320);
+}
+function flushPanelRefresh(){
+ if(!pendingPanelRefresh)return;
+ if(panel.hidden||visiting||pendingPanelRefresh!==panelView){clearPendingPanelRefresh();return}
+ if(panelBusy()){schedulePanelRefresh();return}
+ const key=currentPanel;clearPendingPanelRefresh();renderPanel(key);
+}
+function refreshPanelFromTick(){
+ if(panel.hidden||!currentPanel||visiting)return;
+ pendingPanelRefresh=panelView;flushPanelRefresh();
+}
+panel.addEventListener('scroll',e=>{if(e.target?.classList?.contains('panel-body')){panelScrollAt=performance.now();if(pendingPanelRefresh)schedulePanelRefresh()}},true);
+panel.addEventListener('pointerdown',()=>{panelPointerDown=true});
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>{if(panelPointerDown){panelPointerDown=false;if(pendingPanelRefresh)schedulePanelRefresh()}});
+panel.addEventListener('focusout',()=>{if(pendingPanelRefresh)schedulePanelRefresh()});
+window.addEventListener('blur',()=>{panelPointerDown=false;if(pendingPanelRefresh)schedulePanelRefresh()});
+function open(title,body,key,{resetScroll=false}={}){
+ if(key!=='hatch'&&hatchSession){hatchSession=null;refreshArrivalNotice()}
+ if(key!=='breed'&&key!=='journal')resetBreedFocus();if(key!=='pet'&&groomingSession)closeGrooming(false);
+ if(currentPanel==='play'&&key!=='play')closePlay(false);if(key!=='adopt')resetAdoptFocus();
+ if(key==='quest'||key==='settings')body=guideEntry()+body;body=guidePanelTip(key)+body;if(key!=='profile')ownerDraft=null;
+ const view=panelIdentity(title,key),sameView=!resetScroll&&!panel.hidden&&panelView===view;
+ const oldBody=sameView?panel.querySelector('.panel-body'):null,position=capturePanelScroll(oldBody);
+ const active=document.activeElement,focus=oldBody?.contains?.(active)&&active?.matches?.('button[data-act],input[id],select[id],textarea[id]')?{id:active.id,data:{...active.dataset}}:null;
+ clearPendingPanelRefresh();if(!sameView){panelScrollAt=-Infinity;panelPointerDown=false}
+ panelView=view;panel.classList.toggle('owner-editor',key==='profile');currentPanel=key;
+ refreshArrivalNotice();syncSoundscape();panel.hidden=false;
+ if(oldBody){
+  // Keep the scroll container rather than destroying and recreating it.
+  oldBody.innerHTML=body;
+  if(focus){const replacement=focus.id?document.getElementById(focus.id):Array.from(oldBody.querySelectorAll('button[data-act]')).find(b=>Object.keys(focus.data).every(k=>b.dataset[k]===focus.data[k]));if(replacement&&!replacement.disabled&&oldBody.contains(replacement))replacement.focus({preventScroll:true})}
+  restorePanelScroll(oldBody,position);
+ }else{
+  panel.innerHTML='<div class="panel-header"><h2>'+esc(title)+'</h2><button class="close" data-act="close" aria-label="Close panel"><span class="control-icon control-close" aria-hidden="true"></span></button></div><div class="panel-body">'+body+'</div>';
+  const next=panel.querySelector('.panel-body');if(next)next.scrollTop=0;
+ }
+ document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active',b.dataset.panel===(key==='hybrid'?'breed':key)));
+}
+function closePanel(){clearPendingPanelRefresh();panelView='';panelScrollAt=-Infinity;panelPointerDown=false;if(hatchSession){hatchSession=null;refreshArrivalNotice()}resetBreedFocus();resetAdoptFocus();sellConfirmId='';growConfirmId='';closePetting(false);closePlay(false);closeGrooming(false);closeCleaning(false);closeSyringe(false);closeFeeding(false);closeCafeGame(false);panel.hidden=true;panel.classList.remove('owner-editor');ownerDraft=null;currentPanel='';refreshArrivalNotice();syncSoundscape();document.querySelectorAll('.dock button').forEach(b=>b.classList.remove('active'))}
 // Independent appearance properties, migrated from the original profile's labels.
 function ownerLook(s=state){return OwnerAvatar.normalise(s.ownerLook||{hair:s.hair,outfit:s.outfit})}
 var ownerDraft=null,ownerTab='hair',ownerHudKey='';
@@ -1438,7 +1512,7 @@ function durationText(minutes){return minutes===60?'1 hour':minutes+' min'}
 function tripCountText(due){let secs=Math.max(0,Math.ceil((due-Date.now())/1000));return secs>=3600?Math.floor(secs/3600)+':'+fmt(secs%3600).padStart(5,'0'):fmt(secs)}
 function renderTeam(id){
  if(id&&SanctuaryStaff.worker(id))selectedWorker=id;
- const scroll=currentPanel==='team'?panel.querySelector('.panel-body')?.scrollTop||0:0,unlocked=SanctuaryStaff.roster(state.staff,level()).length,home=workerCount(),next=SanctuaryStaff.TEAM.find(w=>level()<w.level),hireable=SanctuaryStaff.TEAM.filter(w=>w.cost&&level()>=w.level&&!state.staff[w.id].hired).length;
+ const unlocked=SanctuaryStaff.roster(state.staff,level()).length,home=workerCount(),next=SanctuaryStaff.TEAM.find(w=>level()<w.level),hireable=SanctuaryStaff.TEAM.filter(w=>w.cost&&level()>=w.level&&!state.staff[w.id].hired).length;
  open('Sanctuary team','<div class="staff-summary"><div><strong>'+home+' of '+unlocked+' available</strong><br><small>Sanctuary level '+level()+'</small></div><span class="tag green">'+(hireable?hireable+' ready to hire':next?'Next worker: Lv. '+next.level:'Team complete')+'</span></div><button class="soft-btn wide staff-action" data-act="panel" data-key="cafe">Petal Café · fundraiser drinks</button><p>Workers wander around the sanctuary when home. Send them to fundraisers for coins and XP, but leave enough workers home for construction. Your first three workers join for free; from level 10, hire new permanent teammates with coins.</p><h3>Supplies</h3>'+inventory([...SanctuaryCare.NURSERY,...SanctuaryCare.MATERIALS])+' '+SanctuaryStaff.TEAM.map(w=>{
   const locked=level()<w.level,record=state.staff[w.id],needsHire=!!w.cost&&!record.hired,trip=record.trip,t=trip&&SanctuaryStaff.mission(trip.id),last=record.last&&SanctuaryStaff.mission(record.last.id);
   const active=selectedWorker===w.id,job=state.objects.find(o=>o.construction?.workers.includes(w.id)),cleanJob=state.objects.find(o=>o.autoClean?.worker===w.id);
@@ -1446,7 +1520,6 @@ function renderTeam(id){
    (needsHire?'<div class="staff-recruit"><span>One-time hire: '+uiIcon('coin','inline-icon','Coins')+' '+w.cost.toLocaleString()+'</span>'+(locked?'<small>Available at Lv. '+w.level+'</small>':'<button class="primary wide staff-action" data-act="hireWorker" data-id="'+w.id+'">Hire '+w.name+' · '+w.cost.toLocaleString()+' coins</button>')+'</div>':locked?'':job?'<div class="staff-trip"><strong>'+SPECIES[job.type].habitat+'</strong><div class="row-between"><span class="countdown" data-care-due="'+job.construction.due+'">'+tripCountText(job.construction.due)+'</span><button class="soft-btn small" data-act="construction" data-id="'+job.id+'">View build</button></div></div>':cleanJob?'<div class="staff-trip"><strong>Cleaning '+esc(SPECIES[cleanJob.type].habitat)+'</strong><div class="row-between"><span class="countdown" data-care-due="'+cleanJob.autoClean.due+'">'+tripCountText(cleanJob.autoClean.due)+'</span><button class="soft-btn small" data-act="cleanChoice" data-id="'+cleanJob.id+'">View clean</button></div></div>':t?'<div class="staff-trip"><div class="row-between"><strong>'+t.name+'</strong><span class="countdown" data-staff-due="'+trip.due+'">'+tripCountText(trip.due)+'</span></div><small>Returning with '+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</small>'+tripSupplies(t)+'<button class="soft-btn small staff-action" data-act="cafeWorker" data-id="'+w.id+'">Give a café drink</button></div>':'<button class="soft-btn wide staff-action" data-act="workerSelect" data-id="'+w.id+'">'+(active?'Hide fundraisers':'Choose fundraiser')+'</button>'+(active?'<div class="staff-mission-grid">'+SanctuaryStaff.TRIPS.map(t=>'<button class="primary" data-act="workerTrip" data-id="'+w.id+'" data-trip="'+t.id+'"><small>'+t.name+'</small><strong>'+durationText(t.minutes)+'</strong><span>'+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</span>'+tripSupplies(t)+'</button>').join('')+'</div>'+(home===1?'<p class="hint">Sending your last worker means you cannot build until they return.</p>':''):''))+'</article>';
  }).join('')+'<p class="hint">Trips continue when you close the game. Rewards are added automatically when workers return.</p>','team');
  panel.querySelectorAll('[data-staff-picture]').forEach(c=>OwnerAvatar.preview(c,SanctuaryStaff.worker(c.dataset.staffPicture).look));
- if(scroll)panel.querySelector('.panel-body').scrollTop=scroll;
 }
 function hireWorker(id){
  const error=SanctuaryStaff.hire(state,level(),id);
@@ -1667,7 +1740,6 @@ function focusAdoption(type,homeId=''){
  renderAdopt(false);
 }
 function renderAdopt(preserveScroll=true){
- const oldScroll=preserveScroll&&currentPanel==='adopt'?(panel.querySelector('.panel-body')?.scrollTop||0):0;
  const catalogueTitle=isOcean()?'Coralhaven adoption':isMagic()?'Petalveil adoption':'Adoption centre';
  const switchZone='<div class="choices adoption-worlds">'+ZONES.filter(z=>z!==state.zone).map(z=>{const unlocked=z==='woodland'||(z==='petalveil'?portalAvailable():oceanAvailable());return '<button class="soft-btn small" data-act="zoneAdopt" data-zone="'+z+'" '+(!unlocked?'disabled':'')+'>'+zoneTitle(z)+(!unlocked?' · Lv. '+(z==='ocean'?OCEAN_LEVEL:SanctuaryStaff.PORTAL_LEVEL):'')+'</button>'}).join('')+'</div>';
  if(!adoptFocused){
@@ -1676,7 +1748,7 @@ function renderAdopt(preserveScroll=true){
   if(!groups.some(g=>g[0]===adoptCategory))adoptCategory=groups[0]?.[0]||'';
   const tabs='<div class="choices adoption-categories">'+groups.map(([id,label])=>'<button class="choice '+(id===adoptCategory?'selected':'')+'" data-act="adoptCategory" data-category="'+id+'">'+esc(label)+'</button>').join('')+'</div>';
   const filtered=choices.filter(([k])=>adoptionGroup(k)===adoptCategory);
-  open(catalogueTitle,switchZone+tabs+'<h3>'+esc(groups.find(g=>g[0]===adoptCategory)?.[1]||'Animals')+'</h3><div class="choices">'+filtered.map(([k,v])=>'<button class="choice '+(!speciesAdoptable(k)?'locked-choice':'')+'" data-act="species" data-type="'+k+'" '+(!speciesAdoptable(k)?'disabled':'')+'>'+esc(v.name)+(!speciesAdoptable(k)?' · Lv. '+SanctuaryStaff.requiredLevel(k):'')+'</button>').join('')+'</div>','adopt');
+  open(catalogueTitle,switchZone+tabs+'<h3>'+esc(groups.find(g=>g[0]===adoptCategory)?.[1]||'Animals')+'</h3><div class="choices">'+filtered.map(([k,v])=>'<button class="choice '+(!speciesAdoptable(k)?'locked-choice':'')+'" data-act="species" data-type="'+k+'" '+(!speciesAdoptable(k)?'disabled':'')+'>'+esc(v.name)+(!speciesAdoptable(k)?' · Lv. '+SanctuaryStaff.requiredLevel(k):'')+'</button>').join('')+'</div>','adopt',{resetScroll:!preserveScroll});
   return;
  }
  if(!speciesAdoptable(adoptType)){browseAdoption();return}
@@ -1687,8 +1759,7 @@ function renderAdopt(preserveScroll=true){
  if(!homes.some(h=>h.id===adoptHomeId))adoptHomeId=homes[0]?.id||'';
  const returnButton=origin?'<button class="soft-btn small" data-act="habitat" data-id="'+esc(origin.id)+'">Back to habitat</button>':'<button class="soft-btn small" data-act="adoptBrowse">All animals</button>';
  const homeControls=homes.length?'<label class="select-row">Home<select class="form-text" id="homeSel">'+homes.map(h=>'<option value="'+esc(h.id)+'" '+(h.id===adoptHomeId?'selected':'')+'>'+esc(habitatName(h.type,zoneOf(h)))+' · '+usedSpace(h)+'/'+capacity(h)+'</option>').join('')+'</select></label><button class="primary wide" data-act="adopt" '+(state.coins<sp.cost?'disabled':'')+'>Adopt · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+sp.cost+'</button>':adoptOrigin?'<div class="notice">This habitat no longer has an available adoption space.</div><button class="soft-btn wide" data-act="adoptBrowse">Choose another animal or home</button>':'<div class="notice">Build a '+esc(sp.habitat.toLowerCase())+' with space first.</div>'+constructionNote(adoptType)+'<button class="primary wide" data-act="place" data-kind="habitat" data-type="'+adoptType+'" '+(buildBlock(adoptType)||state.coins<sp.buildCost||state.wood<2?'disabled':'')+'>Build habitat · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+sp.buildCost+'</button>';
- open('Adopt '+(/^[aeiou]/i.test(sp.name)?'an ':'a ')+sp.name.toLowerCase(),returnButton+'<div class="hero-pet">'+sprite(petSprite({type:adoptType,color:adoptColor,sex:adoptSex}))+'<span class="hero-name">'+esc(sp.colors[adoptColor])+'</span></div>'+adoptAppearanceChoices(sp)+(adoptType==='axolotl'?'<p class="morph-note">'+esc(AX_MORPHS[adoptColor].desc)+'</p>':'')+'<h3>Sex</h3><div class="choices"><button class="choice '+(adoptSex==='F'?'selected':'')+'" data-act="sex" data-sex="F">Female</button><button class="choice '+(adoptSex==='M'?'selected':'')+'" data-act="sex" data-sex="M">Male</button></div><label class="select-row">Name (optional)<input class="form-text" id="adoptName" value="'+esc(adoptName)+'" placeholder="Choose a cute name" maxlength="24"></label>'+homeControls,'adopt');
- if(oldScroll)panel.querySelector('.panel-body').scrollTop=oldScroll;
+ open('Adopt '+(/^[aeiou]/i.test(sp.name)?'an ':'a ')+sp.name.toLowerCase(),returnButton+'<div class="hero-pet">'+sprite(petSprite({type:adoptType,color:adoptColor,sex:adoptSex}))+'<span class="hero-name">'+esc(sp.colors[adoptColor])+'</span></div>'+adoptAppearanceChoices(sp)+(adoptType==='axolotl'?'<p class="morph-note">'+esc(AX_MORPHS[adoptColor].desc)+'</p>':'')+'<h3>Sex</h3><div class="choices"><button class="choice '+(adoptSex==='F'?'selected':'')+'" data-act="sex" data-sex="F">Female</button><button class="choice '+(adoptSex==='M'?'selected':'')+'" data-act="sex" data-sex="M">Male</button></div><label class="select-row">Name (optional)<input class="form-text" id="adoptName" value="'+esc(adoptName)+'" placeholder="Choose a cute name" maxlength="24"></label>'+homeControls,'adopt',{resetScroll:!preserveScroll});
 }
 function rehomePrice(p){const sp=SPECIES[p.type];return Math.floor((sp.cost??HYBRID_RECIPES[p.type]?.cost??90)*.5)}
 function rehomeBlock(p){return !p?'Animal not found.':SanctuaryCare.atVet(p)?'Wait until treatment finishes.':state.births.some(b=>b.parents.includes(p.id))?'Wait until the expected baby arrives.':''}
@@ -1901,7 +1972,6 @@ function hybridColour(rabbit,ax){const likely=hybridLikely(rabbit,ax),roll=Math.
 function validHybridPair(rabbit,ax,type=hybridType){return !!HYBRID_RECIPES[type]&&rabbit?.type===HYBRID_RECIPES[type].first&&ax?.type===HYBRID_RECIPES[type].second&&rabbit.sex!==ax.sex&&!isBaby(rabbit)&&!isBaby(ax)&&!SanctuaryCare.atVet(rabbit)&&!SanctuaryCare.atVet(ax)&&!isStoredPet(rabbit)&&!isStoredPet(ax)}
 function pairBusy(rabbit,ax){return !!rabbit&&!!ax&&state.births.some(b=>b.parents.includes(rabbit.id)||b.parents.includes(ax.id))}
 function renderHybrid(){
- const previousScroll=currentPanel==='hybrid'?panel.querySelector('.panel-body')?.scrollTop||0:0;
  if(!isMagic()){enterZone('petalveil',true);return}
  const recipe=HYBRID_RECIPES[hybridType],sp=SPECIES[hybridType],other=recipe.second,rabbitType=recipe.first,cost=recipe.cost;
  const rabbits=state.pets.filter(p=>p.type===rabbitType&&!isBaby(p)&&!SanctuaryCare.atVet(p)&&!isStoredPet(p));
@@ -1924,7 +1994,6 @@ function renderHybrid(){
  '<p class="notice">'+message+'</p><button class="primary wide" data-act="crossbreed" '+(!speciesUnlocked(hybridType)||!validHybridPair(r,ax)||busy||!home||state.coins<cost?'disabled':'')+'>Start magical match · <span class="ui-icon ui-coin inline-icon" aria-label="Coins"></span> '+cost+'</button>'+
  (!r||!ax?'<button class="soft-btn wide" style="margin-top:6px" data-act="woodlandAdopt">Visit woodland adoption centre</button>':'')+
  '<div class="section" id="hybridBassinets"><h3>Nursery bassinets</h3>'+nurseryOverview()+(pending.length?pending.map(b=>birthRow(b)).join(''):'<div class="empty">The little bassinets are ready.</div>')+'</div><div class="section"><h3>Your '+sp.name+'s</h3>'+(residents.length?residents.map(p=>petRow(p,true)).join(''):'<p>No '+sp.name+'s yet.</p>')+'</div>','hybrid');
- if(previousScroll)panel.querySelector('.panel-body').scrollTop=previousScroll;
 }
 function flutterfoxColour(fox,butterfly){return (fox?.color===1?6:0)+(Number.isInteger(butterfly?.color)?butterfly.color:0)}
 function bunsealLikely(r,a){if(!r||!a)return 0;return r.color%3===1?2:r.color%3===2||a.color===0?1:0}
@@ -2585,7 +2654,6 @@ function cropStateText(o){const status=SanctuaryProduce.status(o);return status=
 function renderProduceMarket(tab){
  if(visiting)return;
  if(['shop','garden','pantry'].includes(tab))marketTab=tab;
- const scroll=currentPanel==='market'?panel.querySelector('.panel-body')?.scrollTop||0:0;
  const tabs='<div class="choices produce-tabs">'+[['shop','Buy food'],['garden','Grow food'],['pantry','My pantry']].map(([key,label])=>'<button class="choice '+(key===marketTab?'selected':'')+'" data-act="marketTab" data-tab="'+key+'">'+label+'</button>').join('')+'</div>';
  const head='<div class="produce-keeper"><div class="produce-charles">'+cutout('charles',0)+'</div><div><h3>Charles</h3><p>Fresh produce for every little friend! Grow your own or stock up here.</p><button class="soft-btn small" data-act="marketFocus">Find stall</button></div></div>';
  let body='';
@@ -2602,7 +2670,6 @@ function renderProduceMarket(tab){
   body='<p class="hint">Your pantry is shared across Woodland, Petalveil and Coralhaven.</p>'+(food.length?'<div class="produce-pantry">'+food.map(f=>'<div class="produce-stock">'+foodArt(f.id)+'<strong>'+esc(produceLabel(f.id))+'</strong><span>× '+SanctuaryProduce.count(state,f.id).toLocaleString()+'</span></div>').join('')+'</div>':'<div class="empty">Your pantry is empty. Buy or grow some food!</div>')+'<button class="soft-btn wide staff-action" data-act="panel" data-key="animals">Visit your animals</button>';
  }
  open('Produce market',head+tabs+body,'market');
- if(scroll&&panel.querySelector('.panel-body'))panel.querySelector('.panel-body').scrollTop=scroll;
 }
 function focusProduceMarket(){
  if(visiting)return;const market=state.objects.find(o=>o.type==='produceMarket');if(!market){notify('No clear market plot yet. You can still use the shop here.');return}
@@ -2938,8 +3005,8 @@ function tick(forceChanged=false){
  if(visiting)return;
  const now=Date.now();let changed=forceChanged,important=forceChanged;
  if(!document.hidden&&!placement){const friends=PetalveilFriends.tick(state,now);if(friends.changed)changed=true;if(friends.appeared)notify('Quentin: A mysterious whirlpool appeared in Whispering Lily Lake!')}
- if(completeMooncapDig(state,now)){playSfx('discovery');changed=important=true;notify('Kanna found a Mooncap mushroom!');if(currentPanel==='forage')renderForage()}
- else if(currentPanel==='forage'&&state.mooncapNextDig&&now>=state.mooncapNextDig){state.mooncapNextDig=0;changed=true;renderForage()}
+ if(completeMooncapDig(state,now)){playSfx('discovery');changed=important=true;notify('Kanna found a Mooncap mushroom!');if(currentPanel==='forage')refreshPanelFromTick()}
+ else if(currentPanel==='forage'&&state.mooncapNextDig&&now>=state.mooncapNextDig){state.mooncapNextDig=0;changed=true;refreshPanelFromTick()}
  const coveReturns=SanctuaryCove.complete(state.cove,now);
  if(coveReturns.length)playSfx('shell',{channel:'reward'});for(const r of coveReturns){notify(r.scout.name+' is back! +'+r.trip.shells+' seashells'+(r.bonus?' · '+SanctuaryCove.gem(r.bonus).name:''));changed=important=true}
  const returned=SanctuaryStaff.complete(state.staff,now);
@@ -2954,9 +3021,9 @@ function tick(forceChanged=false){
   changed=important=true;
  }
  if(newbornCount)playSfx('baby',{channel:'arrival'});
- if(returned.length&&currentPanel==='cafe'&&!cafeSession)renderCafe(cafeTab);
- if(currentPanel==='pantryFeed'&&panel.querySelector('[data-pantry-cooldown]')&&!SanctuaryProduce.remaining(state.pets.find(p=>p.id===selectedPet)||{}))renderPantryFeed(selectedPet);
- if(['crop','market'].includes(currentPanel)&&panel.querySelectorAll('[data-crop-growing]').length&&Array.from(panel.querySelectorAll('[data-crop-growing]')).some(el=>+el.dataset.due<=now))renderPanel(currentPanel);
+ if(returned.length&&currentPanel==='cafe'&&!cafeSession)refreshPanelFromTick();
+ if(currentPanel==='pantryFeed'&&panel.querySelector('[data-pantry-cooldown]')&&!SanctuaryProduce.remaining(state.pets.find(p=>p.id===selectedPet)||{}))refreshPanelFromTick();
+ if(['crop','market'].includes(currentPanel)&&panel.querySelectorAll('[data-crop-growing]').length&&Array.from(panel.querySelectorAll('[data-crop-growing]')).some(el=>+el.dataset.due<=now))refreshPanelFromTick();
  const donation=SanctuaryDonations.tick(state,now);if(donation.changed)changed=true;
  const cleaning=SanctuaryCleaning.tick(state,now);
  if(cleaning.changed)changed=true;
@@ -2974,8 +3041,8 @@ function tick(forceChanged=false){
  if(changed){
   commit();
   // Don't interrupt active petting or rename/profile editing during unrelated passive grants.
-  if((important||donation.ready.length&&['animals','habitat'].includes(currentPanel))&&!pettingSession&&!playSession&&!cleaningSession&&!syringeSession&&!feedingSession&&['team','build','storage','adopt','breed','nursery','animals','hybrid','habitat','construction','vet','housekeeping','journal','collection','cove'].includes(currentPanel))renderPanel(currentPanel);
-  else if(important&&!pettingSession&&!playSession&&!cleaningSession&&!syringeSession&&!feedingSession&&currentPanel==='pet'&&(health.ill?.id===selectedPet||health.recovered.some(p=>p.id===selectedPet)))renderPet(selectedPet);
+  if((important||donation.ready.length&&['animals','habitat'].includes(currentPanel))&&!pettingSession&&!playSession&&!cleaningSession&&!syringeSession&&!feedingSession&&['team','build','storage','adopt','breed','nursery','animals','hybrid','habitat','construction','vet','housekeeping','journal','collection','cove'].includes(currentPanel))refreshPanelFromTick();
+  else if(important&&!pettingSession&&!playSession&&!cleaningSession&&!syringeSession&&!feedingSession&&currentPanel==='pet'&&(health.ill?.id===selectedPet||health.recovered.some(p=>p.id===selectedPet)))refreshPanelFromTick();
  }
 }
 setInterval(tick,1000);
