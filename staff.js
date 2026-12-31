@@ -6,11 +6,22 @@ const SanctuaryStaff=(()=>{
   {id:'juniper',name:'Juniper',role:'Habitat designer',level:8,look:{hair:'Lavender',style:'High bun',eyes:'Violet',skin:'Porcelain',outfit:'Cosy casual',colour:'Lavender',presentation:'Feminine'}},
   {id:'maple',name:'Maple',role:'Woodland carer',level:10,cost:1500,look:{hair:'Ginger',style:'Short curls',eyes:'Amber',skin:'Peach',outfit:'Sweater & jeans',colour:'Cream',presentation:'Masculine'}},
   {id:'willow',name:'Willow',role:'Wildlife rehabilitator',level:12,cost:2500,look:{hair:'Black',style:'Swept undercut',eyes:'Hazel',skin:'Porcelain',outfit:'Cardigan & chinos',colour:'Sky blue',presentation:'Masculine'}},
-  {id:'luna',name:'Luna',role:'Petalveil guardian',level:14,cost:3800,look:{hair:'Silver',style:'Twin tails',eyes:'Violet',skin:'Porcelain',outfit:'Sakura fairy',colour:'Lavender',presentation:'Feminine'}},
+  {id:'luna',name:'Luna',role:'Woodland guardian',level:14,cost:3800,look:{hair:'Silver',style:'Twin tails',eyes:'Violet',skin:'Porcelain',outfit:'Cosy casual',colour:'Lavender',presentation:'Feminine'}},
   {id:'rosie',name:'Rosie',role:'Nursery helper',level:16,cost:5200,look:{hair:'Rose',style:'Long waves',eyes:'Blue',skin:'Peach',outfit:'Sweet lolita',colour:'Petal pink',presentation:'Feminine'}},
   {id:'fern',name:'Fern',role:'Habitat caretaker',level:18,cost:6800,look:{hair:'Mint',style:'Tousled crop',eyes:'Green',skin:'Porcelain',outfit:'Hoodie & trousers',colour:'Sage',presentation:'Masculine'}},
   {id:'violet',name:'Violet',role:'Community coordinator',level:20,cost:8500,look:{hair:'Auburn',style:'Side braid',eyes:'Grey',skin:'Peach',outfit:'Vintage',colour:'Midnight',presentation:'Feminine'}}
  ];
+ // Each world has its own independent permanent roster. Old IDs stay put.
+ for(const w of TEAM)w.zone='woodland';
+ TEAM.push(
+  {id:'aster',name:'Aster',role:'Fairy garden keeper',zone:'petalveil',level:4,art:0},
+  {id:'sylvan',name:'Sylvan',role:'Fairy rescue specialist',zone:'petalveil',level:4,art:1},
+  {id:'rowan',name:'Rowan',role:'Centaur habitat keeper',zone:'petalveil',level:4,art:2},
+  {id:'marina',name:'Marina',role:'Mermaid garden keeper',zone:'ocean',level:6,art:3},
+  {id:'caspi',name:'Caspian',role:'Merman rescue specialist',zone:'ocean',level:6,art:4},
+  {id:'pearl',name:'Pearl',role:'Mermaid reef keeper',zone:'ocean',level:6,art:5}
+ );
+ const teamFor=zone=>TEAM.filter(w=>w.zone===zone);
  const TRIPS=[
   {id:'local',name:'Neighbourhood collection',minutes:1,coins:60,xp:3,supplies:{milk:1,wood:2,clay:1}},
   {id:'fair',name:'Village charity fair',minutes:5,coins:220,xp:8,supplies:{milk:2,vitamins:1,wood:4,clay:2,stone:1}},
@@ -23,11 +34,11 @@ const SanctuaryStaff=(()=>{
  const needed=(type,tier=1)=>Math.max(requiredLevel(type)>=8?3:requiredLevel(type)>=4?2:1,tier>=4?3:tier>=3?2:1);
  const mission=id=>TRIPS.find(t=>t.id===id);
  const worker=id=>TEAM.find(w=>w.id===id);
- const unlocked=level=>TEAM.filter(w=>level>=w.level);
- const roster=(data,level)=>unlocked(level).filter(w=>!w.cost||data?.[w.id]?.hired===true);
+ const unlocked=(level,zone)=>TEAM.filter(w=>level>=w.level&&(!zone||w.zone===zone));
+ const roster=(data,level,zone)=>unlocked(level,zone).filter(w=>!w.cost||data?.[w.id]?.hired===true);
  function hire(s,level,id){
   const w=worker(id),record=s?.staff?.[id];
-  if(!w||!w.cost||!record)return 'This worker cannot be hired.';
+  if(!w||w.zone!==(s.zone||'woodland')||!w.cost||!record)return 'This worker cannot be hired.';
   if(level<w.level)return 'Unlocks at sanctuary level '+w.level+'.';
   if(record.hired)return w.name+' is already on your team.';
   if(!Number.isFinite(s.coins)||s.coins<w.cost)return 'You need '+w.cost.toLocaleString()+' coins to hire '+w.name+'.';
@@ -40,7 +51,7 @@ const SanctuaryStaff=(()=>{
     last:hired&&r&&mission(r.id)&&Number.isFinite(r.at)&&r.at>0?{id:r.id,at:r.at}:null};
   }return out;
  }
- const home=(data,level)=>roster(data,level).filter(w=>!data?.[w.id]?.trip);
+ const home=(data,level,zone)=>roster(data,level,zone).filter(w=>!data?.[w.id]?.trip);
  function start(data,level,id,tripId,now=Date.now()){
   const w=worker(id),t=mission(tripId);if(!w||!t||level<w.level||!data[id]||w.cost&&!data[id].hired||data[id].trip)return false;
   data[id].trip={id:t.id,due:now+t.minutes*60000};return true;
@@ -50,6 +61,6 @@ const SanctuaryStaff=(()=>{
    const t=mission(trip.id);s.trip=null;if(!t)continue;s.last={id:t.id,at:now};returned.push({worker:w,mission:t});
   }return returned;
  }
- return {TEAM,TRIPS,SPECIES_LEVEL,PORTAL_LEVEL,requiredLevel,needed,mission,worker,unlocked,roster,hire,normalise,home,start,complete};
+ return {TEAM,teamFor,TRIPS,SPECIES_LEVEL,PORTAL_LEVEL,requiredLevel,needed,mission,worker,unlocked,roster,hire,normalise,home,start,complete};
 })();
 

@@ -33,7 +33,7 @@ const SanctuaryCleaning=(()=>{
  }
  function startAuto(s,id,workerId,level,now=Date.now()){
   const o=s.objects.find(o=>o.id===id);
-  if(!isDirty(o)||o.autoClean||!SanctuaryStaff.home(s.staff,level).some(w=>w.id===workerId)||SanctuaryCare.busy(s).has(workerId))return false;
+  if(!isDirty(o)||o.autoClean||!SanctuaryStaff.home(s.staff,level,o.zone||'woodland').some(w=>w.id===workerId)||SanctuaryCare.busy(s).has(workerId))return false;
   o.autoClean={worker:workerId,started:now,due:now+AUTO_MS,stamp:o.dirtySince};return true;
  }
  function completeAuto(s,now=Date.now()){
