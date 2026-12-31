@@ -264,7 +264,7 @@ const decorAvailable=(type,zone)=>!!DECOR[type]&&(zone==='ocean'?DECOR[type].zon
 const DECOR={...SanctuaryPaths.styles,...THEMED_DECOR,...Object.fromEntries(Object.entries(LAMPS).map(([k,v])=>[k,{...v,art:-2}])),tree:{name:'Woodland tree',art:8,cost:35},sakura:{name:'Sakura tree',art:9,cost:65},fountain:{name:'Little fountain',art:10,cost:100},bridge:{name:'Wooden bridge',art:11,cost:60}};
 const isPath=type=>SanctuaryPaths.isPath(type);
 const isFence=type=>!!THEMED_DECOR[type]?.fence;
-const STRUCT={cottage:{name:'Owner’s cottage',art:0},adoption:{name:'Adoption centre',art:1},nursery:{name:'Nursery',art:2},portal:{name:'Petalveil portal',art:3},crossnursery:{name:'Crossbreeding nursery',art:12},vet:{name:'Vet clinic',art:0},cove:{name:'Moonpearl Cove',art:-2}};
+const STRUCT={dwayneLake:{name:'Whispering Lily Lake',art:-2},cottage:{name:'Owner’s cottage',art:0},adoption:{name:'Adoption centre',art:1},nursery:{name:'Nursery',art:2},portal:{name:'Petalveil portal',art:3},crossnursery:{name:'Crossbreeding nursery',art:12},vet:{name:'Vet clinic',art:0},cove:{name:'Moonpearl Cove',art:-2}};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 // World scale uses fixed silhouette lengths at 1x zoom, independent of enclosure level,
  // number of residents, coat, and camera. Tiny species are deliberately enlarged for playability.
@@ -347,12 +347,12 @@ function scalePlotDimensions(type,level,w,h,layout=SCALE_LAYOUT_VERSION){
  const side=Math.ceil(envelope*factor/108);
  return [Math.max(w,side),Math.max(h,side)];
 }
-function footprint(o){if(o?.kind==='structure')return o.structureCompact?[1,1]:[2,2];if(o?.kind==='decor'&&THEMED_DECOR[o.type]?.tiles){const [w,h]=THEMED_DECOR[o.type].tiles;return o.rot%2?[h,w]:[w,h]}if(!o||o.kind!=='habitat'||o.compact)return [1,1];let {w,h}=tier(plotLevel(o));if(o.roomy===true)[w,h]=(LARGE_HOMES.has(o.type)?(o.grand?LARGE_PLOTS:OLD_LARGE_PLOTS):ROOMY_PLOTS)[plotLevel(o)-1];if(o.scaleLayout===1||o.scaleLayout===SCALE_LAYOUT_VERSION)[w,h]=scalePlotDimensions(o.type,plotLevel(o),w,h,o.scaleLayout);return o.rot%2?[h,w]:[w,h]}
+function footprint(o){if(o?.type==='dwayneLake')return [3,3];if(o?.kind==='structure')return o.structureCompact?[1,1]:[2,2];if(o?.kind==='decor'&&THEMED_DECOR[o.type]?.tiles){const [w,h]=THEMED_DECOR[o.type].tiles;return o.rot%2?[h,w]:[w,h]}if(!o||o.kind!=='habitat'||o.compact)return [1,1];let {w,h}=tier(plotLevel(o));if(o.roomy===true)[w,h]=(LARGE_HOMES.has(o.type)?(o.grand?LARGE_PLOTS:OLD_LARGE_PLOTS):ROOMY_PLOTS)[plotLevel(o)-1];if(o.scaleLayout===1||o.scaleLayout===SCALE_LAYOUT_VERSION)[w,h]=scalePlotDimensions(o.type,plotLevel(o),w,h,o.scaleLayout);return o.rot%2?[h,w]:[w,h]}
 const plotText=o=>footprint(o).join(' × ');
 const solidBuilding=o=>o?.kind==='habitat'||o?.kind==='structure';
 // Main landmarks now have doors scaled to the 85-pixel workers.
-const structureArtSize=o=>o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
-const structureBaseOffset=o=>o.structureCompact?(o.type==='cove'?20:TILE_HEIGHT*.37):TILE_HEIGHT*.78;
+const structureArtSize=o=>o.type==='dwayneLake'?[325,225]:o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
+const structureBaseOffset=o=>o.type==='dwayneLake'?TILE_HEIGHT*1.15:o.structureCompact?(o.type==='cove'?20:TILE_HEIGHT*.37):TILE_HEIGHT*.78;
 const ZONES=['woodland','petalveil','ocean'];
 const zoneKey=o=>ZONES.includes(o?.zone)?o.zone:'woodland';
 const sizeKey=z=>z==='petalveil'?'magicSize':z==='ocean'?'oceanSize':'size';
@@ -633,7 +633,15 @@ function migrateGemHomes(s){
 }
 function petHomeType(p){return SanctuaryCove.validForm(p)?SanctuaryCove.homeType(p.type):p.type}
 function breedingHomeFor(p){if(!p)return null;const homes=habitatFor(p.type);return SanctuaryCove.validForm(p)?homes.find(h=>usedSpace(h)<capacity(h))||homes[0]:state.objects.find(h=>h.id===p.home)}
+function ensureDwayneLake(s){
+ if(!s.magicUnlocked||s.objects.some(o=>o.type==='dwayneLake'&&zoneKey(o)==='petalveil'))return false;
+ const lake=createObj('structure','dwayneLake',Math.max(0,s.magicSize-3),Math.max(0,s.magicSize-3),{zone:'petalveil'});
+ const site=scaleSite(s.objects.filter(o=>zoneKey(o)==='petalveil'&&!o.stored),lake,s.magicSize,lake);
+ if(!site.pos)return false;
+ s.scaleFreePetalveil=(s.scaleFreePetalveil||0)+site.size-s.magicSize;s.magicSize=site.size;Object.assign(lake,site.pos);s.objects.push(lake);return true;
+}
 function migrateSave(s){
+ PetalveilFriends.normalise(s);
  SanctuaryLevels.normalise(s);
  normaliseBreeding(s);
  normaliseMooncaps(s); normaliseClock(s); normaliseAlbum(s); s.cove=SanctuaryCove.normalise(s.cove);
@@ -645,7 +653,7 @@ function migrateSave(s){
  const oldStartSize=s.size,needsStarterLand=s.startLandVersion!==START_LAND_VERSION;
  if(needsStarterLand){s.size=Math.min(MAX_ZONE_SIZE,s.size+START_WOODLAND_SIZE-OLD_WOODLAND_START);s.startLandVersion=START_LAND_VERSION}
  const starterNotice=needsStarterLand&&s.size>oldStartSize;
- const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
+ const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);ensureDwayneLake(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
  s.settings={sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35,...s.settings};
  s.magicUnlocked=!!s.magicUnlocked||s.objects.some(o=>o.zone==='petalveil');
  s.oceanSize=Math.max(13,Math.min(MAX_ZONE_SIZE,Number.isSafeInteger(s.oceanSize)?s.oceanSize:13));
@@ -760,7 +768,7 @@ function unlockMagic(){
  state.objects.push(createObj('structure','portal',1,1,z),createObj('structure','crossnursery',3,1,z),createObj('habitat','axobun',2,3,z),
  createObj('decor','sakura',0,3,z),createObj('decor','sakura',5,1,z),createObj('decor','fountain',5,4,z),
  ...[[2,1],[2,2],[3,2],[4,2],[4,3],[4,4]].map(([x,y])=>createObj('decor','path',x,y,z)));
- state.magicUnlocked=true;delete state.spaceVersion;migrateHabitatSpace(state);ensureCove(state);return true;
+ state.magicUnlocked=true;delete state.spaceVersion;migrateHabitatSpace(state);ensureCove(state);ensureDwayneLake(state);return true;
 }
 const oceanAvailable=()=>state.oceanUnlocked||level()>=OCEAN_LEVEL;
 function unlockOcean(){
@@ -779,7 +787,7 @@ function enterZone(zone,nursery=false){
  if(zone==='ocean'&&!oceanAvailable()){notify('Coralhaven unlocks at sanctuary level '+OCEAN_LEVEL+'.');return false}
  const firstOcean=zone==='ocean'&&unlockOcean();
  if(zone==='petalveil'&&!portalAvailable()){notify('Petalveil unlocks at sanctuary level '+SanctuaryStaff.PORTAL_LEVEL+'.');return false}
- let first=zone==='petalveil'&&unlockMagic();state.zone=zone;decorTheme='all';cancelPlacement();closePanel();if(zone==='petalveil')ensureCove(state);commit();centerCamera();updateAudio();
+ let first=zone==='petalveil'&&unlockMagic();state.zone=zone;dwayneAnimation=null;decorTheme='all';cancelPlacement();closePanel();if(zone==='petalveil'){ensureCove(state);ensureDwayneLake(state);PetalveilFriends.tick(state)}commit();centerCamera();updateAudio();
  if(firstOcean)notify('Kanna: Welcome to Coralhaven! Build an open reef or move an aquatic enclosure here.');
  if(first)notify('Kanna: Welcome to Petalveil! Your first lagoon is a gift.');
  if(nursery)renderPanel('hybrid');
@@ -828,7 +836,7 @@ function syncSoundscape(){
  SanctuarySound.sync({unlocked:audioUnlocked,enabled:state.settings.sound,volume:state.settings.effectsVolume,ambientEnabled:state.settings.ambient,ambientVolume:state.settings.ambientVolume,zone,hidden:document.hidden});
 }
 function playSfx(name,options){SanctuarySound.play(name,options)}
-function updateAudio(){if(musicZone!==state.zone){musicZone=state.zone;soundtrack.pause();soundtrack.src='assets/audio/'+MUSIC_TRACKS[musicZone];}syncSoundscape();soundtrack.volume=(state.settings.musicVolume??35)/100*.7;if(audioUnlocked&&state.settings.music&&!document.hidden){if(soundtrack.paused)soundtrack.play().catch(()=>{});}else soundtrack.pause();for(const a of Object.values(effects)){a.volume=(state.settings.effectsVolume??80)/100*.85;if(!state.settings.sound)a.pause()}}
+function updateAudio(){if(dwayneSfx&&!state.settings.sound)dwayneSfx.pause();if(musicZone!==state.zone){musicZone=state.zone;soundtrack.pause();soundtrack.src='assets/audio/'+MUSIC_TRACKS[musicZone];}syncSoundscape();soundtrack.volume=(state.settings.musicVolume??35)/100*.7;if(audioUnlocked&&state.settings.music&&!document.hidden){if(soundtrack.paused)soundtrack.play().catch(()=>{});}else soundtrack.pause();for(const a of Object.values(effects)){a.volume=(state.settings.effectsVolume??80)/100*.85;if(!state.settings.sound)a.pause()}}
 function unlockAudio(){audioUnlocked=true;updateAudio()}
 document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});
 document.addEventListener('click',unlockAudio,{capture:true,passive:true});
@@ -880,8 +888,8 @@ const SPONGLE_RECTS=[[20,39,706,659],[733,48,739,647],[1482,133,668,539]];
 const SPONGLE_CSS_RECTS=[[0,0,730,724],[730,0,745,724],[1475,0,697,724]];
 // Explicit source rectangles avoid cutting off ears or touching sprites where
 // the generated atlas rows have uneven heights. Both canvas and menus use them.
-const RESIDENT_ALPHA_CUTOFFS={oceanReefs:12,oceanLandmarks:220,"sheepFamily":12,"springerFamily":12,"cockerFamily":12,"bulldogFamily":12,"frogsAFamily":12,"frogsBFamily":12,"macawsFamily":12,"parrotsFamily":12,"owlsFamily":12,"frogHab":12,"parrotHab":12};
-const NEW_ATLASES={
+const RESIDENT_ALPHA_CUTOFFS={plushFriends:12,lilyLake:12,oceanReefs:12,oceanLandmarks:220,"sheepFamily":12,"springerFamily":12,"cockerFamily":12,"bulldogFamily":12,"frogsAFamily":12,"frogsBFamily":12,"macawsFamily":12,"parrotsFamily":12,"owlsFamily":12,"frogHab":12,"parrotHab":12};
+const NEW_ATLASES={plushFriends:{file:'plushFriends.webp',w:1536,h:1024,rects:[[36,247,563,750],[610,0,881,1021]]},lilyLake:{file:'lilyLake.webp',w:1536,h:1024,rects:[[7,77,1525,829]]},
 oceanReefs:{"file":"oceanReefs.webp","w":1536,"h":1024,"rects":[[57,156,283,183],[447,113,384,243],[940,68,533,308],[13,457,633,434],[660,397,867,574]]},oceanLandmarks:{"file":"oceanLandmarks.webp","w":1774,"h":887,"rects":[[14,8,408,426],[461,10,409,422],[899,14,425,391],[1353,8,400,423],[32,455,385,420],[459,490,402,366],[950,449,308,438],[1400,449,318,436]]},
 sheepFamily:{"file":"sheepFamily.webp","w":1774,"h":887,"rects":[[32,17,393,427],[466,28,401,416],[909,21,404,422],[1356,10,397,435],[49,496,333,370],[481,501,351,365],[915,489,355,367],[1394,494,308,378]]},
 springerFamily:{"file":"springerFamily.webp","w":1774,"h":887,"rects":[[10,15,416,415],[455,15,416,415],[896,15,417,415],[1344,15,414,415],[15,498,384,354],[472,519,395,328],[914,504,402,352],[1373,490,390,351]]},
@@ -1479,7 +1487,27 @@ function visitTap(x,y){
  else if(!panel.hidden)closePanel();
 }
 function graphicsChoices(){const current=graphicsMode();return '<div class="choices">'+[['balanced','Balanced'],['smooth','Smooth (high detail)'],['battery','Low power']].map(([key,label])=>'<button class="choice '+(current===key?'selected':'')+'" aria-pressed="'+(current===key)+'" data-act="graphics" data-mode="'+key+'">'+label+'</button>').join('')+'</div><p class="hint">Balanced reduces rendering load while keeping all animal artwork, with a mobile-friendly pixel density. Low power lowers the map resolution and frame rate; Smooth uses the highest display quality.</p>'}
+let dwayneAnimation=null;
+var dwayneSfx=new Audio('assets/audio/dwayne-splash.mp3');dwayneSfx.preload='none';
+function renderLilyLake(){
+ const v=state.petalveilFriends||PetalveilFriends.normalise(state);
+ open('Whispering Lily Lake','<div class="habitat-hero">'+cutout('lilyLake',0)+'</div><p>A mysterious ripple sometimes swirls through the lake. Quentin keeps a careful count.</p><div class="notice">Whirlpools discovered: '+v.discoveries+' / '+PetalveilFriends.GOAL+(v.summons?' · Dwayne appearances: '+v.summons:'')+'</div>'+(PetalveilFriends.active(state)?'<button class="primary wide" data-act="lakeDiscover">Investigate whirlpool</button>':'<p class="hint">Watch the lake for another whirlpool.</p>'),'lilyLake');
+}
+function talkQuentin(){
+ const v=state.petalveilFriends||PetalveilFriends.normalise(state);
+ open('Quentin','<div class="hero-pet"><div class="sprite new-animal">'+cutout('plushFriends',0)+'</div><span class="hero-name">Petalveil groundskeeper</span></div><p>Ribbit! I’m tending the magical flowers and mushrooms. Keep an eye on Whispering Lily Lake — there’s something rather strange beneath the water.</p><div class="notice">Whirlpools discovered: '+v.discoveries+' / '+PetalveilFriends.GOAL+'</div><button class="soft-btn wide" data-act="lakeFocus">Find the lake</button>','quentin');
+}
+function discoverLake(){
+ if(visiting||!isMagic()||placement)return;
+ const result=PetalveilFriends.discover(state);if(!result){renderLilyLake();return}
+ closePanel();commit();
+ if(!result.summoned){playSfx('discovery');notify('Quentin: Another whirlpool discovered! '+result.discoveries+' / '+PetalveilFriends.GOAL);return}
+ dwayneAnimation={start:performance.now(),homes:result.homes};
+ if(audioUnlocked&&state.settings.sound){dwayneSfx.volume=(state.settings.effectsVolume??80)/100*.8;dwayneSfx.currentTime=0;dwayneSfx.play().catch(()=>{});}
+ notify('Dwayne has emerged! '+(result.homes?result.homes+' Petalveil '+(result.homes===1?'enclosure needs':'enclosures need')+' cleaning.':'A magnificent splash!'));
+}
 function renderPanel(key){if(visiting)return;switch(key){
+case 'lilyLake':renderLilyLake();break;case 'quentin':talkQuentin();break;
 case 'community':renderCommunity();break;
 case 'cove':renderCove();break;
 case 'forage':renderForage();break;case 'deerList':renderDeerList();break;
@@ -1500,7 +1528,7 @@ case 'land':{let n=zoneSize(),cost=landCost();open(isOcean()?'Expand Coralhaven'
 case 'settings':open('Settings','<div class="row-between"><strong>Background music</strong><button class="soft-btn" data-act="music">'+(state.settings.music?'On':'Off')+'</button></div><p class="hint" id="musicStatus">'+(!state.settings.music?'Music off':soundtrack.paused?'Tap to start the soundtrack':'Playing')+'</p><label class="audio-label">Music volume <input type="range" min="0" max="100" id="musicVolume" value="'+state.settings.musicVolume+'"></label><div class="row-between"><strong>Animal & game sounds</strong><button class="soft-btn" data-act="sound">'+(state.settings.sound?'On':'Off')+'</button></div><label class="audio-label">Sound volume <input type="range" min="0" max="100" id="effectsVolume" value="'+state.settings.effectsVolume+'"></label><div class="row-between"><strong>Nature ambience</strong><button class="soft-btn" data-act="ambient">'+(state.settings.ambient?'On':'Off')+'</button></div><label class="audio-label">Ambience volume <input type="range" min="0" max="100" id="ambientVolume" value="'+state.settings.ambientVolume+'"></label><div class="section"><h3>Graphics & performance</h3>'+graphicsChoices()+'</div><div class="section"><h3>Sanctuary lighting</h3><div class="row-between"><strong>Always daylight</strong><button class="soft-btn" data-act="daylightOnly">'+(state.daylightOnly?'On':'Off')+'</button></div><p class="hint">Eight minutes of sunshine, three minutes of gentle night. Skip night any time without changing breeding or worker timers.</p>'+(lightPhase(state).night?'<button class="soft-btn wide" data-act="skipNight">Skip to morning</button>':'')+'</div><div class="section"><h3>Opening cinematic</h3><button class="soft-btn wide" data-act="replayIntro">Replay opening cinematic</button></div><div class="section"><h3>Game saving</h3><p>Your progress saves automatically on this browser. Export a backup to keep your sanctuary safe or transfer it to another device.</p><p class="notice">'+(storageOK?'Local save is active':'Local storage unavailable — export a backup')+'</p><button class="primary wide" data-act="export">Export save</button><button class="soft-btn wide" style="margin-top:10px" data-act="import">Import save</button><input type="file" accept=".json,application/json" id="importFile" hidden/><p class="hint">Last saved: '+new Date(state.updated).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</p></div><div class="section"><button class="soft-btn wide danger" data-act="reset">Reset sanctuary</button></div>','settings');break;
 case 'profile':renderOwnerProfile();break;
 case 'nursery':open('Nursery','<p>Little ones stay babies until you choose to raise them to adulthood. Breeding continues even when you’re away.</p>'+nurseryOverview()+state.births.filter(b=>!b.crossbreed).map(b=>birthRow(b)).join('')+state.pets.filter(p=>isBaby(p)&&!p.crossbreed).map(p=>petRow(p)).join('')+(!state.births.some(b=>!b.crossbreed)&&!state.pets.some(p=>isBaby(p)&&!p.crossbreed)?'<div class="empty">No babies yet. Your nursery is ready when you are.</div>':'')+'<button class="primary wide" data-act="panel" data-key="breed">Breeding centre</button>'+journalButton(),'nursery');break;
-case 'portal':startPortalPulse();open('Travel between sanctuaries','<div class="item-art portal-hero">'+(isOcean()?cutout('oceanLandmarks',0):'<canvas id="portalPreview" class="portal-preview" width="724" height="724" role="img" aria-label="Petal Portal glowing with stardust"></canvas>')+'</div>'+ZONES.map(z=>{const unlocked=z==='woodland'||(z==='petalveil'?portalAvailable():oceanAvailable()),here=z===state.zone;return '<button class="soft-btn wide travel-choice" data-act="zoneTravel" data-zone="'+z+'" '+(here||!unlocked?'disabled':'')+'>'+zoneTitle(z)+(here?' · You are here':!unlocked?' · Level '+(z==='ocean'?OCEAN_LEVEL:SanctuaryStaff.PORTAL_LEVEL):'')+'</button>'}).join(''),'portal');break;
+case 'portal':startPortalPulse();open('Travel between sanctuaries','<div class="item-art portal-hero">'+(isOcean()?cutout('oceanLandmarks',0):'<canvas id="portalPreview" class="portal-preview" width="724" height="724" role="img" aria-label="Petal Portal glowing with stardust"></canvas>')+'</div>'+ZONES.map(z=>{const unlocked=z==='woodland'||(z==='petalveil'?portalAvailable():oceanAvailable()),here=z===state.zone;return '<button class="soft-btn wide travel-choice" data-act="zoneTravel" data-zone="'+z+'" '+(here||!unlocked?'disabled':'')+'>'+zoneTitle(z)+(here?' · You are here':!unlocked?' · Level '+(z==='ocean'?OCEAN_LEVEL:SanctuaryStaff.PORTAL_LEVEL):'')+'</button>'}).join('')+(isMagic()?'<button class="soft-btn wide" data-act="lakeFocus">Find Whispering Lily Lake</button>':''),'portal');break;
 case 'cottage':open('Your cottage','<div class="item-art" style="width:100%;height:155px;aspect-ratio:auto">'+building(0)+'</div><p>A peaceful home for '+esc(state.owner)+' and Kanna.</p><button class="primary wide" data-act="panel" data-key="profile">Owner profile</button>','cottage');break;
 }}
 function petRow(p,rehomable=false){return '<article class="item"><div class="item-art">'+sprite(petSprite(p))+'</div><div class="item-detail"><strong>'+esc(p.name)+' <span style="color:'+(p.sex==='F'?'#d27498':'#739cc6')+'">'+(p.sex==='F'?'Female':'Male')+'</span></strong><small>'+petSpeciesName(p)+' · '+petColourName(p)+'</small><small>'+petAgeLabel(p)+' · <span class="ui-icon ui-star inline-icon" role="img" aria-label="Bonding stars"></span> '+Math.floor(p.bond/20)+'</small>'+(p.health?healthBadge(p):'')+'<button class="primary small" data-act="pet" data-id="'+p.id+'">Visit</button>'+(rehomable&&!rehomeBlock(p)?'<button class="soft-btn small" data-act="askRehome" data-id="'+p.id+'">Rehome</button>':'')+'</div></article>'}
@@ -2535,7 +2563,7 @@ function guideChange(index){state.guideActive=true;state.guideStep=Math.max(0,Ma
 panel.addEventListener('input',e=>{if(ownerDraft&&['ownerName','sanctuaryName'].includes(e.target.id)){if(e.target.id==='ownerName')ownerDraft.name=e.target.value;else ownerDraft.sanctuary=e.target.value;paintOwnerPreviews()}if(e.target.id==='adoptName')adoptName=e.target.value;if(['musicVolume','effectsVolume','ambientVolume'].includes(e.target.id)){state.settings[e.target.id]=Number(e.target.value);updateAudio()}});
 panel.addEventListener('change',e=>{if(e.target.id==='homeSel'){adoptHomeId=e.target.value;return}if(e.target.id==='coveGemSel'){coveGem=e.target.value;renderCove();return}if(e.target.id==='covePetSel'){covePetId=e.target.value;renderCove();return}if(e.target.id==='albumSpecies'){albumSpecies=e.target.value;renderAlbum();return}if(e.target.id==='journalSpecies'){journalSpecies=e.target.value;renderBreedingJournal();return}if(e.target.id==='guideTopic'){guideChange(Number(e.target.value));return}if(['musicVolume','effectsVolume','ambientVolume'].includes(e.target.id)){save();if(e.target.id==='effectsVolume')playAnimal('rabbit')}if(e.target.id==='hybridRabbit'){hybridRabbit=e.target.value;hybridAx='';renderHybrid()}if(e.target.id==='hybridAx'){hybridAx=e.target.value;renderHybrid()}if(e.target.id==='hybridHome'){hybridHome=e.target.value}if(e.target.id==='femaleSel'){breedF=e.target.value;if(!breedFocus)breedM='';renderBreed()}if(e.target.id==='maleSel'){breedM=e.target.value;renderBreed()}if(e.target.id==='importFile'){let file=e.target.files[0];if(file)file.text().then(t=>{try{let s=JSON.parse(t);if(!validSave(s))throw Error();if(confirm('Replace your current sanctuary with this save?')){state=migrateSave(s);state.introSeen=true;updateAudio();save(true);refresh();centerCamera();closePanel();notify('Sanctuary restored!')}}catch(e){notify('That file is not a valid sanctuary save.')}})}});
 panel.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled)return;let d=b.dataset,a=d.act;if(visiting){if(a==='close')closePanel();return}switch(a){
-case 'communityShare':shareCommunity();break;
+case 'lakeDiscover':discoverLake();break;case 'lakeFocus':{const lake=zoneObjects().find(o=>o.type==='dwayneLake');if(lake){closePanel();focusPlot(lake.x,lake.y,lake)}}break;case 'communityShare':shareCommunity();break;
 case 'communityCopy':copyCommunity();break;
 case 'communityDownload':downloadCommunity();break;
 case 'communityVisit':visitCommunity();break;
@@ -2605,6 +2633,7 @@ $('forageBtn').onclick=()=>{cancelPlacement();renderForage()};$('vetBtn').onclic
 function tick(forceChanged=false){
  if(visiting)return;
  const now=Date.now();let changed=forceChanged,important=forceChanged;
+ if(!document.hidden&&!placement){const friends=PetalveilFriends.tick(state,now);if(friends.changed)changed=true;if(friends.appeared)notify('Quentin: A mysterious whirlpool appeared in Whispering Lily Lake!')}
  if(completeMooncapDig(state,now)){playSfx('discovery');changed=important=true;notify('Kanna found a Mooncap mushroom!');if(currentPanel==='forage')renderForage()}
  else if(currentPanel==='forage'&&state.mooncapNextDig&&now>=state.mooncapNextDig){state.mooncapNextDig=0;changed=true;renderForage()}
  const coveReturns=SanctuaryCove.complete(state.cove,now);
@@ -2644,7 +2673,7 @@ const iso=(x,y)=>({x:(x-y)*TW/2,y:(x+y)*TH/2});
 // Walk only along adjacent passable tiles, with a preference for all path materials.
 // The route is transient; appearance is saved independently with the sanctuary.
 const makeWalker=(offset=0)=>({zone:null,signature:'',dirty:true,grid:null,x:0,y:0,waypoints:[],last:0,nextAt:0,walking:false,flip:false,step:0,offset});
-var ownerWalk=makeWalker(),staffWalks={},vetWalk=makeWalker(4);
+var ownerWalk=makeWalker(),staffWalks={},vetWalk=makeWalker(4),quentinWalk=makeWalker(2);
 const walkKey=(x,y)=>x+','+y;
 function ownerWalkGrid(objects,n){
  const blocked=new Set(),paths=new Set();
@@ -2722,12 +2751,17 @@ function kannaPosition(now,objects,n,magic=isMagic()){
  if(!anchor)return null;
  return {x:anchor.x+Math.sin(now/3900)*.1,y:anchor.y+Math.sin(now/5700)*.12,flip:Math.sin(now/3900)<0};
 }
+function drawQuentin(w,now){
+ const p=iso(w.x,w.y),hop=w.walking?Math.abs(Math.sin(w.step))*10:Math.sin(now/1400)*.7,base=p.y+10-hop;
+ shade(p.x,p.y+12,21,8,.16);art('plushFriends',0,p.x,base,76,78,w.flip);
+ label('Quentin',p.x,base-74,'cream');hit.push({kind:'quentin',x:p.x-38,y:base-78,w:76,h:78});
+}
 function drawKanna(w){
  const p=iso(w.x,w.y);shade(p.x,p.y+9,16,6);animalArt(ctx,0,p.x,p.y+13,56,56,w.flip);
  label('Kanna',p.x,p.y-32,'pink');hit.push({kind:'kanna',x:p.x-30,y:p.y-45,w:60,h:65});
 }
 function topCharacterHit(hits,x,y){
- for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(['kanna','worker','vet','owner'].includes(h.kind)&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return h}
+ for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(['kanna','worker','vet','owner','quentin'].includes(h.kind)&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return h}
  return null;
 }
 function drawOwner(w,now){
@@ -2790,6 +2824,7 @@ function decodeAtlas(key,src,cols,rows){let img=new Image();images[key]=img;img.
   g.putImageData(frame,0,0);c.complete=true;c.naturalWidth=w;c.naturalHeight=h;images[key]=c;
   cleanedAtlasCSS(key,c,'.sealHab');
  }atlasBounds[key]=Array.from({length:cols*rows},(_,i)=>{let x0=Math.floor(i%cols*cw),y0=Math.floor(Math.floor(i/cols)*ch),x1=Math.floor((i%cols+1)*cw),y1=Math.floor((Math.floor(i/cols)+1)*ch),l=x1,r=x0,t=y1,b=y0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(d[(y*c.width+x)*4+3]>40){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}}return r>l&&b>t?[Math.max(x0,l-3),Math.max(y0,t-3),Math.min(x1,r+4)-Math.max(x0,l-3),Math.min(y1,b+4)-Math.max(y0,t-3)]:[x0,y0,x1-x0,y1-y0]})}catch(e){}}finally{finishAtlas()}};img.src=src}
+loadAtlas('plushFriends','assets/plushFriends.webp',2,1);loadAtlas('lilyLake','assets/lilyLake.webp',1,1);
 loadAtlas("oceanReefs","assets/oceanReefs.webp",3,2);loadAtlas("oceanLandmarks","assets/oceanLandmarks.webp",4,2);
 loadAtlas("sheepFamily","assets/sheepFamily.webp",4,2);loadAtlas("springerFamily","assets/springerFamily.webp",4,2);loadAtlas("cockerFamily","assets/cockerFamily.webp",4,2);loadAtlas("bulldogFamily","assets/bulldogFamily.webp",4,2);loadAtlas("frogsAFamily","assets/frogsAFamily.webp",4,2);loadAtlas("frogsBFamily","assets/frogsBFamily.webp",4,2);loadAtlas("macawsFamily","assets/macawsFamily.webp",4,2);loadAtlas("parrotsFamily","assets/parrotsFamily.webp",4,2);loadAtlas("owlsFamily","assets/owlsFamily.webp",4,2);loadAtlas("frogHab","assets/frogHab.webp",3,2);loadAtlas("parrotHab","assets/parrotHab.webp",3,2);
 loadAtlas("dogsA",'assets/dog-breeds-a.webp',4,2);loadAtlas("dogsB",'assets/dog-breeds-b.webp',4,2);loadAtlas("dogsC",'assets/dog-breeds-c.webp',3,2);loadAtlas("dogsD",'assets/dog-breeds-d.webp',3,2);loadAtlas("dogsE",'assets/dog-breeds-e.webp',4,2);loadAtlas("dogsF",'assets/dog-breeds-f.webp',4,2);loadAtlas("dogsG",'assets/dog-breeds-g.webp',3,2);loadAtlas("dogsH",'assets/dog-breeds-h.webp',2,2);loadAtlas("dogsI",'assets/dog-breeds-i.webp',4,2);loadAtlas("dogsJ",'assets/dog-breeds-j.webp',4,2);loadAtlas("dogsK",'assets/dog-breeds-k.webp',4,2);loadAtlas("reptilesL",'assets/reptile-sprites-l.webp',4,2);loadAtlas("reptilesM",'assets/reptile-sprites-m.webp',4,2);loadAtlas("reptilesN",'assets/reptile-sprites-n.webp',4,2);loadAtlas("reptilesO",'assets/reptile-sprites-o.webp',4,2);loadAtlas("reptileDesert",'assets/desert-vivariums.webp',3,2);loadAtlas("reptileTropical",'assets/tropical-vivariums.webp',3,2);loadAtlas("crocWetland",'assets/crocodile-wetlands.webp',3,2);loadAtlas("wildlifeA",'assets/wildlife-sprites-a.webp',3,2);loadAtlas("wildlifeB",'assets/wildlife-sprites-b.webp',3,2);loadAtlas("desertBurrows",'assets/desert-burrow-habitats.webp',3,2);loadAtlas("seaTurtleReef",'assets/sea-turtle-reefs.webp',3,2);loadAtlas("faunaA",'assets/fauna-sprites-a.webp',4,2);loadAtlas("faunaB",'assets/fauna-sprites-b.webp',4,2);loadAtlas("faunaC",'assets/fauna-sprites-c.webp',4,2);loadAtlas("faunaD",'assets/fauna-sprites-d.webp',3,2);loadAtlas("penguinIce",'assets/penguin-ice-coasts.webp',3,2);loadAtlas("penguinCoast",'assets/penguin-temperate-coasts.webp',3,2);loadAtlas("flamingoLagoon",'assets/flamingo-wetlands.webp',3,2);loadAtlas("moggyA",'assets/moggy-sprites-a.webp',4,2);loadAtlas("moggyB",'assets/moggy-sprites-b.webp',4,2);loadAtlas("moggyC",'assets/moggy-sprites-c.webp',4,2);loadAtlas("housecatGarden",'assets/housecat-cottage-gardens.webp',3,2);loadAtlas("pedigreeA",'assets/pedigree-cats-a.webp',4,2);loadAtlas("pedigreeB",'assets/pedigree-cats-b.webp',4,2);loadAtlas("pedigreeC",'assets/pedigree-cats-c.webp',4,2);loadAtlas("pedigreeD",'assets/pedigree-cats-d.webp',4,2);loadAtlas("giraffeRedo",'assets/giraffeRedo-family.webp',2,2);loadAtlas("bengalRedo",'assets/bengalRedo-family.webp',4,2);loadAtlas("maineRedo",'assets/maineRedo-family.webp',2,2);loadAtlas("cockatooRedo",'assets/cockatooRedo-family.webp',2,2);loadAtlas("cockatielRedo",'assets/cockatielRedo-family.webp',3,2);loadAtlas("rhinoRedo",'assets/rhinoRedo-family.webp',2,2);loadAtlas("deerRedo",'assets/deerRedo-family.webp',3,3);loadAtlas("foxRedo",'assets/foxRedo-family.webp',2,2);loadAtlas("ragdollRedo",'assets/ragdollRedo-family.webp',2,2);loadAtlas("lionheadRedo",'assets/lionheadRedo-family.webp',3,2);loadAtlas("dwarfRedo",'assets/dwarfRedo-family.webp',3,2);loadAtlas("chimpRedo",'assets/chimpRedo-family.webp',2,2);loadAtlas("hippoRedo",'assets/hippoRedo-family.webp',2,2);loadAtlas("sealRedo",'assets/sealRedo-family.webp',2,2);loadAtlas("pigFamily",'assets/pigFamily.webp',4,2);loadAtlas("cowFamily",'assets/cowFamily.webp',4,2);loadAtlas("goatFamily",'assets/goatFamily.webp',4,2);loadAtlas("bullFamily",'assets/bullFamily.webp',2,2);loadAtlas("llamaFamily",'assets/llamaFamily.webp',4,2);loadAtlas("minipigFamily",'assets/minipigFamily.webp',4,2);loadAtlas("duckFarm",'assets/duckFarm.webp',3,2);loadAtlas("alpacaFamily",'assets/alpacaFamily.webp',4,2);loadAtlas("pigFarm",'assets/pigFarm.webp',3,2);loadAtlas("cowFarm",'assets/cowFarm.webp',3,2);loadAtlas("goatFarm",'assets/goatFarm.webp',3,2);loadAtlas("camelFarm",'assets/camelFarm.webp',3,2);loadAtlas("duckFamily",'assets/duckFamily.webp',4,2);loadAtlas('elephantFamily','assets/elephant-family-hd.webp',3,2);loadAtlas('tigerFamily','assets/tiger-family-hd.webp',3,2);loadAtlas('zebraFamily','assets/zebra-family-hd.webp',3,2);loadAtlas('leopardFamily','assets/leopard-family-hd.webp',3,2);loadAtlas('horseFamily','assets/horse-family.webp',3,2);loadAtlas('horseBreedsA','assets/horse-breeds-a.webp',4,2);loadAtlas('horseBreedsB','assets/horse-breeds-b.webp',4,2);loadAtlas('horseBreedsC','assets/horse-breeds-c.webp',3,2);loadAtlas('unicorns','assets/unicorns.webp',4,2);loadAtlas('pomacorns','assets/pomacorns.webp',4,2);loadAtlas('unicornHab','assets/pearlblossom-meadows.webp',3,2);loadAtlas('pomacornHab','assets/petalhorn-gardens.webp',3,2);loadAtlas('dachSmooth','assets/dachshund-smooth.webp',4,3);loadAtlas('dachLong','assets/dachshund-longhair.webp',4,3);loadAtlas('eagles','assets/eagles.webp',3,4);loadAtlas('narwhals','assets/narwhals.webp',3,3);loadAtlas('dachHab','assets/dachshund-cottage-gardens.webp',3,2);loadAtlas('eagleHab','assets/mountain-eagle-aviaries.webp',3,2);loadAtlas('narwhalHab','assets/arctic-narwhal-lagoons.webp',3,2);loadAtlas('gemButterflies','assets/gemstone-butterflies.png',3,4);loadAtlas('gemButterflyHab','assets/moonpetal-butterfly-gardens.png',3,2);loadAtlas('gemWolves','assets/gemstone-wolves.png',3,4);loadAtlas('gemWolfHab','assets/moonshadow-wolf-groves.png',3,2);loadAtlas('gemAxolotls','assets/gemstone-axolotls.png',3,4);loadAtlas('gemAxolotlHab','assets/moonlit-crystal-aquariums.png',3,2);loadAtlas('lionFamily','assets/lion-family-hd.png',3,2);loadAtlas('rabbitMeadowA','assets/rabbit-meadow-hd-a.png',3,1);loadAtlas('rabbitMeadowB','assets/rabbit-meadow-hd-b.png',2,1);loadAtlas('gemFoxes','assets/gemstone-foxes.png',3,4);loadAtlas('gemFoxHab','assets/starlit-fox-glades.png',3,2);loadAtlas('pomGarden','assets/pom-gardens-open-lawn.png',3,2);loadAtlas('pigeonsA','assets/pigeons-blue-to-silver.png',3,4);loadAtlas('hedgehogHab','assets/new-resident-habitats.webp',2,2);loadAtlas('squidHab','assets/new-resident-habitats.webp',2,2);loadAtlas('chickenHab','assets/new-resident-habitats.webp',2,2);loadAtlas('pigeonHab','assets/new-resident-habitats.webp',2,2);loadAtlas('pigeonsB','assets/pigeons-cream-to-tpattern.png',3,4);loadAtlas('newResidents','assets/hedgehogs-squid-bantams.png',4,4);loadAtlas('araucanaBantam','assets/bantam-araucana-colours.png',4,2);loadAtlas('farmBantam','assets/bantam-farm-colours.png',4,2);loadAtlas('orpingtonBantam','assets/bantam-orpington-colours.png',4,2);loadAtlas('silkieBantam','assets/bantam-silkie-colours.png',4,2);loadAtlas('woodlandDecor','assets/woodland-decorations.png',4,2);loadAtlas('biomeFences','assets/biome-fences.png',3,2);loadAtlas('biomeProps','assets/biome-props.png',3,4);loadAtlas('petalveilDecor','assets/petalveil-decorations.png',4,2);loadAtlas('gemRabbitHab','assets/gemstone-rabbit-habitats.png',3,2);loadAtlas('coveArt','assets/moonpearl-cove.png',2,1);loadAtlas('nerielle','assets/nerielle-chibi.png',1,1);loadAtlas('lionheads','assets/lionhead-rabbits.png',3,2);loadAtlas('gemIcons','assets/moonpearl-gems.png',3,2);loadAtlas('gemRabbits','assets/gemstone-lops.png',3,4);loadAtlas('lampArt','assets/lamp-posts.png',2,2);loadAtlas('mouseRat','assets/small-mouserat.webp',3,4);loadAtlas('gerbilChinchilla','assets/small-gerbilchinchilla.webp',3,4);loadAtlas('gliderHamster','assets/small-gliderhamster.webp',3,4);loadAtlas('peruvian','assets/small-peruvian.webp',4,2);loadAtlas('teddy','assets/small-teddy.webp',4,2);loadAtlas('shortcoat','assets/small-shortcoat.webp',4,2);loadAtlas('chinchillaHab','assets/small-chinchillahab.webp',3,2);loadAtlas('ratHab','assets/small-rathab.webp',3,2);loadAtlas('guineaHab','assets/small-guineahab.webp',3,2);loadAtlas('mouseHab','assets/small-mousehab.webp',3,2);loadAtlas('gerbilHab','assets/small-gerbilhab.webp',3,2);loadAtlas('gliderHab','assets/small-gliderhab.webp',3,2);loadAtlas('hamsterHab','assets/small-hamsterhab.webp',3,2);loadAtlas('polarPanda','assets/polar-pandas.png',4,2);loadAtlas('huskies','assets/huskies.png',5,3);loadAtlas('forestKoala','assets/forest-bears-koalas.png',5,2);loadAtlas('polarHab','assets/polar-lagoons.png',3,2);loadAtlas('pandaHab','assets/panda-bamboo-groves.webp',3,2);loadAtlas('forestHab','assets/forest-bear-woodlands.webp',3,2);loadAtlas('huskyHab','assets/husky-alpine-gardens.png',3,2);loadAtlas('koalaHab','assets/koala-eucalyptus-groves-clean.webp',3,2);loadAtlas('safariAnimals','assets/safari-animals.png',4,2);loadAtlas('hippoChimp','assets/hippos-and-chimps.png',4,2);loadAtlas('elephantHab','assets/elephant-savannah-dry.webp',3,2);loadAtlas('zebraHab','assets/zebra-savannah-dry.webp',3,2);loadAtlas('giraffeHab','assets/giraffe-savannah-dry.webp',3,2);loadAtlas('rhinoHab','assets/rhino-grasslands-clean.webp',3,2);loadAtlas('hippoHab','assets/hippo-rivers.png',3,2);loadAtlas('chimpHab','assets/chimp-rainforests.webp',3,2);loadAtlas('tortoises','assets/tortoises.png',3,4);loadAtlas('ladybugs','assets/ladybugs.png',4,2);loadAtlas('wolves','assets/wolves.png',4,3);loadAtlas('tortoiseHab','assets/tortoise-gardens.png',3,2);loadAtlas('ladybugHab','assets/ladybug-gardens.png',3,2);loadAtlas('wolfHab','assets/wolf-woodlands.png',3,2);loadAtlas('deerAnimals','assets/deer.png',3,3);loadAtlas('fawngiAnimals','assets/fawngis.png',3,3);loadAtlas('deerHab','assets/deer-meadows.webp',3,2);loadAtlas('fawngiHab','assets/fawngi-groves.png',3,2);loadAtlas('animals','assets/animals.png');loadAtlas('buildings','assets/buildings.png');loadAtlas('upgrades','assets/habitat-upgrades.webp',4,4);loadAtlas('whitepom','assets/white-pom.png',1,1);loadAtlas('axmorph1','assets/axolotl-morphs-1.png',4,3);loadAtlas('axmorph2','assets/axolotl-morphs-2.png',4,3);loadAtlas('goldax','assets/gold-axolotl.png',1,1);loadAtlas('axobun','assets/axobun-strawberry.png',1,1);loadAtlas('axobunvariants','assets/axobun-variants.png',2,1);loadAtlas('magicbuild','assets/petalveil-buildings.png',3,2);loadAtlas('ui','assets/game-icons.png',5,4);loadAtlas('wildlife','assets/wildlife.png',4,2);loadAtlas('lions','assets/lions.png',2,2);loadAtlas('wildhabA','assets/wild-habitats-a.png',5,2);loadAtlas('wildhabB','assets/wild-habitats-b.png',5,2);loadAtlas('babyPets','assets/babies-pets.png',3,2);loadAtlas('babyAxolotl','assets/babies-axolotl.png',3,2);loadAtlas('babyBirdAxobun','assets/babies-birds-axobun.png',3,2);loadAtlas('babyWild','assets/babies-wildlife.png',4,2);loadAtlas('spongles','assets/spongleboops.png',3,1);loadAtlas('sponglehab','assets/spongleboop-groves.png',3,2);loadAtlas('meadowAnimals','assets/meadow-animals.png',4,2);loadAtlas('babyMeadow','assets/meadow-babies.png',4,2);loadAtlas('meadowHabA','assets/meadow-habitats-a.webp',5,2);loadAtlas('meadowHabB','assets/meadow-habitats-b.png',5,2);loadAtlas('coastAnimals','assets/coast-animals.png',4,3);loadAtlas('babyCoast','assets/coast-babies.png',4,3);loadAtlas('catHabA','assets/cat-habitats-a.webp',5,2);loadAtlas('catHabB','assets/cat-habitats-b.png',5,2);loadAtlas('sealHab','assets/seal-coves.png',3,2);loadAtlas('care','assets/sanctuary-care.png',2,2);loadAtlas('clover','assets/dr-clover-chibi.png',1,1);loadAtlas('uprightRabbits','assets/upright-rabbits.png',3,4);loadAtlas('uprightHab','assets/clover-hollow.png',3,2);loadAtlas('bunseals','assets/bunseals.png',3,2);loadAtlas('pearlHab','assets/pearl-lagoon.png',3,2);loadAtlas('butterflies','assets/butterflies-clean.png',3,4);loadAtlas('butterflyHab','assets/butterfly-gardens.webp',3,2);loadAtlas('flutterRed','assets/flutterfox-red.png',3,4);loadAtlas('flutterSnow','assets/flutterfox-snow.png',3,4);loadAtlas('flutterHab','assets/flutterfox-glades.png',3,2);loadAtlas('cockatielHab','assets/cockatiel-aviaries.png',3,2);loadAtlas('budgieHab','assets/budgie-aviaries.png',3,2);loadAtlas('cockatooHab','assets/cockatoo-aviaries.png',3,2);
@@ -2884,7 +2919,41 @@ function drawPortalPreview(now){
  g.drawImage(img,cell*3,0,cell,h,0,0,c.width,c.height);
  g.save();g.scale(c.width,c.height);SanctuaryPortalFX.front(g,t,portalQuiet());g.restore();if(t>=1)c.dataset.finished=String(portalPreviewStart);
 }
+function drawLilyLake(o,now,ghost=false){
+ const p=iso(o.x+1,o.y+1),base=p.y+structureBaseOffset(o),sizes=structureArtSize(o);
+ const [w,h]=sizes,room=SanctuaryHabitatLayout.dimensions(atlasRect('lilyLake',0),w,h),cx=p.x,cy=base-room.height*.42;
+ art('lilyLake',0,cx,base,w,h,false,ghost?.65:1);
+ if(ghost)return;
+ const swirl= !visiting&&PetalveilFriends.active(state);
+ if(swirl){
+  ctx.save();ctx.translate(cx,cy);ctx.scale(1,.48);ctx.lineCap='round';
+  for(let ring=0;ring<3;ring++){ctx.beginPath();ctx.strokeStyle=['#fff6e8dd','#d8f8ffbc','#ddcef9bf'][ring];ctx.lineWidth=3-ring*.45;for(let i=0;i<=60;i++){const t=i/60,a=t*Math.PI*3.6+now/330+ring*2.1,rad=5+t*49;const x=Math.cos(a)*rad,y=Math.sin(a)*rad;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  ctx.restore();label('Whirlpool!',cx,cy-32,'pink');
+  hit.push({kind:'whirlpool',id:o.id,x:cx-60,y:cy-43,w:120,h:85});
+ }
+ if(!visiting&&dwayneAnimation&&isMagic()){
+  const t=(now-dwayneAnimation.start)/1000;
+  if(t>=0&&t<4.5){const emerge=Math.min(1,t/1.1),sink=t>3.2?Math.min(1,(t-3.2)/1.3):0;const size=220+85*emerge,opacity=Math.min(1,emerge*3,1-sink);const gooseY=cy+58+66*(1-emerge)+64*sink;
+   ctx.save();ctx.globalAlpha=opacity;art('plushFriends',1,cx,gooseY,size,size,false,opacity);ctx.restore();
+   if(t>.7&&t<3.4)label('DWAYNE!',cx,gooseY-size*.72,'pink');
+  }
+ }
+ label('Whispering Lily Lake',cx,base-room.height-3,'cream');
+ hit.push({kind:'object',id:o.id,x:cx-room.width/2,y:base-room.height,w:room.width,h:room.height});
+}
+function drawDwayneSplash(now){
+ if(!dwayneAnimation||!isMagic())return;
+ const t=(now-dwayneAnimation.start)/1000;if(t>=4.5){dwayneAnimation=null;return}
+ if(t<1.05)return;
+ const f=Math.min(1,(t-1.05)/2.2),fade=Math.sin(Math.PI*f);
+ ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+ // Soft screen-wide bloom and falling droplets, no pointer-blocking overlay.
+ ctx.fillStyle='rgba(159,228,248,'+(fade*.27)+')';ctx.fillRect(0,0,W,H);
+ if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const reach=Math.hypot(W,H),radius=reach*(.08+f*1.1);for(let i=0;i<3;i++){ctx.strokeStyle='rgba(219,251,255,'+(fade*(.42-i*.09))+')';ctx.lineWidth=22-i*5;ctx.beginPath();ctx.ellipse(W/2,H*.55,Math.max(1,radius-i*55),Math.max(1,radius*.68-i*26),0,0,Math.PI*2);ctx.stroke()}for(let i=0;i<45;i++){const x=(i*163.27)%W,y=((i*97.31+f*H*1.2)%H);ctx.fillStyle='rgba(231,251,255,'+(fade*.57)+')';ctx.beginPath();ctx.ellipse(x,y,2+i%3,5+i%5,-.35,0,Math.PI*2);ctx.fill()}}
+ ctx.restore();
+}
 function drawObject(o,now,ghost=false){
+ if(o.type==='dwayneLake'){drawLilyLake(o,now,ghost);return}
  const [fw,fh]=footprint(o),scale=(fw+fh)/4;
  let p=iso(o.x+(fw-1)/2,o.y+(fh-1)/2),isHab=o.kind==='habitat',y=p.y+(isHab?(o.compact?TH*.37:TH*.86*scale):o.kind==='structure'?structureBaseOffset(o):TH*.37),sizes=o.kind==='structure'?structureArtSize(o):isHab?(o.compact?[139,110]:[225*scale,172*scale]):o.type==='tree'||o.type==='sakura'?[112,142]:[97,100];
  const themed=THEMED_DECOR[o.type];
@@ -3087,6 +3156,7 @@ function draw(now){
  drawTerrain(n,bounds,idx);const visible=visibleObjects(idx);
  if(placement){for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)diamond(x,y,null,'#e8f0c76f');if(hover){let good=validPlot(hover.x,hover.y),[fw,fh]=footprint(placement);for(let x=hover.x;x<hover.x+fw;x++)for(let y=hover.y;y<hover.y+fh;y++)diamond(x,y,good?'#fff2ab80':'#ef77948a',good?'#fff1cd':'#b14e72')}}
  let drawList=visible.filter(o=>!isPath(o.type)).map(o=>({o,depth:objectDepth(o)})),buildingRects=visible.filter(solidBuilding).map(o=>idx.bounds.get(o.id));for(let x=bounds.minX;x<=bounds.maxX;x++)for(let y=bounds.minY;y<=bounds.maxY;y++){if(x>=0&&x<n&&y>=0&&y<n||x===-2||x===-3)continue;let r=rand(x,y,3);if(!isOcean()&&r>.67&&(x<0||x>=n||y<0||y>=n)){let p=iso(x,y),sx=p.x*cam.z+cam.x,sy=p.y*cam.z+cam.y;if(sx> -170&&sx<W+170&&sy> -70&&sy<H+210&&!buildingRects.some(b=>boundsTouch(b,{l:p.x-70,r:p.x+70,t:p.y-145,b:p.y+16},0)))drawList.push({tree:true,x,y,depth:x+y,art:isMagic()?(rand(x,y,83)>.48?9:8):r>.965?9:8})}}
+ if(isMagic()){const q=updateOwnerWalk(now,objects,n,quentinWalk);if(visibleWalker(q))drawList.push({quentin:q,depth:characterDepth(q,visible,5)})}
  const walker=updateOwnerWalk(now,objects,n);if(visibleWalker(walker))drawList.push({owner:walker,depth:characterDepth(walker,visible)});
  const vet=updateOwnerWalk(now,objects,n,vetWalk);if(visibleWalker(vet))drawList.push({vet,depth:characterDepth(vet,visible)});
  const home=SanctuaryStaff.home(state.staff,level());
@@ -3098,14 +3168,14 @@ function draw(now){
   const walk=updateOwnerWalk(now,objects,n,w);if(visibleWalker(walk))drawList.push({staff,walker:walk,depth:characterDepth(walk,visible)});
  }
  const kanna=kannaPosition(now,objects,n);if(visibleWalker(kanna))drawList.push({kanna,depth:characterDepth(kanna,visible,9)});
- drawList.sort((a,b)=>a.depth-b.depth);for(let item of drawList){if(item.kanna){drawKanna(item.kanna)}else if(item.owner){drawOwner(item.owner,now)}else if(item.staff){drawWorker(item.staff,item.walker)}else if(item.vet){drawVet(item.vet)}else if(item.tree){let p=iso(item.x,item.y);shade(p.x,p.y+12,32,12,.18);if(!art('buildings',item.art,p.x,p.y+16,100+rand(item.x,item.y)*40,130+rand(item.y,item.x)*30)){} }else if(!placement||placement.move!==item.o.id){const o=item.o,[fw,fh]=footprint(o);if(o.x<=bounds.maxX+fw&&o.x+fw>=bounds.minX-fw&&o.y<=bounds.maxY+fh&&o.y+fh>=bounds.minY-fh)drawObject(o,now)}}
+ drawList.sort((a,b)=>a.depth-b.depth);for(let item of drawList){if(item.quentin){drawQuentin(item.quentin,now)}else if(item.kanna){drawKanna(item.kanna)}else if(item.owner){drawOwner(item.owner,now)}else if(item.staff){drawWorker(item.staff,item.walker)}else if(item.vet){drawVet(item.vet)}else if(item.tree){let p=iso(item.x,item.y);shade(p.x,p.y+12,32,12,.18);if(!art('buildings',item.art,p.x,p.y+16,100+rand(item.x,item.y)*40,130+rand(item.y,item.x)*30)){} }else if(!placement||placement.move!==item.o.id){const o=item.o,[fw,fh]=footprint(o);if(o.x<=bounds.maxX+fw&&o.x+fw>=bounds.minX-fw&&o.y<=bounds.maxY+fh&&o.y+fh>=bounds.minY-fh)drawObject(o,now)}}
  if(placement&&hover&&isPath(placement.type)&&validPlot(hover.x,hover.y))pathTile({...hover,type:placement.type},true);
  if(placement&&hover&&!isPath(placement.type))drawObject({zone:state.zone,x:hover.x,y:hover.y,kind:placement.kind,type:placement.type,rot:placement.rot,level:placement.level||1,plotLevel:placement.plotLevel,roomy:placement.roomy,grand:placement.grand,scaleLayout:placement.scaleLayout},now,true)
  drawLights(visible,now,lightPhase(state));
  if(!visiting&&!placement){for(const o of visible){drawCleaningBubble(o,now);drawDonationBubble(o,now)}drawDonationEffects(now)}
  // Floating petals, drawn in world space.
  for(let i=0;i<10;i++){let x=((now*.009+i*143)%((n+6)*TW))-(n+6)*TW/2,y=((now*.013+i*83)%((n+4)*TH))-100;ctx.save();ctx.translate(x,y);ctx.rotate(now*.001+i);ctx.fillStyle='#ffe1e8ae';ctx.beginPath();ctx.ellipse(0,0,3.8,1.8,0,0,7);ctx.fill();ctx.restore()}
- animateHero();drawPortalPreview(now)}
+ drawDwayneSplash(now);animateHero();drawPortalPreview(now)}
 function pathAt(x,y){return zoneObjects().find(o=>o.kind==='decor'&&isPath(o.type)&&o.x===x&&o.y===y)}
 function layingPath(p=placement){return !!p&&p.kind==='decor'&&isPath(p.type)&&!p.move}
 function layingFence(p=placement){return !!p&&p.kind==='decor'&&isFence(p.type)&&!p.move}
@@ -3216,15 +3286,16 @@ function renderDecor(){
  open(isOcean()?'Coralhaven decorations':isMagic()?'Petalveil decorations':'Woodland decorations','<p>Decorate clear land, or place matching fence sections to frame each animal area.</p>'+tabs+content,'decor');
 }
 function decorArt(type){if(isPath(type))return '<img class="path-preview" alt="" src="'+SanctuaryPaths.preview(type)+'">';const d=THEMED_DECOR[type];if(d)return '<div class="lamp-preview">'+cutout(d.atlas,d.index)+'</div>';return LAMPS[type]?'<div class="lamp-preview">'+cutout('lampArt',LAMPS[type].index)+'</div>':building(DECOR[type].art)}
-function openObject(o){if(o.kind==='habitat'){playAnimal(o.type);renderHabitat(o.id);return}if(o.kind==='structure'){renderPanel(({adoption:'adopt',nursery:'nursery',portal:'portal',cottage:'cottage',crossnursery:'hybrid',vet:'vet',cove:'cove'})[o.type]);return}open(objName(o),'<div class="item-art" style="width:100%;height:130px;aspect-ratio:auto">'+decorArt(o.type)+'</div><div class="choices"><button class="primary" data-act="move" data-id="'+o.id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+o.id+'">Sell · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+Math.floor(DECOR[o.type].cost/2)+'</button></div>','decorObj')}
+function openObject(o){if(o.type==='dwayneLake'){if(PetalveilFriends.active(state))discoverLake();else renderLilyLake();return}if(o.kind==='habitat'){playAnimal(o.type);renderHabitat(o.id);return}if(o.kind==='structure'){renderPanel(({adoption:'adopt',nursery:'nursery',portal:'portal',cottage:'cottage',crossnursery:'hybrid',vet:'vet',cove:'cove'})[o.type]);return}open(objName(o),'<div class="item-art" style="width:100%;height:130px;aspect-ratio:auto">'+decorArt(o.type)+'</div><div class="choices"><button class="primary" data-act="move" data-id="'+o.id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+o.id+'">Sell · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+Math.floor(DECOR[o.type].cost/2)+'</button></div>','decorObj')}
 function tap(x,y){if(visiting){visitTap(x,y);return}let world=inverse(x,y),tx=Math.round(world.x),ty=Math.round(world.y);if(placement){const [fw,fh]=footprint(placement);place(Math.round(world.x-(fw-1)/2),Math.round(world.y-(fh-1)/2));return}
  let wx=(x-cam.x)/cam.z,wy=(y-cam.y)/cam.z;
+ const swirl=hit.find(h=>h.kind==='whirlpool'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(swirl&&PetalveilFriends.active(state)){discoverLake();return}
  let target=[...hit].reverse().find(h=>h.kind==='donation'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){collectDonation(target.id);return}
  target=[...hit].reverse().find(h=>h.kind==='clean'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){const o=state.objects.find(o=>o.id===target.id);if(o){renderCleaningChoice(o.id)}return}
  // The visible foreground character receives the tap rather than Kanna
  // always winning when their bounds overlap.
  target=topCharacterHit(hit,wx,wy);
- if(target){if(target.kind==='kanna'){playAnimal('dog');renderPanel(isMagic()?'forage':'quest')}else if(target.kind==='vet')renderVet();else if(target.kind==='worker')renderTeam(target.id);else renderPanel('profile');return}
+ if(target){if(target.kind==='quentin'){talkQuentin()}else if(target.kind==='kanna'){playAnimal('dog');renderPanel(isMagic()?'forage':'quest')}else if(target.kind==='vet')renderVet();else if(target.kind==='worker')renderTeam(target.id);else renderPanel('profile');return}
  target=[...hit].reverse().find(h=>h.kind==='pet'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){let p=state.pets.find(p=>p.id===target.id);if(p)playAnimal(p.type);renderPet(target.id);return}
  let o=zoneObjects().find(o=>occupies(o,tx,ty));if(o&&!isPath(o.type)){openObject(o);return}
  target=[...hit].reverse().find(h=>h.kind==='object'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){o=state.objects.find(x=>x.id===target.id);if(o)openObject(o);return}
