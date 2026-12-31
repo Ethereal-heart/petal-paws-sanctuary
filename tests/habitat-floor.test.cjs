@@ -225,6 +225,38 @@ mapTapAt=100;assert(!suppressTrailingMapClick({...trailing,detail:0},120));
 clearMapTapGuard();assert(!suppressTrailingMapClick(trailing,120));
 mapTapAt=100;assert(!suppressTrailingMapClick(trailing,1000));clearMapTapGuard();state=oldState;
 console.log('PASS: exact worker panels for all three worlds, overlapping object hit, team roster, cafe keeper, and trailing map-click guard.');
+// Dwayne awards exactly one uncollected statue per whirlpool, including summons.
+const gooseState={zone:'petalveil',magicUnlocked:true,sanctuary:'Lily Lake',objects:[{kind:'structure',type:'dwayneLake',zone:'petalveil'},{kind:'habitat',zone:'petalveil'}]};
+PetalveilFriends.normalise(gooseState);
+let gooseNow=100000, rewards=[];
+for(let i=0;i<10;i++){
+ gooseState.petalveilFriends.activeUntil=gooseNow+1000;
+ const reward=PetalveilFriends.discover(gooseState,gooseNow,()=>.3);
+ assert.equal(reward.summoned,(i+1)%3===0);
+ if(i<8){assert(reward.statue);rewards.push(reward.statue.id)}else assert.equal(reward.statue,null);
+ assert.equal(PetalveilFriends.discover(gooseState,gooseNow,()=>.3),null);
+ gooseNow+=300000;
+}
+assert.equal(new Set(rewards).size,8);assert.equal(gooseState.petalveilFriends.summons,3);assert(gooseState.objects[1].dirtySince>0);
+const legacyGoose={sanctuary:'Petalveil',petalveilFriends:{summons:1,discoveries:2}};
+PetalveilFriends.normalise(legacyGoose);assert.equal(legacyGoose.petalveilFriends.statues.length,5);
+const restoredGoose=JSON.stringify(legacyGoose);PetalveilFriends.normalise(legacyGoose);assert.equal(JSON.stringify(legacyGoose),restoredGoose);
+const allLegacy={petalveilFriends:{summons:100,discoveries:1}};PetalveilFriends.normalise(allLegacy);assert.equal(allLegacy.petalveilFriends.statues.length,8);
+state=JSON.parse(JSON.stringify(oldState));state.zone='petalveil';state.magicUnlocked=true;state.oceanUnlocked=true;state.magicSize=20;state.oceanSize=20;state.size=20;state.objects=[];state.pets=[];state.coins=0;state.updated=Math.max(Date.now(),readStored(KEY)?.updated||0)+1;state.levelRewarded=SanctuaryLevels.levelFor(state.xp);state.quest=quests.length;
+state.petalveilFriends={statues:['dwayneHonk'],summons:0,discoveries:1,nextAt:0,activeUntil:0};
+decorTheme='statues';renderDecor();assert(panel.innerHTML.includes('1 / 8 collected'));assert(panel.innerHTML.includes('Golden Dwayne'));assert(panel.innerHTML.includes('data-type="dwayneHonk"'));assert(!panel.innerHTML.includes('data-type="dwayneGold"'));
+for(const zone of ['petalveil','woodland','ocean']) {
+ state.zone=zone;const startXP=state.xp;
+ startPlacement('decor','dwayneGold');assert(!placement);
+ startPlacement('decor','dwayneHonk');assert(placement);assert(validPlot(3,3));place(3,3);
+ const placed=placedStatue('dwayneHonk');assert(placed);assert.equal(placed.zone,zone);assert.equal(state.coins,0);assert.equal(state.xp,startXP);
+ startPlacement('decor','dwayneHonk');assert(!placement);
+ const postcard=SanctuaryCommunity.capture(state,isBaby,{habitat:SPECIES,decor:DECOR,structure:STRUCT});assert(postcard.objects.some(o=>o.type==='dwayneHonk'));
+ assert(returnStatue(placed.id));assert(!placedStatue('dwayneHonk'));assert(statueEarned('dwayneHonk'));assert.equal(state.coins,0);
+}
+state.zone='petalveil';albumTab='statues';renderAlbum();assert(panel.innerHTML.includes('Dwayne’s statues'));assert(panel.innerHTML.includes('1/8'));assert(panel.innerHTML.includes('Collected'));assert(panel.innerHTML.includes('Not discovered'));albumTab='varieties';
+state=oldState;
+console.log('PASS: Dwayne statues, unique rewards, legacy migration, zero-cost cross-world placement, no XP farming, return to collection, album and community postcard.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');
 console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');
 console.log('PASS: every current habitat has a clearance map; cached plans, full-foot support, rotation, swimming, animation, husky regression and all lion coats, ages and five savannah tiers at capacity.');
