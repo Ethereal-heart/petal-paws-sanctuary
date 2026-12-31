@@ -281,6 +281,20 @@ migrateMixedHabitats(tortoiseSave);assert.equal(tortoiseSave.mixedHabitatVersion
 for(const o of [ghome,ahome])assert(freeRegion(tortoiseSave.objects,o.x,o.y,tortoiseSave.size,o,o.id));
 state=tortoiseSave;assert(habitatFor('galapagosTortoise').includes(ahome));assert(habitatFor('aldabraTortoise').includes(ghome));renderSongbirdAdopt(ghome.id);assert(panel.innerHTML.includes('Adopt a giant tortoise'));assert(panel.innerHTML.includes('Aldabra giant tortoise'));assert(panel.innerHTML.includes('Galápagos giant tortoise'));
 const tortoiseCard=SanctuaryCommunity.capture(state,isBaby,{habitat:SPECIES,decor:DECOR,structure:STRUCT});assert.equal(tortoiseCard.pets.length,2);state=oldState;
+// Every horse paddock tier has a full-sized HD texture and safe open floor for the largest horses.
+for(let tier=1;tier<=5;tier++){
+ const o=createObj('habitat','horse',0,0,{level:tier,plotLevel:tier,zone:'woodland'});
+ const [key,index]=habitatImageRef(o),oldRef=wildHabRef('horse',tier);
+ assert.equal(key,'horsePaddockHD'+tier);assert.equal(index,0);assert.notEqual(key,oldRef[0]);
+ const rect=NEW_ATLASES[key].rects[index];assert(rect[2]>=1400&&rect[3]>=900);
+ assert(habitatArt('horse',tier,'woodland').includes('horsePaddockHD'+tier+'.webp'));
+ const [fw,fh]=footprint(o),room=SanctuaryHabitatLayout.dimensions(rect,225*(fw+fh)/4,172*(fw+fh)/4);
+ const profiles=availableColors('horse').map(color=>{const p={type:'horse',color,sex:'M',baby:false,adultAt:0},[k,j]=animalRef(petSprite(p)),r=NEW_ATLASES[k]?.rects[j]||[0,0,1,1],size=animalWorldSize(p,false);return SanctuaryHabitatLayout.dimensions(r,size,size)});
+ const widest=profiles.reduce((a,b)=>a.width>=b.width?a:b),tallest=profiles.reduce((a,b)=>a.height>=b.height?a:b);
+ const residents=Array.from({length:capacity(o)},(_,i)=>({id:String(i),baby:false,width:widest.width,height:tallest.height}));
+ for(const rot of [0,1])assert(SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents}).every(q=>q.box.deficit===0));
+}
+console.log('PASS: five HD horse paddocks and maximum-size full-herd clearance in both rotations.');
 console.log('PASS: five HD flamingo levels, giant tortoise sex and baby poses, shared reserve, existing saves and same-species breeding.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');
 console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');

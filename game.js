@@ -1045,6 +1045,12 @@ const SPONGLE_CSS_RECTS=[[0,0,730,724],[730,0,745,724],[1475,0,697,724]];
 // the generated atlas rows have uneven heights. Both canvas and menus use them.
 const RESIDENT_ALPHA_CUTOFFS={budgieAdults:80,foxWoodlandNew:30,budgieBabies:80,cafeDrinks:12,kerstin:12,petalCafe:12,produceMarket:12,charles:12,produceCrops:100,gardenPlants:100,fantasyPlants:100,birdWaterfowl:12,birdCoastal:205,birdRare:100,birdTiny:100,birdSong:12,birdPond:12,coastalBird:12,kiwiWood:12,shoebillMarsh:100,hatchEgg:12,plushFriends:12,lilyLake:12,oceanReefs:12,oceanLandmarks:220,"sheepFamily":12,"springerFamily":12,"cockerFamily":12,"bulldogFamily":12,"frogsAFamily":12,"frogsBFamily":12,"macawsFamily":12,"parrotsFamily":12,"owlsFamily":12,"frogHab":12,"parrotHab":12};
 const NEW_ATLASES={
+horsePaddockHD1:{file:'horsePaddockHD1.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
+horsePaddockHD2:{file:'horsePaddockHD2.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
+horsePaddockHD3:{file:'horsePaddockHD3.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
+horsePaddockHD4:{file:'horsePaddockHD4.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
+horsePaddockHD5:{file:'horsePaddockHD5.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
+
 flamingoHD1:{file:'flamingoHD1.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
 flamingoHD2:{file:'flamingoHD2.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
 flamingoHD3:{file:'flamingoHD3.webp',w:1536,h:1024,rects:[[0,0,1536,1024]]},
@@ -1308,7 +1314,7 @@ function newHabArt(type,level){if(type==='panther')return habitatArt('tiger',lev
 const rabbitHabRef=level=>level<=3?['rabbitMeadowA',Math.max(0,level-1)]:['rabbitMeadowB',Math.min(1,level-4)];
 function hdHabitatRef(type,level,zone){
  if(type==='lion')return level<=4?['lionSavannaA',Math.max(0,level-1)]:['lionSavannaB',0];
- const key=type==='flamingo'?'flamingoHD'+level:zone==='ocean'&&OCEAN_TYPES.includes(type)?'reefHD'+level:['cow','sheep'].includes(type)&&level===1?'cowHD1':type==='elephant'&&level===3?'elephantHD3':['nileCrocodile','saltwaterCrocodile'].includes(type)&&level===4?'crocHD4':null;
+ const key=type==='horse'?'horsePaddockHD'+level:type==='flamingo'?'flamingoHD'+level:zone==='ocean'&&OCEAN_TYPES.includes(type)?'reefHD'+level:['cow','sheep'].includes(type)&&level===1?'cowHD1':type==='elephant'&&level===3?'elephantHD3':['nileCrocodile','saltwaterCrocodile'].includes(type)&&level===4?'crocHD4':null;
  return key&&NEW_ATLASES[key]?[key,0]:null;
 }
 function habitatArt(type,level,zone=state.zone){const hd=hdHabitatRef(type,level,zone);if(hd)return '<div class="habitat-sprite new-habitat">'+cutout(...hd)+'</div>';if(zone==='ocean'&&OCEAN_TYPES.includes(type))return '<div class="habitat-sprite new-habitat">'+cutout('oceanReefs',level-1)+'</div>';if(type==='rabbit')return '<div class="habitat-sprite new-habitat">'+cutout(...rabbitHabRef(level))+'</div>';if((type==='fox'||AVIARY_ART[type]||['unicorn','pomacorn','dog','uprightRabbit','bunseal','butterfly','flutterfox','deer','fawngi','tortoise','ladybug','wolf','elephant','zebra','giraffe','rhino','hippo','chimp','polar','panda','koala','forestbear','husky','gemrabbit','gemfox','gemaxolotl','gemwolf','gembutterfly',...SMALL_PETS,...NEW_RESIDENTS,...NEW_LARGE_RESIDENTS].includes(type)))return newHabArt(type,level);if(type==='seal')return sealHabArt(level);if(type==='spongleboop')return spongleHabArt(level);if(EXTRA_HABS.includes(type)){let [key,n]=wildHabRef(type,level);return '<div class="habitat-sprite '+key+'" style="background-position:'+(n%5)*25+'% '+Math.floor(n/5)*100+'%"></div>'}if(type==='axobun')return magicBuilding(level);if(level<=1)return building(SPECIES[type].art);let n=upgradeIndex(type,level);return '<div class="habitat-sprite" style="background-position:'+(n%4)*100/3+'% '+Math.floor(n/4)*100/3+'%"></div>'}
@@ -1318,7 +1324,7 @@ lion:['Open sandy savannah and acacia shade','Open savannah and shaded rocky den
 fox:['Hollow log and woodland den','Rocky burrow and ferns','Woodland hide with tunnels','Timber den and enrichment','A luxurious woodland fox lodge'],
 budgie:['Open leafy aviary and branches','More perches and greenery','Cosy shelter and hanging swing','Garden pergola and enrichment swings','Grand aviary with nesting and drinking spots'],
 elephant:['Sandy savannah with shade and drinking spot','Dust wallow and extra leafy shade','Rocky turquoise watering pool','Large sun shelter and enrichment logs','Teak pavilion with waterfall and shady trees'],
-horse:['Paddock with rustic shelter and hay','Covered feeding rack and trough','Timber stable with grooming area','Spacious stable and jumping rails','Fairytale stable, shade tree and drinking pool'],
+horse:['Sunny paddock with a rustic shelter','Double-bay stable with sheltered hay rack','Roomy timber stable and open grazing lawn','Spacious equestrian paddock with sheltered feeding bays','Grand rear stable and expansive meadow'],
 zebra:['Open dry savannah and acacia','Extra trees and dust bath','Shallow shaded watering hole','Rustic lodge and tall grasses','Grand savannah lodge with a rocky pool'],
 bengal:['Shady climbing garden and cosy den','Extra scratching posts and branches','Rope hammock, tunnel and tiered perches','Elevated cat treehouse and hanging toys','Grand climbing pavilion, hammocks and ramps'],
 cockatoo:['Spacious aviary and natural branches','Extra perches and wooden chew toys','Hanging swing and sheltered perch','Leafy pergola, ladder and swings','Tropical aviary pavilion and enrichment'],
@@ -3370,6 +3376,11 @@ loadAtlas('cowHD1','assets/cowHD1.webp',1,1);
 loadAtlas('reefHD2','assets/reefHD2.webp',1,1);
 loadAtlas('reefHD3','assets/reefHD3.webp',1,1);
 loadAtlas('crocHD4','assets/crocHD4.webp',1,1);
+loadAtlas('horsePaddockHD1','assets/horsePaddockHD1.webp',1,1);
+loadAtlas('horsePaddockHD2','assets/horsePaddockHD2.webp',1,1);
+loadAtlas('horsePaddockHD3','assets/horsePaddockHD3.webp',1,1);
+loadAtlas('horsePaddockHD4','assets/horsePaddockHD4.webp',1,1);
+loadAtlas('horsePaddockHD5','assets/horsePaddockHD5.webp',1,1);
 loadAtlas('flamingoHD1','assets/flamingoHD1.webp',1,1);
 loadAtlas('flamingoHD2','assets/flamingoHD2.webp',1,1);
 loadAtlas('flamingoHD3','assets/flamingoHD3.webp',1,1);

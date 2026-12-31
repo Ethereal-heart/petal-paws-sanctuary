@@ -72,6 +72,12 @@ const SanctuaryHabitatLayout=(()=>{
  // their map; newly drawn artwork can be calibrated here without changing
  // a species, save data or the world map.
  const GROUND_REGIONS={
+horsePaddockHD1:[[[.18,.48,.82,.74],[.28,.73,.72,.81]]],
+horsePaddockHD2:[[[.18,.48,.82,.74],[.28,.73,.72,.81]]],
+horsePaddockHD3:[[[.18,.48,.82,.74],[.28,.73,.72,.81]]],
+horsePaddockHD4:[[[.18,.48,.82,.74],[.28,.73,.72,.81]]],
+horsePaddockHD5:[[[.18,.48,.82,.74],[.28,.73,.72,.81]]],
+
 flamingoHD1:[[[.22,.46,.78,.75]]],
 flamingoHD2:[[[.20,.45,.80,.75]]],
 flamingoHD3:[[[.20,.45,.80,.75]]],
