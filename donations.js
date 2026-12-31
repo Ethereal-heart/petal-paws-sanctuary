@@ -38,10 +38,26 @@ const SanctuaryDonations=(()=>{
   }
   return {changed,ready};
  }
- function collect(s,id,now=Date.now(),random=Math.random){
-  const o=s.objects.find(o=>o.id===id),coins=amount(o),xp=xpAmount(o);
-  if(!coins)return 0;
-  delete o.donationCoins;delete o.donationXP;o.nextDonation=now+delay(MIN,MAX,random);s.coins+=coins;s.xp+=xp;return coins;
+ // All ready gifts, including gifts saved before an enclosure went into storage.
+ // Use the same reward, validation and cooldown rules for single and bulk claims.
+ function summary(s){
+  let count=0,coins=0,xp=0;
+  for(const o of s.objects){const gift=amount(o);if(!gift)continue;count++;coins+=gift;xp+=xpAmount(o)}
+  return {count,coins,xp};
  }
- return {FIRST_MIN,FIRST_MAX,MIN,MAX,reward,xpAmount,normalise,amount,tick,collect};
+ function consume(o,now,random){
+  const coins=amount(o),xp=xpAmount(o);if(!coins)return null;
+  delete o.donationCoins;delete o.donationXP;o.nextDonation=now+delay(MIN,MAX,random);
+  return {coins,xp};
+ }
+ function collect(s,id,now=Date.now(),random=Math.random){
+  const gift=consume(s.objects.find(o=>o.id===id),now,random);if(!gift)return 0;
+  s.coins+=gift.coins;s.xp+=gift.xp;return gift.coins;
+ }
+ function collectAll(s,now=Date.now(),random=Math.random){
+  let count=0,coins=0,xp=0;
+  for(const o of s.objects){const gift=consume(o,now,random);if(!gift)continue;count++;coins+=gift.coins;xp+=gift.xp}
+  if(count){s.coins+=coins;s.xp+=xp}return {count,coins,xp};
+ }
+ return {FIRST_MIN,FIRST_MAX,MIN,MAX,reward,xpAmount,normalise,amount,tick,collect,summary,collectAll};
 })();

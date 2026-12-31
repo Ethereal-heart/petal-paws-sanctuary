@@ -579,3 +579,19 @@
 @keyframes hatch-wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-4px)}}@keyframes hatch-pop{from{transform:translateY(35px) scale(.58);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}@keyframes hatch-shell-in{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}@keyframes hatch-glitter{from{opacity:.35;transform:scale(.65)}to{opacity:1;transform:scale(1.2)}}
 @media(max-width:650px){.newborn-arrival{bottom:88px;padding:7px 11px;font-size:13px}.newborn-icon{font-size:24px}.hatch-stage{min-height:200px;height:clamp(200px,36vh,280px)}}
 @media(prefers-reduced-motion:reduce){.hatch-egg,.hatch-egg.cracking,.hatch-shell,.hatch-chick,.hatch-glint{animation:none}}
+
+/* A compact one-tap gift collector; hidden when there is nothing to collect. */
+.donation-collect{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:46px;max-width:calc(100vw - 20px);padding:6px 12px;border-radius:14px;background:linear-gradient(145deg,#fff1df,#f4c4d6);border:2px solid #c58c99;color:#784e53;text-align:left;box-shadow:0 3px 0 #a77c73,0 4px 9px #6b50482b}
+.donation-collect[hidden]{display:none}
+.donation-collect-icon{width:29px;height:29px;flex:none}
+.donation-collect strong,.donation-collect small,.donation-summary strong,.donation-summary small{display:block}
+.donation-collect strong{font-size:13px}.donation-collect small,.donation-summary small{font-size:11px;line-height:1.3}
+.donation-collect:active{transform:translateY(2px);box-shadow:0 1px 0 #a77c73}
+.donation-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #ddb0b9;border-radius:13px;background:linear-gradient(135deg,#fff7e7,#f9dce4);margin:6px 0 10px}
+.donation-summary strong{font-size:13px}.donation-summary small{margin-top:3px}
+.donation-all-panel{white-space:nowrap;min-height:42px;padding:6px 10px}
+.donation-all-panel:disabled{opacity:.55;cursor:default}
+.bulk-donation-pop{animation:bulkDonationPop .75s ease-out}
+@keyframes bulkDonationPop{0%,100%{transform:scale(1)}35%{transform:scale(1.10);box-shadow:0 0 20px #ffe8a3}}
+@media(max-width:650px){.donation-collect{padding:5px 8px;gap:6px;min-height:44px}.donation-collect-icon{width:25px;height:25px}.donation-collect strong{font-size:12px}.donation-collect small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.bulk-donation-pop{animation:none}}

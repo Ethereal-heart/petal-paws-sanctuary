@@ -804,7 +804,7 @@ function enterZone(zone,nursery=false){
 
 function earn(coins=0,xp=0,stars=0,wood=0){state.coins+=coins;state.xp+=xp;state.stars+=stars;state.wood+=wood}
 function commit(){if(visiting)return;if(ownerWalk)ownerWalk.dirty=true;checkQuest();save();refresh()}
-function refresh(){refreshArrivalNotice();$('coveBtn').hidden=!isMagic();$('coins').textContent=Math.floor(state.coins).toLocaleString();$('stars').textContent=state.stars;$('wood').textContent=state.wood;$('level').textContent='Lv. '+level();$('xpBar').style.width=(state.xp%100)+'%';$('xpBar').parentElement.title=(state.xp%100)+' / 100 XP to the next level · '+SanctuaryLevels.bonusFor(level()+1).toLocaleString()+' coin level-up bonus';$('xpBar').parentElement.setAttribute('aria-label',(state.xp%100)+' of 100 XP towards level '+(level()+1)+' · '+SanctuaryLevels.bonusFor(level()+1).toLocaleString()+' coin level-up bonus');$('zoneName').textContent=isMagic()?'Petalveil · Magical Sanctuary':isOcean()?'Coralhaven · Underwater Sanctuary':state.sanctuary||'Woodland Sanctuary';$('game').classList.toggle('magic-zone',isMagic());$('game').classList.toggle('ocean-zone',isOcean());$('portalBtn').querySelector('small').textContent='Travel';$('portalBtn').querySelector('span').className='ui-icon quick-icon ui-'+(isMagic()?'home':'portal');$('portalBtn').title='Travel between sanctuaries';renderQuestSummary();updateOwnerHud();updateTeamHud();updateVetHud();const b=$('forageBtn');b.hidden=!isMagic();b.querySelector('small').textContent='Forage · '+state.mooncaps}
+function refresh(){refreshArrivalNotice();refreshDonationSummary();$('coveBtn').hidden=!isMagic();$('coins').textContent=Math.floor(state.coins).toLocaleString();$('stars').textContent=state.stars;$('wood').textContent=state.wood;$('level').textContent='Lv. '+level();$('xpBar').style.width=(state.xp%100)+'%';$('xpBar').parentElement.title=(state.xp%100)+' / 100 XP to the next level · '+SanctuaryLevels.bonusFor(level()+1).toLocaleString()+' coin level-up bonus';$('xpBar').parentElement.setAttribute('aria-label',(state.xp%100)+' of 100 XP towards level '+(level()+1)+' · '+SanctuaryLevels.bonusFor(level()+1).toLocaleString()+' coin level-up bonus');$('zoneName').textContent=isMagic()?'Petalveil · Magical Sanctuary':isOcean()?'Coralhaven · Underwater Sanctuary':state.sanctuary||'Woodland Sanctuary';$('game').classList.toggle('magic-zone',isMagic());$('game').classList.toggle('ocean-zone',isOcean());$('portalBtn').querySelector('small').textContent='Travel';$('portalBtn').querySelector('span').className='ui-icon quick-icon ui-'+(isMagic()?'home':'portal');$('portalBtn').title='Travel between sanctuaries';renderQuestSummary();updateOwnerHud();updateTeamHud();updateVetHud();const b=$('forageBtn');b.hidden=!isMagic();b.querySelector('small').textContent='Forage · '+state.mooncaps}
 var hatchSession=null,newbornHighlight=null;
 function enqueueArrival(kind,id){
  if(!Array.isArray(state.arrivals))state.arrivals=[];
@@ -2276,11 +2276,37 @@ function assignClean(id,workerId){
 }
 function donationNotice(o,list=false){
  const coins=SanctuaryDonations.amount(o);if(!coins)return '';
- return '<div class="cleaning-notice donation-notice">'+uiIcon('coin','donation-icon','Coins')+'<div><strong>'+(list?esc(SPECIES[o.type].habitat):'A gift from visitors!')+'</strong><small>'+(list?(zoneOf(o)==='petalveil'?'Petalveil':'Woodland')+' · ':'')+coins+' coins + '+SanctuaryDonations.xpAmount(o)+' XP ready to collect</small></div><button class="primary small" data-act="collectDonation" data-id="'+esc(o.id)+'" aria-label="Collect '+coins+' coins from '+esc(SPECIES[o.type].habitat)+'">Collect</button></div>';
+ return '<div class="cleaning-notice donation-notice">'+uiIcon('coin','donation-icon','Coins')+'<div><strong>'+(list?esc(SPECIES[o.type].habitat):'A gift from visitors!')+'</strong><small>'+(list?(o.stored?'Enclosure storage':zoneOf(o)==='petalveil'?'Petalveil':zoneOf(o)==='ocean'?'Coralhaven':'Woodland')+' · ':'')+coins+' coins + '+SanctuaryDonations.xpAmount(o)+' XP ready to collect</small></div><button class="primary small" data-act="collectDonation" data-id="'+esc(o.id)+'" aria-label="Collect '+coins+' coins from '+esc(SPECIES[o.type].habitat)+'">Collect</button></div>';
 }
-function donationList(){const ready=state.objects.filter(o=>SanctuaryDonations.amount(o));return ready.length?'<h3>Visitor donations</h3>'+ready.map(o=>donationNotice(o,true)).join(''):''}
+function donationSummaryText(t){return t.coins.toLocaleString()+' coins · '+t.xp.toLocaleString()+' XP';}
+function refreshDonationSummary(){
+ const button=$('collectAllDonations');if(!button)return;
+ const t=visiting?{count:0,coins:0,xp:0}:SanctuaryDonations.summary(state);
+ button.hidden=visiting||!t.count;button.disabled=!t.count;
+ $('donationTotal').textContent=t.count?donationSummaryText(t):'';
+ button.setAttribute('aria-label',t.count?'Collect all '+t.count+' visitor donations: '+donationSummaryText(t):'No visitor donations ready');
+}
+function donationList(){
+ const t=SanctuaryDonations.summary(state),ready=state.objects.filter(o=>SanctuaryDonations.amount(o));
+ return '<h3>Visitor donations</h3><div class="donation-summary"><div><strong>'+(t.count?t.count+' '+(t.count===1?'gift':'gifts')+' ready':'No gifts ready yet')+'</strong><small>'+(t.count?donationSummaryText(t):'Donations will appear as visitors leave gifts.')+'</small></div><button class="primary donation-all-panel" data-act="collectAllDonations" '+(!t.count?'disabled':'')+'>'+uiIcon('coin','inline-icon','Coins')+' Collect all</button></div>'+ready.map(o=>donationNotice(o,true)).join('');
+}
+let bulkDonationTimer;
+function collectAllDonations(){
+ if(visiting)return;
+ const original=state,t=SanctuaryDonations.collectAll(state);
+ if(!t.count){refreshDonationSummary();return}
+ // One commit, one reward sound and one summary for any size of sanctuary.
+ commit();if(state!==original)return;
+ playSfx('coin',{channel:'reward'});
+ const meter=$('coins').parentElement;
+ meter.classList.remove('bulk-donation-pop');void meter.offsetWidth;meter.classList.add('bulk-donation-pop');
+ clearTimeout(bulkDonationTimer);bulkDonationTimer=setTimeout(()=>meter.classList.remove('bulk-donation-pop'),800);
+ notify('Collected '+t.count+' '+(t.count===1?'donation':'donations')+'! +'+t.coins.toLocaleString()+' coins · +'+t.xp.toLocaleString()+' XP');
+ if(currentPanel==='habitat'||currentPanel==='animals')renderPanel(currentPanel);
+}
 let donationEffects=[];
 function collectDonation(id){
+ if(visiting)return;
  const o=state.objects.find(o=>o.id===id),xp=SanctuaryDonations.xpAmount(o),coins=SanctuaryDonations.collect(state,id);
  if(!coins)return;
  commit();playSfx('coin',{channel:'reward'});
@@ -2643,7 +2669,7 @@ case 'coveApply':{const p=state.pets.find(p=>p.id===covePetId),id=d.gem;if(isMag
 case 'albumTab':if(['varieties','pets','magic'].includes(d.tab)){albumTab=d.tab;albumSpecies='all';renderAlbum()}break;
 case 'skipNight':if(lightPhase(state).night){state.dayStarted=Date.now();commit();notify('Good morning, sanctuary!');updateClock();if(currentPanel==='settings')renderPanel('settings')}break;
 case 'daylightOnly':state.daylightOnly=!state.daylightOnly;if(!state.daylightOnly)state.dayStarted=Date.now();commit();updateClock();renderPanel('settings');break;
-case 'collectDonation':collectDonation(d.id);break;
+case 'collectDonation':collectDonation(d.id);break;case 'collectAllDonations':collectAllDonations();break;
 case 'cleanChoice':renderCleaningChoice(d.id);break;case 'assignClean':assignClean(d.id,d.worker);break;case 'cancelAutoClean':if(SanctuaryCleaning.cancelAuto(state,d.id)){commit();renderCleaningChoice(d.id);notify('Worker is available again.')}break;
 case 'cleanHabitat':{let o=state.objects.find(o=>o.id===d.id);if(o)startCleaning(o);break}
 case 'boostBirth':speedUp(d.id,d.supply,false);break;case 'boostBuild':speedUp(d.id,d.supply,true);break;
@@ -3383,6 +3409,7 @@ $('zoomIn').onclick=()=>zoomAt(1.2,W/2,H/2);$('zoomOut').onclick=()=>zoomAt(1/1.
 function startSanctuaryIntro(onComplete){if(typeof SanctuaryIntro==='undefined'){onComplete();return}SanctuaryIntro.start(()=>{syncSoundscape();onComplete()},{sound:state.settings.sound,volume:state.settings.effectsVolume});syncSoundscape()}
  function showIntro(){if(state.introSeen)return;$('intro').hidden=false;$('intro').innerHTML='<div class="intro-card">'+sprite(0)+'<h1>Petal Paws Sanctuary</h1><p>Woof! I’m Kanna. We’ve inherited a beautiful little woodland sanctuary. Together, let’s make it a home for the sweetest animals.</p><button class="primary wide" id="startGame">Let’s begin!</button><p class="hint">Drag to explore · tap to interact · progress saves automatically</p></div>';$('startGame').onclick=()=>startSanctuaryIntro(()=>{state.introSeen=true;state.guideActive=true;state.guideStep=0;save();$('intro').hidden=true;renderGuide()})}
 $('newbornAlert').onclick=visitArrival;
+$('collectAllDonations').onclick=collectAllDonations;
 $('coveBtn').onclick=()=>{cancelPlacement();if(isMagic()){coveTab='shop';renderCove()}};
 $('clockBtn').onclick=()=>{if(lightPhase(state).night){state.dayStarted=Date.now();commit();updateClock();notify('Good morning, sanctuary!')}else renderPanel('settings')};updateClock();setInterval(updateClock,1000);
 if(visiting){setupVisit();refresh()}else{refresh();checkQuest();tick();showIntro()}if(!visiting&&state.layoutNotice){let message=state.layoutNotice;delete state.layoutNotice;setTimeout(()=>{notify(message);save()},1500)}requestAnimationFrame(draw);
