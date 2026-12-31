@@ -7,14 +7,16 @@ const SanctuaryCommunity=(()=>{
  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  const lookFields=['hair','eyes','style','outfit','skin','colour','presentation'];
  const boolFields=['roomy','grand','compact','structureCompact'];
- const zone=o=>o.zone==='petalveil'?'petalveil':'woodland';
+ const zone=o=>['petalveil','ocean'].includes(o.zone)?o.zone:'woodland';
  function validate(raw,rules){
   if(!raw||raw.format!=='petal-paws-postcard'||raw.version!==1)throw Error('This is not a sanctuary postcard.');
-  if(!integer(raw.size,9,10000)||!integer(raw.magicSize,7,10000)||!integer(raw.level,1,100000)||!Array.isArray(raw.objects)||raw.objects.length>5000||!Array.isArray(raw.pets)||raw.pets.length>3000)throw Error('This sanctuary is too large or the postcard is damaged.');
+  const oceanSize=raw.oceanSize??13;
+  if(!integer(oceanSize,13,10000)||!integer(raw.size,9,10000)||!integer(raw.magicSize,7,10000)||!integer(raw.level,1,100000)||!Array.isArray(raw.objects)||raw.objects.length>5000||!Array.isArray(raw.pets)||raw.pets.length>3000)throw Error('This sanctuary is too large or the postcard is damaged.');
   const ids=new Set(),homes=new Map(),objects=[],pets=[],petIds=new Set(),counts=new Map();
   for(const o of raw.objects){
-   if(!o||!integer(o.id,1,5000)||ids.has(o.id)||!['habitat','decor','structure'].includes(o.kind)||typeof o.type!=='string'||!/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(o.type)||!['woodland','petalveil'].includes(o.zone)||!integer(o.x,0,(o.zone==='petalveil'?raw.magicSize:raw.size)-1)||!integer(o.y,0,(o.zone==='petalveil'?raw.magicSize:raw.size)-1)||!integer(o.level,1,5)||!integer(o.rot,0,1))throw Error('This postcard contains an invalid building.');
+   if(!o||!integer(o.id,1,5000)||ids.has(o.id)||!['habitat','decor','structure'].includes(o.kind)||typeof o.type!=='string'||!/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(o.type)||!['woodland','petalveil','ocean'].includes(o.zone)||!integer(o.x,0,(o.zone==='ocean'?oceanSize:o.zone==='petalveil'?raw.magicSize:raw.size)-1)||!integer(o.y,0,(o.zone==='ocean'?oceanSize:o.zone==='petalveil'?raw.magicSize:raw.size)-1)||!integer(o.level,1,5)||!integer(o.rot,0,1))throw Error('This postcard contains an invalid building.');
    if(rules&&!Object.hasOwn(rules[o.kind],o.type))throw Error('This sanctuary uses artwork from a different game version. Please refresh.');
+   if(o.zone==='ocean'&&!raw.oceanUnlocked)throw Error('Invalid Coralhaven layout.');
    if(o.zone==='petalveil'&&!raw.magicUnlocked)throw Error('Invalid Petalveil layout.');
    const obj={id:o.id,kind:o.kind,type:o.type,zone:o.zone,x:o.x,y:o.y,level:o.level,rot:o.rot};
    if(o.kind==='habitat'){obj.plotLevel=integer(o.plotLevel,1,5)?o.plotLevel:o.level;obj.scaleLayout=integer(o.scaleLayout,0,100)?o.scaleLayout:0;homes.set(o.id,obj)}
@@ -32,13 +34,13 @@ const SanctuaryCommunity=(()=>{
    if(gem)pet.gemForm=gem;petIds.add(p.id);pets.push(pet);
   }
   const ownerLook=Object.fromEntries(lookFields.map(k=>[k,cleanText(raw.ownerLook?.[k],40)]));
-  return {format:raw.format,version:1,title:cleanText(raw.title)||'A lovely sanctuary',size:raw.size,magicSize:raw.magicSize,magicUnlocked:raw.magicUnlocked===true,level:raw.level,ownerLook,objects,pets};
+  return {format:raw.format,version:1,title:cleanText(raw.title)||'A lovely sanctuary',size:raw.size,magicSize:raw.magicSize,magicUnlocked:raw.magicUnlocked===true,oceanSize,oceanUnlocked:raw.oceanUnlocked===true,level:raw.level,ownerLook,objects,pets};
  }
  function capture(s,isBaby,rules){
   const included=s.objects.filter(o=>!o.stored&&!o.construction),map=new Map(included.map((o,i)=>[o.id,i+1]));
   const objects=included.map(o=>{const x={id:map.get(o.id),kind:o.kind,type:o.type,zone:zone(o),x:o.x,y:o.y,rot:o.rot?1:0,level:o.level||1,plotLevel:o.plotLevel,scaleLayout:o.scaleLayout};for(const k of boolFields)x[k]=o[k]===true;return x});
   const pets=s.pets.filter(p=>map.has(p.home)&&p.health?.status!=='treating').map((p,i)=>({id:i+1,home:map.get(p.home),type:p.type,color:p.color,sex:p.sex,baby:isBaby(p),name:p.name,gemForm:p.gemForm}));
-  return validate({format:'petal-paws-postcard',version:1,title:s.sanctuary,size:s.size,magicSize:s.magicSize,magicUnlocked:s.magicUnlocked,level:Math.min(100000,Math.max(1,Math.floor(s.xp/100)+1)),ownerLook:s.ownerLook,objects,pets},rules);
+  return validate({format:'petal-paws-postcard',version:1,title:s.sanctuary,size:s.size,magicSize:s.magicSize,magicUnlocked:s.magicUnlocked,oceanSize:s.oceanSize||13,oceanUnlocked:!!s.oceanUnlocked,level:Math.min(100000,Math.max(1,Math.floor(s.xp/100)+1)),ownerLook:s.ownerLook,objects,pets},rules);
  }
  function b64(bytes){let str='';for(let i=0;i<bytes.length;i+=8192)str+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(str).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
  function unb64(s){if(!/^[A-Za-z0-9_-]+$/.test(s)||s.length>MAX_BYTES*2)throw Error('Invalid visit link.');return Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))}
@@ -58,7 +60,7 @@ const SanctuaryCommunity=(()=>{
    if(location.hash.startsWith('#visit='))incoming=await decode(location.hash.slice(7));
    else if(location.hash==='#visit-local'){const raw=sessionStorage.getItem(SESSION_KEY);if(!raw||raw.length>MAX_BYTES)throw Error('This postcard is unavailable. Open the original file again.');incoming=validate(JSON.parse(raw))}
    if(incoming)document.body.classList.add('sanctuary-visit');
-   const script=document.createElement('script');script.src='game.js?v=animals96';document.body.appendChild(script);
+   const script=document.createElement('script');script.src='game.js?v=coralhaven97';document.body.appendChild(script);
   }catch(e){showError(e)}
  }
  function showError(e){document.body.classList.add('sanctuary-visit');const card=document.getElementById('visitError');card.hidden=false;card.querySelector('p').textContent=e.message||'Unable to open this postcard.';card.querySelector('a').href=homeURL();document.getElementById('visitBanner').hidden=true}

@@ -560,3 +560,12 @@
 .visit-error{position:absolute;z-index:40;top:50%;left:50%;transform:translate(-50%,-50%);padding:24px;width:min(380px,calc(100% - 32px));text-align:center}
 .visit-banner[hidden],.visit-error[hidden]{display:none!important}
 @media(max-width:650px){.visit-banner{flex-direction:column;align-items:stretch;text-align:center}.visit-banner .choices{justify-content:center}.sanctuary-visit .panel{top:130px}.dock button[data-panel="community"] span:last-child{font-size:9px}}
+
+/* Coralhaven's submerged palette and compact adoption navigation. */
+.ocean-zone .zone-label{background:#28687bc9}
+.ocean-zone .panel{border-color:#76abae;background:linear-gradient(160deg,#fff8ee,#e1f3ef)}
+.ocean-zone .panel-header{background:linear-gradient(135deg,#cce8e5,#f3d9e2);border-bottom-color:#a0c4c5}
+.adoption-categories{display:flex;flex-wrap:wrap;gap:7px;padding:8px 0;border-bottom:1px solid #b9957b45;margin-bottom:10px}
+.adoption-categories .choice{font-size:14px;min-height:39px;padding:7px 12px}
+.adoption-worlds{margin-bottom:8px}
+.travel-choice{margin:6px 0;min-height:44px}
