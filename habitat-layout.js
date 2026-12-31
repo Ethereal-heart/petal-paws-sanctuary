@@ -3,7 +3,7 @@
 const SanctuaryHabitatLayout=(()=>{
  // Front-centre ground line, measured as a fraction of the trimmed artwork
  // height, from its top. Five entries correspond to the five upgrade tiers.
- const FRONT={housecatGarden:[.88,.88,.88,.88,.88],penguinIce:[.86,.86,.86,.86,.86],penguinCoast:[.86,.86,.86,.86,.86],flamingoLagoon:[.83,.83,.83,.83,.83],desertBurrows:[.87,.87,.87,.87,.87],seaTurtle:[.86,.86,.86,.86,.86],reptileDesert:[.90,.90,.90,.90,.90],reptileTropical:[.90,.90,.90,.90,.90],crocWetland:[.90,.90,.90,.90,.90],unicorn:[.85,.85,.85,.85,.85],pomacorn:[.85,.85,.82,.85,.85],dachshund:[.89,.83,.89,.89,.89],eagle:[.87,.87,.87,.87,.87],narwhal:[.82,.82,.82,.82,.82],hedgehog:[.79,.79,.79,.79,.79],squid:[.79,.79,.79,.79,.79],chicken:[.80,.80,.80,.80,.80],pigeon:[.86,.86,.86,.86,.86],
+ const FRONT={pigFarm:[.85,.85,.85,.85,.85],cowFarm:[.85,.85,.85,.85,.85],goatFarm:[.85,.85,.85,.85,.85],camelFarm:[.85,.85,.85,.85,.85],duckFarm:[.81,.81,.81,.81,.82],housecatGarden:[.88,.88,.88,.88,.88],penguinIce:[.86,.86,.86,.86,.86],penguinCoast:[.86,.86,.86,.86,.86],flamingoLagoon:[.83,.83,.83,.83,.83],desertBurrows:[.87,.87,.87,.87,.87],seaTurtle:[.86,.86,.86,.86,.86],reptileDesert:[.90,.90,.90,.90,.90],reptileTropical:[.90,.90,.90,.90,.90],crocWetland:[.90,.90,.90,.90,.90],unicorn:[.85,.85,.85,.85,.85],pomacorn:[.85,.85,.82,.85,.85],dachshund:[.89,.83,.89,.89,.89],eagle:[.87,.87,.87,.87,.87],narwhal:[.82,.82,.82,.82,.82],hedgehog:[.79,.79,.79,.79,.79],squid:[.79,.79,.79,.79,.79],chicken:[.80,.80,.80,.80,.80],pigeon:[.86,.86,.86,.86,.86],
   gembutterfly:[.88,.88,.88,.88,.88],gemwolf:[.89,.89,.89,.89,.89],gemaxolotl:[.79,.79,.79,.79,.79],gemfox:[.88,.88,.88,.88,.88],gemrabbit:[.73,.77,.79,.77,.80],mouse:[.83,.83,.84,.84,.85],rat:[.79,.80,.82,.82,.83],
   gerbil:[.76,.77,.77,.78,.78],chinchilla:[.79,.80,.80,.80,.81],sugarglider:[.89,.88,.88,.88,.89],
   hamster:[.79,.80,.79,.80,.80],guineapig:[.78,.79,.79,.79,.80],
@@ -22,7 +22,7 @@ const SanctuaryHabitatLayout=(()=>{
   wolf:[.79,.79,.79,.79,.80],deer:[.80,.80,.80,.80,.81],fawngi:[.77,.78,.78,.78,.79],
   spongleboop:[.74,.78,.78,.79,.79]
  };
- const angular=new Set(['housecatGarden','penguinIce','penguinCoast','reptileDesert','reptileTropical','crocWetland','mouse','gerbil','chinchilla','guineapig','panda','koala','husky','giraffe','rhino','hippo','ladybug','fawngi']);
+ const angular=new Set(['pigFarm','cowFarm','goatFarm','camelFarm','duckFarm','housecatGarden','penguinIce','penguinCoast','reptileDesert','reptileTropical','crocWetland','mouse','gerbil','chinchilla','guineapig','panda','koala','husky','giraffe','rhino','hippo','ladybug','fawngi']);
  const narrow=new Set(['bird','budgie','cockatoo','pigeon','sugarglider']);
  const shallow=new Set(['bird','budgie','cockatoo','sugarglider','chimp','koala']);
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -33,9 +33,9 @@ const SanctuaryHabitatLayout=(()=>{
  }
  function position({type,level,width,height,centerX,baseY,spriteWidth,slotX,slotY,driftX=0,lift=0}){
   const front=(FRONT[type]||[.72,.75,.76,.77,.78])[clamp((level||1)-1,0,4)];
-  const span=['lion','dachshund','unicorn','pomacorn'].includes(type)?.34:narrow.has(type)?.34:angular.has(type)?.37:.39;
+  const span=type==='duckFarm'?.31:['lion','dachshund','unicorn','pomacorn'].includes(type)?.34:narrow.has(type)?.34:angular.has(type)?.37:.39;
   const slope=angular.has(type)?.18:narrow.has(type)?.10:.145;
-  const depth=type==='housecatGarden'?.27:['penguinIce','penguinCoast'].includes(type)?.23:type==='flamingoLagoon'?.30:type==='desertBurrows'?.30:type==='crocWetland'?.25:['reptileDesert','reptileTropical'].includes(type)?.28:['dachshund','unicorn','pomacorn'].includes(type)?.30:type==='eagle'?.26:type==='gembutterfly'?.27:type==='gemwolf'?.31:['dog','gemfox','rabbit'].includes(type)?.225:shallow.has(type)?.14:['forestbear','husky','wolf','lion','tiger','elephant','rhino','hippo','giraffe','panda','polar'].includes(type)?.23:.19;
+  const depth=type==='duckFarm'?.23:['pigFarm','cowFarm','goatFarm','camelFarm'].includes(type)?.26:type==='housecatGarden'?.27:['penguinIce','penguinCoast'].includes(type)?.23:type==='flamingoLagoon'?.30:type==='desertBurrows'?.30:type==='crocWetland'?.25:['reptileDesert','reptileTropical'].includes(type)?.28:['dachshund','unicorn','pomacorn'].includes(type)?.30:type==='eagle'?.26:type==='gembutterfly'?.27:type==='gemwolf'?.31:['dog','gemfox','rabbit'].includes(type)?.225:shallow.has(type)?.14:['forestbear','husky','wolf','lion','tiger','elephant','rhino','hippo','giraffe','panda','polar'].includes(type)?.23:.19;
   // Protect the whole sprite width, not just the feet's centre. Include the
   // shadow/water ripple and a small padding for the illustrated fence itself.
   const half=Math.min(width*.47,Math.max(spriteWidth/2+2,width*.045));
@@ -48,13 +48,13 @@ const SanctuaryHabitatLayout=(()=>{
   const desired=front-.035-depth*(1-clamp((slotY+18)/46,0,1));
   // Pom gardens have a purpose-built clear lawn; the lowest rear ground
   // line stays below the kennel/ramp/hoop even in the rotated layout.
-  const floorY=type==='housecatGarden'?Math.min(safeFront,Math.max(.60,desired)):['penguinIce','penguinCoast'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='flamingoLagoon'?Math.min(safeFront,Math.max(.52,desired)):type==='desertBurrows'?Math.min(safeFront,Math.max(.58,desired)):['reptileDesert','reptileTropical','crocWetland'].includes(type)?Math.min(safeFront,Math.max(type==='crocWetland'?.64:.58,desired)):type==='lion'?Math.min(safeFront,Math.max([.52,.56,.62,.63,.67][clamp((level||1)-1,0,4)],desired)):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit'].includes(type)?Math.max(type==='rabbit'?(level>=4?.65:.53):['dachshund','unicorn','pomacorn'].includes(type)?(.49+.12*(Math.abs(dx)/width*2)**2):type==='eagle'?([.55,.57,.59,.64,.64][clamp((level||1)-1,0,4)]+.10*(Math.abs(dx)/width*2)**2):type==='gembutterfly'?([.52,.53,.55,.60,.62][clamp((level||1)-1,0,4)]+.11*(Math.abs(dx)/width*2)**2):type==='gemwolf'?(.55+.12*(Math.abs(dx)/width*2)**2):type==='gemfox'?.65:.62,Math.min(desired,safeFront)):Math.min(desired,safeFront);
+  const floorY=type==='duckFarm'?Math.min(safeFront,Math.max(.54,desired)):['pigFarm','cowFarm','goatFarm','camelFarm'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='housecatGarden'?Math.min(safeFront,Math.max(.60,desired)):['penguinIce','penguinCoast'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='flamingoLagoon'?Math.min(safeFront,Math.max(.52,desired)):type==='desertBurrows'?Math.min(safeFront,Math.max(.58,desired)):['reptileDesert','reptileTropical','crocWetland'].includes(type)?Math.min(safeFront,Math.max(type==='crocWetland'?.64:.58,desired)):type==='lion'?Math.min(safeFront,Math.max([.52,.56,.62,.63,.67][clamp((level||1)-1,0,4)],desired)):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit'].includes(type)?Math.max(type==='rabbit'?(level>=4?.65:.53):['dachshund','unicorn','pomacorn'].includes(type)?(.49+.12*(Math.abs(dx)/width*2)**2):type==='eagle'?([.55,.57,.59,.64,.64][clamp((level||1)-1,0,4)]+.10*(Math.abs(dx)/width*2)**2):type==='gembutterfly'?([.52,.53,.55,.60,.62][clamp((level||1)-1,0,4)]+.11*(Math.abs(dx)/width*2)**2):type==='gemwolf'?(.55+.12*(Math.abs(dx)/width*2)**2):type==='gemfox'?.65:.62,Math.min(desired,safeFront)):Math.min(desired,safeFront);
   return {x:centerX+dx,y:baseY-height+height*Math.min(floorY,safeFront)-Math.max(0,lift),safeFront,dx,half,span};
  }
  // Exclusion zones for the illustrated logs, stumps, water and agility
  // apparatus in the two especially busy habitats. Coordinates are relative
  // to the trimmed artwork; mirror them when the player rotates a habitat.
- const OBSTACLES={
+ const OBSTACLES={pigFarm:Array.from({length:5},()=>[[.18,.78,.13,.10],[.30,.49,.14,.09]]),goatFarm:Array.from({length:5},()=>[[.76,.53,.18,.13]]),cowFarm:Array.from({length:5},()=>[[.72,.43,.16,.10]]),camelFarm:Array.from({length:5},()=>[[.70,.43,.15,.10]]),
   tiger:[[[.24,.55,.17,.11],[.68,.49,.17,.12]],[[.22,.52,.14,.14],[.80,.61,.12,.10]],[[.68,.53,.25,.14]],[[.72,.55,.19,.17]],[[.20,.61,.15,.14],[.72,.68,.24,.14]]],
   leopard:[[[.24,.53,.19,.10],[.75,.54,.12,.10]],[[.26,.51,.16,.13],[.77,.55,.10,.10]],[[.34,.55,.16,.12],[.75,.53,.13,.10]],[[.25,.50,.18,.12],[.72,.73,.13,.08],[.81,.56,.12,.10]],[[.31,.55,.17,.13],[.75,.57,.13,.11]]],
   elephant:[[[.80,.55,.13,.09]],[],[[.69,.51,.24,.14]],[[.79,.55,.13,.09]],[[.73,.50,.23,.14]]],

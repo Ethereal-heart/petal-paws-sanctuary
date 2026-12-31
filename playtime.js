@@ -8,7 +8,7 @@ const SanctuaryPlaytime=(()=>{
  const flying=set('bird','budgie','cockatoo','pigeon','sugarglider','eagle','flutterfox','butterfly');
  const water=set("emperorPenguin","gentooPenguin","africanPenguin","littlePenguin",'seaTurtle','narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
  const large=set('sloth','forestbear','panda','koala','chimp','elephant','rhino');
- const prance=set('kangaroo','unicorn','horse','zebra','deer','fawngi','giraffe');
+ const prance=set('goat','llama','alpaca','kangaroo','unicorn','horse','zebra','deer','fawngi','giraffe');
  const scurry=set('squirrel','raccoon','meerkat','mouse','rat','gerbil','hamster','guineapig','hedgehog');
  const profiles={
   hop:{motion:'hop',toy:'ball',action:'Roll the ball',response:'Happy little hops!',duration:1350},
@@ -26,6 +26,8 @@ const SanctuaryPlaytime=(()=>{
   glimmer:{motion:'hop',toy:'flower',action:'Wave the flower',response:'A magical little bounce!',duration:1500}
  };
  function profile(type,baby=false,magical=false){
+  if(type==='duck')return profiles.swim;
+  if(['cow','pig','minipig'].includes(type))return baby?profiles.hop:profiles.plod;
   if(["galapagosTortoise","aldabraTortoise"].includes(type))return profiles.crawl;
   if(['peafowl','flamingo'].includes(type))return profiles.peck;
   if(baby&&['butterfly','ladybug'].includes(type))return profiles.crawl;

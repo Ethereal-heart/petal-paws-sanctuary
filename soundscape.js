@@ -21,6 +21,7 @@ const SanctuarySound=(()=>{
   a.currentTime=0;a.volume=Math.min(1,cfg.volume/100*.7*volume);a.playbackRate=rate;a.play().catch(()=>{});return true;
  }
  function feedCue(type,food){
+  if(type==='duck')return 'feed-bird';if(['pig','minipig','cow','goat','llama','alpaca'].includes(type))return 'feed-graze';
   if(["emperorPenguin","gentooPenguin","africanPenguin","littlePenguin","flamingo"].includes(type))return 'feed-water';if(type==='peafowl')return 'feed-bird';if(["galapagosTortoise","aldabraTortoise","kangaroo","sloth"].includes(type))return 'feed-graze';if(type==='squirrel'&&food==='seeds')return 'feed-seed';if(type==='raccoon'&&food==='meat')return 'feed-meat';
   if(type==='seaTurtle')return 'feed-water';if(type==='redPanda')return 'feed-graze';if(['cheetah','lynx','fennec','meerkat'].includes(type)&&food==='meat')return 'feed-meat';
   if(["ballPython","cornSnake","boaConstrictor","hognose","kingSnake","nileCrocodile","saltwaterCrocodile"].includes(type)&&['meat','fish'].includes(food))return 'feed-meat';
