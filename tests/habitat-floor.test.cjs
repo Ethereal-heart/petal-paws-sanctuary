@@ -295,6 +295,21 @@ for(let tier=1;tier<=5;tier++){
  for(const rot of [0,1])assert(SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents}).every(q=>q.box.deficit===0));
 }
 console.log('PASS: five HD horse paddocks and maximum-size full-herd clearance in both rotations.');
+// Standalone HD texture for each rhino and Ice Age tier, with safe space for full herds.
+for(const type of ['rhino','mammoth','sabertooth'])for(let tier=1;tier<=5;tier++){
+ const o=createObj('habitat',type,0,0,{level:tier,plotLevel:tier,zone:'woodland'});
+ const keyExpected=(type==='rhino'?'rhinoHD':'iceAgeHD')+tier;
+ const [key,index]=habitatImageRef(o);assert.equal(key,keyExpected);assert.equal(index,0);
+ const rect=NEW_ATLASES[key].rects[index];assert(rect[2]>=900&&rect[3]>=900);
+ assert(habitatArt(type,tier,'woodland').includes(key+'.webp'));assert.equal(atlasSources.get(key).src,'assets/'+key+'.webp');
+ const [fw,fh]=footprint(o),room=SanctuaryHabitatLayout.dimensions(rect,225*(fw+fh)/4,172*(fw+fh)/4);
+ const profiles=availableColors(type).flatMap(color=>['M','F'].map(sex=>{const p={type,color,sex,baby:false,adultAt:0},[k,j]=animalRef(petSprite(p)),r=NEW_ATLASES[k]?.rects[j]||[0,0,1,1],size=animalWorldSize(p,false);return SanctuaryHabitatLayout.dimensions(r,size,size)}));
+ const widest=profiles.reduce((a,b)=>a.width>=b.width?a:b),tallest=profiles.reduce((a,b)=>a.height>=b.height?a:b);
+ const residents=Array.from({length:capacity(o)},(_,i)=>({id:String(i),baby:false,width:widest.width,height:tallest.height}));
+ for(const rot of [0,1])assert(SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents}).every(q=>q.box.deficit===0),type+' full herd clearance at tier '+tier);
+}
+console.log('PASS: all five HD rhino and Ice Age tiers, adult full-herd clearance in both rotations.');
+
 // Asian elephants share existing meadows without changing African elephant IDs or plots.
 assert.equal(SPECIES.elephant.sprites[0],83);assert.equal(SPECIES.elephant.sprites[1],87);
 assert.equal(SPECIES.elephant.name,'African elephant');
@@ -331,6 +346,38 @@ assert.equal(SanctuaryCommunity.validate(eleCard).pets.filter(p=>p.type==='asian
 state=oldState;resetAdoptFocus();
 console.log('PASS: Asian elephant poses, diets, shared meadow, existing IDs and plots, same-species breeding, postcard and adoption.');
 
+// New colour and life-stage art remains compatible with existing saves.
+assert.equal(SPECIES.pug.colors[0],'Fawn');
+assert.equal(SPECIES.chihuahua.colors[0],'Smooth coat · Fawn & white');
+assert.equal(SPECIES.chihuahua.colors[1],'Long coat · Cream & tan');
+assert.equal(availableColors('pug').length,4);
+assert.equal(availableColors('chihuahua').length,8);
+const littleDogIds=new Set();
+for(const type of ['pug','chihuahua']){
+ const variants=SMALL_DOG_VARIANTS[type];
+ for(const [color,v] of variants.entries()){
+  for(const sex of ['M','F'])for(const baby of [false,true]){
+   const p={type,color,sex,baby,adultAt:0,parents:baby?['a','b']:null};
+   const n=petSprite(p),[key,index]=animalRef(n);
+   littleDogIds.add(n);assert.equal(key,v.key);assert.equal(index,v.col+(baby?8:sex==='F'?4:0));
+   assert(NEW_ATLASES[key].rects[index]);assert.equal(atlasSources.get(key).src,'assets/'+key+'.webp');
+   assert(sprite(n).includes(key+'.webp'));assert.equal(babySprite(type,color),v.baby);
+  }
+  assert.equal(petSprite({type,color,sex:'M'}),v.male);
+  assert.equal(petSprite({type,color,sex:'F'}),v.female);
+ }
+}
+assert.equal(littleDogIds.size,36);
+adoptType='chihuahua';adoptColor=1;
+assert(adoptAppearanceChoices(SPECIES.chihuahua).includes('Coat type'));
+assert(adoptAppearanceChoices(SPECIES.chihuahua).includes('Chocolate &amp; white'));
+assert(!adoptAppearanceChoices(SPECIES.chihuahua).includes('Chocolate &amp; tan'));
+adoptColor=2;
+assert(adoptAppearanceChoices(SPECIES.chihuahua).includes('Chocolate &amp; tan'));
+assert(!adoptAppearanceChoices(SPECIES.chihuahua).includes('Chocolate &amp; white'));
+for(let i=0;i<100;i++){const c=offspringColor({type:'chihuahua',color:0},{type:'chihuahua',color:3});assert.equal(CHIHUAHUA_VARIANTS[c].coatType,'Smooth coat');}
+resetAdoptFocus();
+console.log('PASS: all 36 pug and Chihuahua colour/stage poses, valid adoption choices, coat inheritance, legacy colour indices and baby routing.');
 console.log('PASS: five HD flamingo levels, giant tortoise sex and baby poses, shared reserve, existing saves and same-species breeding.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');
 console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');
