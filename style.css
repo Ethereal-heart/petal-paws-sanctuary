@@ -135,7 +135,7 @@
 
 /* Original Spongleboop family and five magical moss-grove stages. */
 .spongle-art{background-image:url('assets/spongleboops.png');background-size:300% 100%;background-repeat:no-repeat}
-.spongle-habitat{background-image:url('assets/spongleboop-groves.png');background-size:300% 200%;background-repeat:no-repeat;aspect-ratio:1}
+.spongle-habitat{background-image:url('assets/spongleboop-groves-clean.webp');background-size:300% 200%;background-repeat:no-repeat;aspect-ratio:1}
 .habitat-hero>.spongle-habitat{width:185px;height:auto}
 @media(max-width:650px){.habitat-hero>.spongle-habitat{width:155px}}
 
