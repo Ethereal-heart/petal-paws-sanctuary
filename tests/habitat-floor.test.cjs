@@ -51,5 +51,47 @@ for(const rot of [0,1]){
   assert(!(p.groundX>.59&&p.groundX<.69&&p.groundY>.61&&p.groundY<.70),'never on the log steps');
  }
 }
-console.log('PASS: every current habitat has a clearance map; cached plans, full-foot support, rotation, swimming, animation and husky regression.');
+// The artwork and scale upgrade must not move or resize existing plots.
+const lionAdult={type:'lion',color:0,sex:'M',adultAt:0},lioness={...lionAdult,sex:'F'};
+assert.equal(animalWorldSize(lionAdult,false),330);
+assert.equal(animalWorldSize(lioness,false),330*.94);
+assert.equal(animalWorldSize(lionAdult,true),135);
+assert.equal(NEW_ATLASES.lionFamily.file,'lion-family-natural.webp');
+assert.equal(atlasSources.get('lionFamily').src,'assets/lion-family-natural.webp');
+const lionSpriteIds=new Set();
+for(const color of [0,1])for(const sex of ['M','F'])for(const baby of [false,true]){
+ const [key,index]=animalRef(petSprite({...lionAdult,color,sex,baby,adultAt:baby?Date.now()+60000:0,parents:baby?['a','b']:null}));
+ assert.equal(key,'lionFamily');assert.equal(index,color*3+(baby?2:sex==='F'?1:0));lionSpriteIds.add(index);
+}
+assert.equal(lionSpriteIds.size,6);
+const lionRects=[];
+for(let level=1;level<=5;level++){
+ const o=createObj('habitat','lion',3,7,{level,plotLevel:level,scaleLayout:SCALE_LAYOUT_VERSION});
+ const side=Math.ceil(260*[4.8,5.5,6.3,7.05,7.8][level-1]/108);
+ assert.deepEqual(footprint(o),[side,side]);
+ const [key,index]=habitatImageRef(o);lionRects.push(key+':'+index);
+ assert.equal(key,level===5?'lionSavannaB':'lionSavannaA');
+ assert(habitatArt('lion',level,'woodland').includes(NEW_ATLASES[key].file));
+ assert.equal(atlasSources.get(key).src,'assets/'+NEW_ATLASES[key].file);
+ const room=SanctuaryHabitatLayout.dimensions(NEW_ATLASES[key].rects[index],225*side/2,172*side/2);
+ for(let color=0;color<2;color++)for(const group of ['family','adults','males']){
+  const residents=Array.from({length:capacity(o)},(_,i)=>{
+   const baby=group==='family'&&i===capacity(o)-1,p={...lionAdult,color,sex:group==='males'?'M':i%2?'F':'M',baby,adultAt:baby?Date.now()+60000:0,parents:baby?['a','b']:null};
+   const [k,j]=animalRef(petSprite(p)),size=animalWorldSize(p,baby);
+   return {id:String(i),baby,...SanctuaryHabitatLayout.dimensions(NEW_ATLASES[k].rects[j],size,size)};
+  });
+  for(const rot of [0,1]){
+   const plan=SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents});
+   assert(plan.every(q=>q.box.deficit===0),'whole pride fits at level '+level);
+   let worst=0;
+   for(let i=0;i<plan.length;i++)for(let j=0;j<i;j++){
+    const a=plan[i],b=plan[j],ox=Math.max(0,Math.min(a.px+a.w/2,b.px+b.w/2)-Math.max(a.px-a.w/2,b.px-b.w/2)),oy=Math.max(0,Math.min(a.py,b.py)-Math.max(a.py-a.h,b.py-b.h));
+    worst=Math.max(worst,ox*oy/Math.min(a.w*a.h,b.w*b.h));
+   }
+   assert(worst<(group==='males'?.25:.18),'Lion pride should not crowd each other at level '+level);
+  }
+ }
+}
+assert.equal(new Set(lionRects).size,5);
+console.log('PASS: every current habitat has a clearance map; cached plans, full-foot support, rotation, swimming, animation, husky regression and all lion coats, ages and five savannah tiers at capacity.');
 `);
