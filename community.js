@@ -6,9 +6,12 @@ const SanctuaryCommunity=(()=>{
  const cleanText=(x,n=64)=>typeof x==='string'?x.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,n):'';
  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  const lookFields=['hair','eyes','style','outfit','skin','colour','presentation'];
- const boolFields=['roomy','grand','compact','structureCompact','shopExpanded'];
+ const boolFields=['roomy','grand','compact','structureCompact','shopExpanded','mixedSpace'];
  const SONG_BIRDS=['blueTit','greatTit','longTailedTit','robin','sparrow','goldfinch'];
- const compatibleHome=(homeType,petType)=>homeType===petType||SONG_BIRDS.includes(homeType)&&SONG_BIRDS.includes(petType);
+ const SNAKES=['cornSnake','ballPython','boaConstrictor','hognose','kingSnake'];
+ const FROGS=['poisonDartFrog','bullfrog','whitesTreeFrog','redEyedTreeFrog'];
+ const sharedGroup=type=>[SONG_BIRDS,SNAKES,FROGS].find(group=>group.includes(type));
+ const compatibleHome=(homeType,petType)=>homeType===petType||!!sharedGroup(homeType)?.includes(petType);
  const zone=o=>['petalveil','ocean'].includes(o.zone)?o.zone:'woodland';
  function validate(raw,rules){
   if(!raw||raw.format!=='petal-paws-postcard'||raw.version!==1)throw Error('This is not a sanctuary postcard.');
@@ -62,7 +65,7 @@ const SanctuaryCommunity=(()=>{
    if(location.hash.startsWith('#visit='))incoming=await decode(location.hash.slice(7));
    else if(location.hash==='#visit-local'){const raw=sessionStorage.getItem(SESSION_KEY);if(!raw||raw.length>MAX_BYTES)throw Error('This postcard is unavailable. Open the original file again.');incoming=validate(JSON.parse(raw))}
    if(incoming)document.body.classList.add('sanctuary-visit');
-   const script=document.createElement('script');script.src='game.js?v=lion110';document.body.appendChild(script);
+   const script=document.createElement('script');script.src='game.js?v=shared111';document.body.appendChild(script);
   }catch(e){showError(e)}
  }
  function showError(e){document.body.classList.add('sanctuary-visit');const card=document.getElementById('visitError');card.hidden=false;card.querySelector('p').textContent=e.message||'Unable to open this postcard.';card.querySelector('a').href=homeURL();document.getElementById('visitBanner').hidden=true}
@@ -71,5 +74,5 @@ const SanctuaryCommunity=(()=>{
  // A fragment is not sent to the hosting server. Never accept an external URL
  // as a navigation target: copy only its validated visit token to this origin.
  async function visitLink(input){let token=input.trim();if(token.includes('#visit='))token=token.split('#visit=')[1];else if(token.startsWith('visit='))token=token.slice(6);const snapshot=await decode(token);visitFile(snapshot)}
- return {SONG_BIRDS,compatibleHome,validate,capture,encode,decode,serialize,link,visitFile,visitLink,homeURL,boot,showError,MAX_LINK,MAX_BYTES,get incoming(){return incoming}};
+ return {SONG_BIRDS,SNAKES,FROGS,sharedGroup,compatibleHome,validate,capture,encode,decode,serialize,link,visitFile,visitLink,homeURL,boot,showError,MAX_LINK,MAX_BYTES,get incoming(){return incoming}};
 })();

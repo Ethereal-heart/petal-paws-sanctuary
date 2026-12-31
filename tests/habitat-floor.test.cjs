@@ -93,5 +93,71 @@ for(let level=1;level<=5;level++){
  }
 }
 assert.equal(new Set(lionRects).size,5);
+// A single shared build entry supports every snake/frog while retaining species identity.
+for(const group of [SNAKE_TYPES,FROG_TYPES,SONG_BIRDS]){
+ const representative=homeRepresentative(group[0]);
+ for(const type of group){
+  assert.equal(homeRepresentative(type),representative);
+  for(const member of group)assert(compatibleHome(type,member));
+  assert(!compatibleHome(type,'rabbit'));
+  assert(!sameSpeciesPair({type,sex:'F',color:0},{type:group.find(t=>t!==type),sex:'M',color:0}));
+  assert(sameSpeciesPair({type,sex:'F',color:0},{type,sex:'M',color:0}));
+  for(let level=1;level<=5;level++){
+   const o=createObj('habitat',type,0,0,{level,plotLevel:level});
+   const [key,index]=habitatImageRef(o),[fw,fh]=footprint(o),rect=NEW_ATLASES[key].rects[index];
+   const room=SanctuaryHabitatLayout.dimensions(rect,225*(fw+fh)/4,172*(fw+fh)/4);
+   // All adult species including the largest resident may use every art tier.
+   const largest=group.reduce((a,b)=>animalWorldSize({type:a,color:0},false)>=animalWorldSize({type:b,color:0},false)?a:b);
+   const residents=Array.from({length:capacity(o)},(_,i)=>{const baby=i===capacity(o)-1,t=i%2===0?largest:group[i%group.length],p={type:t,color:0,sex:i%2?'F':'M',baby};
+    const [k,j]=animalRef(petSprite(p)),r=NEW_ATLASES[k]?.rects[j]||[0,0,1,1],size=animalWorldSize(p,baby);
+    return {id:String(i),baby,...SanctuaryHabitatLayout.dimensions(r,size,size)};
+   });
+   for(const rot of [0,1])assert(SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents}).every(q=>q.box.deficit===0),type+' shared residents fit at tier '+level);
+  }
+ }
+}
+const backup=state;
+const legacy=JSON.parse(JSON.stringify(state));
+legacy.size=30;legacy.objects=[];legacy.pets=[];legacy.births=[];
+const snake=createObj('habitat','hognose',1,1,{zone:'woodland',level:2,plotLevel:2,mixedSpace:false});
+const frog=createObj('habitat','poisonDartFrog',13,1,{zone:'woodland',mixedSpace:false});
+const obstacle=createObj('decor','tree',5,1,{zone:'woodland'});
+legacy.objects.push(snake,frog,obstacle);
+legacy.pets.push({id:'snake1',type:'hognose',home:snake.id,name:'Noodle',sex:'F',color:0,baby:false},{id:'frog1',type:'poisonDartFrog',home:frog.id,name:'Bean',sex:'M',color:0,baby:false});
+legacy.births.push({id:'pending',type:'hognose',home:snake.id,parents:['snake1','old'],due:Date.now()+60000});
+delete legacy.mixedHabitatVersion;
+const beforePets=JSON.stringify(legacy.pets),beforeBirths=JSON.stringify(legacy.births),beforeCoins=legacy.coins;
+migrateMixedHabitats(legacy);
+assert(snake.mixedSpace&&frog.mixedSpace);assert.equal(snake.level,2);
+assert.equal(JSON.stringify(legacy.pets),beforePets);assert.equal(JSON.stringify(legacy.births),beforeBirths);assert.equal(legacy.coins,beforeCoins);
+assert.equal(obstacle.x,5);assert.equal(obstacle.y,1);
+for(const o of [snake,frog])assert(freeRegion(legacy.objects,o.x,o.y,legacy.size,o,o.id));
+const after=JSON.stringify(legacy);migrateMixedHabitats(legacy);assert.equal(JSON.stringify(legacy),after);
+state=legacy;state.xp=100000;state.zone='woodland';state.births=[];
+assert(habitatFor('boaConstrictor').includes(snake));assert(habitatFor('bullfrog').includes(frog));
+assert(!habitatFor('bullfrog').includes(snake));
+state.pets.push({id:'boa1',type:'boaConstrictor',home:snake.id,name:'Boa',sex:'M',color:0,baby:true});
+state.pets.push({id:'bullfrog1',type:'bullfrog',home:frog.id,name:'Pond',sex:'F',color:0,baby:true});
+const postcard=SanctuaryCommunity.capture(state,isBaby);
+assert(postcard.objects.filter(o=>o.kind==='habitat').every(o=>o.mixedSpace));
+assert.equal(postcard.pets.length,4);
+assert.equal(SanctuaryCommunity.validate(postcard).pets.length,4);
+const badPost=JSON.parse(JSON.stringify(postcard));badPost.pets[0].type='rabbit';assert.throws(()=>SanctuaryCommunity.validate(badPost),/invalid habitat/);
+renderSongbirdAdopt(snake.id);assert(panel.innerHTML.includes('Adopt a snake'));assert(panel.innerHTML.includes('Boa constrictor'));assert(!panel.innerHTML.includes('American bullfrog'));
+focusAdoption('boaConstrictor',snake.id);assert.equal(adoptHomeId,snake.id);assert(panel.innerHTML.includes('Adopt a boa constrictor'));
+renderSongbirdAdopt(frog.id);assert(panel.innerHTML.includes('Adopt a frog'));assert(panel.innerHTML.includes('American bullfrog'));
+renderBuild();const buildIds=[...panel.innerHTML.matchAll(/data-kind="habitat" data-type="([^"]+)"/g)].map(m=>m[1]);assert.equal(buildIds.filter(t=>SNAKE_TYPES.includes(t)).length,1);assert.equal(buildIds.filter(t=>FROG_TYPES.includes(t)).length,1);
+resetAdoptFocus();adoptCategory='reptiles';renderAdopt(false);
+const catIds=[...panel.innerHTML.matchAll(/data-act="adoptCategory" data-category="([^"]+)"/g)].map(m=>m[1]);
+const catLabels=catIds.map(id=>ADOPTION_GROUPS.find(g=>g[0]===id)[1]);assert.deepEqual(catLabels,[...catLabels].sort((a,b)=>a.localeCompare(b)));
+const shown=[...panel.innerHTML.matchAll(/data-act="species" data-type="([^"]+)"/g)].map(m=>SPECIES[m[1]].name);assert.deepEqual(shown,[...shown].sort((a,b)=>a.localeCompare(b)));
+state.settings.woodlandTrack='willow';state.zone='woodland';updateAudio();assert.equal(musicFile,'woodland-willow.mp3');
+state.zone='petalveil';updateAudio();assert.equal(musicFile,'petalveil-theme.mp3');
+state.zone='ocean';updateAudio();assert.equal(musicFile,'coralhaven-theme.mp3');
+state.zone='woodland';updateAudio();assert.equal(musicFile,'woodland-willow.mp3');
+state.settings.woodlandTrack='bloom';updateAudio();assert.equal(musicFile,'woodland-bloom.mp3');
+state.settings.woodlandTrack='invalid';assert.equal(woodlandTrack(),'garden');
+state=backup;
+console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');
 console.log('PASS: every current habitat has a clearance map; cached plans, full-foot support, rotation, swimming, animation, husky regression and all lion coats, ages and five savannah tiers at capacity.');
 `);
