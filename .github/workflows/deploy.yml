@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Verify habitat placement maps
+        run: node tests/habitat-floor.test.cjs
       - name: Assemble complete game
         shell: bash
         env:
@@ -41,3 +43,4 @@ jobs:
       - name: Publish game
         id: deployment
         uses: actions/deploy-pages@v4
+
