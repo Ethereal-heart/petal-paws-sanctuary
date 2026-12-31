@@ -1403,11 +1403,18 @@ function renderAlbum(){
 }
 // The panel body is a persistent scrolling surface while looking at the same
 // page or animal. Background events must not reset it to the start.
+let mapTapAt=-Infinity;
+function clearMapTapGuard(){mapTapAt=-Infinity}
+// A tap handled on the map must not also activate a newly revealed panel button.
+function suppressTrailingMapClick(e,now=performance.now()){
+ if(e.detail===0||now-mapTapAt>=800)return false;
+ clearMapTapGuard();e.preventDefault();e.stopImmediatePropagation();return true;
+}
 let panelView='',panelScrollAt=-Infinity,panelPointerDown=false,pendingPanelRefresh='',panelRefreshTimer=null;
 function panelIdentity(title,key){
  const details={
   habitat:()=>selectedHabitat,songbirdAdopt:()=>selectedHabitat,songbirdBreed:()=>selectedHabitat,construction:()=>selectedHabitat,pet:()=>selectedPet,play:()=>selectedPet,pantryFeed:()=>selectedPet,
-  housekeeping:()=>selectedCleaningHabitat,crop:()=>selectedCrop,
+  housekeeping:()=>selectedCleaningHabitat,crop:()=>selectedCrop,worker:()=>focusedWorker,
   adopt:()=>adoptFocused?adoptType+'|'+adoptOrigin:'catalogue|'+adoptCategory,
   breed:()=>breedFocus,hybrid:()=>hybridType,market:()=>marketTab,cafe:()=>cafeTab,cove:()=>coveTab,
   collection:()=>albumTab+'|'+albumSpecies
@@ -1450,6 +1457,8 @@ function refreshPanelFromTick(){
  pendingPanelRefresh=panelView;flushPanelRefresh();
 }
 panel.addEventListener('scroll',e=>{if(e.target?.classList?.contains('panel-body')){panelScrollAt=performance.now();if(pendingPanelRefresh)schedulePanelRefresh()}},true);
+panel.addEventListener('pointerdown',clearMapTapGuard,true);
+panel.addEventListener('click',suppressTrailingMapClick,true);
 panel.addEventListener('pointerdown',()=>{panelPointerDown=true});
 for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>{if(panelPointerDown){panelPointerDown=false;if(pendingPanelRefresh)schedulePanelRefresh()}});
 panel.addEventListener('focusout',()=>{if(pendingPanelRefresh)schedulePanelRefresh()});
@@ -1474,7 +1483,7 @@ function open(title,body,key,{resetScroll=false}={}){
   panel.innerHTML='<div class="panel-header"><h2>'+esc(title)+'</h2><button class="close" data-act="close" aria-label="Close panel"><span class="control-icon control-close" aria-hidden="true"></span></button></div><div class="panel-body">'+body+'</div>';
   const next=panel.querySelector('.panel-body');if(next)next.scrollTop=0;
  }
- document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active',b.dataset.panel===(key==='hybrid'?'breed':key)));
+ document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active',b.dataset.panel===(key==='hybrid'?'breed':key==='worker'?'team':key)));
 }
 function closePanel(){clearPendingPanelRefresh();panelView='';panelScrollAt=-Infinity;panelPointerDown=false;if(hatchSession){hatchSession=null;refreshArrivalNotice()}resetBreedFocus();resetAdoptFocus();sellConfirmId='';growConfirmId='';closePetting(false);closePlay(false);closeGrooming(false);closeCleaning(false);closeSyringe(false);closeFeeding(false);closeCafeGame(false);panel.hidden=true;panel.classList.remove('owner-editor');ownerDraft=null;currentPanel='';refreshArrivalNotice();syncSoundscape();document.querySelectorAll('.dock button').forEach(b=>b.classList.remove('active'))}
 // Independent appearance properties, migrated from the original profile's labels.
@@ -1570,7 +1579,7 @@ function speedUp(id,key,build=false){
  const done=job.due<=Date.now();tick(true);
  if(!done){if(build)renderConstruction(id);else if(['breed','nursery','hybrid'].includes(currentPanel))renderPanel(currentPanel);notify(SanctuaryCare.SUPPLIES[key].label+' used. Time shortened!')}
 }
-var selectedWorker='',teamPortraitPainted='';
+var selectedWorker='',focusedWorker='',teamPortraitPainted='';
 function staffPicture(w,kind='team'){
  if(Number.isInteger(w.art))return '<div class="'+(kind==='team'?'staff-portrait':'fantasy-clean-portrait')+'" role="img" aria-label="'+esc(w.name)+'">'+cutout('fantasyStaff',w.art)+'</div>';
  return kind==='team'?'<canvas class="staff-portrait" width="176" height="208" data-staff-picture="'+w.id+'" role="img" aria-label="'+esc(w.name)+'"></canvas>':'<canvas width="100" height="110" data-clean-worker="'+w.id+'" aria-hidden="true"></canvas>';
@@ -1587,27 +1596,33 @@ function updateTeamHud(){
 }
 function durationText(minutes){return minutes===60?'1 hour':minutes+' min'}
 function tripCountText(due){let secs=Math.max(0,Math.ceil((due-Date.now())/1000));return secs>=3600?Math.floor(secs/3600)+':'+fmt(secs%3600).padStart(5,'0'):fmt(secs)}
-function renderTeam(id){
+function renderWorker(id=focusedWorker,select=true){
+ const worker=SanctuaryStaff.worker(id);
+ if(!worker||worker.zone!==state.zone){focusedWorker='';return renderTeam()}
+ focusedWorker=id;if(select)selectedWorker=id;renderTeam(undefined,true);
+}
+function renderTeam(id,focused=false){
  const team=SanctuaryStaff.teamFor(state.zone);if(id&&team.some(w=>w.id===id))selectedWorker=id;if(!team.some(w=>w.id===selectedWorker))selectedWorker='';
  const unlocked=SanctuaryStaff.roster(state.staff,level(),state.zone).length,home=workerCount(),next=team.find(w=>level()<w.level),hireable=team.filter(w=>w.cost&&level()>=w.level&&!state.staff[w.id].hired).length;
- open(zoneTitle(state.zone)+' team','<div class="staff-summary"><div><strong>'+home+' of '+unlocked+' available</strong><br><small>Sanctuary level '+level()+'</small></div><span class="tag green">'+(hireable?hireable+' ready to hire':next?'Next worker: Lv. '+next.level:'Team complete')+'</span></div><button class="soft-btn wide staff-action" data-act="panel" data-key="cafe">Petal Café · fundraiser drinks</button><p>Each sanctuary has its own team. Send local workers to fundraisers for coins and XP, but leave enough at home for construction and cleaning. Your teams work independently, even when you travel.</p><h3>Supplies</h3>'+inventory([...SanctuaryCare.NURSERY,...SanctuaryCare.MATERIALS])+' '+team.map(w=>{
+ const individual=focused?team.find(w=>w.id===focusedWorker):null;
+ open(individual?individual.name:zoneTitle(state.zone)+' team',(individual?'<button class="soft-btn wide staff-action" data-act="panel" data-key="team">Back to team</button>':'<div class="staff-summary"><div><strong>'+home+' of '+unlocked+' available</strong><br><small>Sanctuary level '+level()+'</small></div><span class="tag green">'+(hireable?hireable+' ready to hire':next?'Next worker: Lv. '+next.level:'Team complete')+'</span></div><button class="soft-btn wide staff-action" data-act="panel" data-key="cafe">Petal Café · fundraiser drinks</button><p>Each sanctuary has its own team. Send local workers to fundraisers for coins and XP, but leave enough at home for construction and cleaning. Your teams work independently, even when you travel.</p><h3>Supplies</h3>'+inventory([...SanctuaryCare.NURSERY,...SanctuaryCare.MATERIALS]))+' '+(individual?[individual]:team).map(w=>{
   const locked=level()<w.level,record=state.staff[w.id],needsHire=!!w.cost&&!record.hired,trip=record.trip,t=trip&&SanctuaryStaff.mission(trip.id),last=record.last&&SanctuaryStaff.mission(record.last.id);
   const active=selectedWorker===w.id,job=state.objects.find(o=>o.construction?.workers.includes(w.id)),cleanJob=state.objects.find(o=>o.autoClean?.worker===w.id);
-  return (w.id==='maple'?'<h3>Recruit new teammates</h3>':'')+'<article class="staff-card '+(locked?'locked':'')+'" id="staff-'+w.id+'"><div class="staff-card-head">'+staffPicture(w)+'<div><strong class="staff-name">'+w.name+'</strong><span class="staff-role">'+w.role+'</span><span class="staff-status '+(locked?'locked':t?'away':job||cleanJob?'busy':'')+'">'+(locked?'Unlocks at level '+w.level:needsHire?'Available to hire':t?'Fundraising':job?'Building':cleanJob?'Cleaning':'At home')+'</span>'+(last&&!locked&&!needsHire&&!t?'<div class="staff-last">Last trip: +'+last.coins.toLocaleString()+' coins</div>':'')+'</div></div>'+
+  return (!individual&&w.id==='maple'?'<h3>Recruit new teammates</h3>':'')+'<article class="staff-card '+(locked?'locked':'')+'" id="staff-'+w.id+'"><div class="staff-card-head">'+staffPicture(w)+'<div><strong class="staff-name">'+w.name+'</strong><span class="staff-role">'+w.role+'</span><span class="staff-status '+(locked?'locked':t?'away':job||cleanJob?'busy':'')+'">'+(locked?'Unlocks at level '+w.level:needsHire?'Available to hire':t?'Fundraising':job?'Building':cleanJob?'Cleaning':'At home')+'</span>'+(last&&!locked&&!needsHire&&!t?'<div class="staff-last">Last trip: +'+last.coins.toLocaleString()+' coins</div>':'')+'</div></div>'+
    (needsHire?'<div class="staff-recruit"><span>One-time hire: '+uiIcon('coin','inline-icon','Coins')+' '+w.cost.toLocaleString()+'</span>'+(locked?'<small>Available at Lv. '+w.level+'</small>':'<button class="primary wide staff-action" data-act="hireWorker" data-id="'+w.id+'">Hire '+w.name+' · '+w.cost.toLocaleString()+' coins</button>')+'</div>':locked?'':job?'<div class="staff-trip"><strong>'+SPECIES[job.type].habitat+'</strong><div class="row-between"><span class="countdown" data-care-due="'+job.construction.due+'">'+tripCountText(job.construction.due)+'</span><button class="soft-btn small" data-act="construction" data-id="'+job.id+'">View build</button></div></div>':cleanJob?'<div class="staff-trip"><strong>Cleaning '+esc(SPECIES[cleanJob.type].habitat)+'</strong><div class="row-between"><span class="countdown" data-care-due="'+cleanJob.autoClean.due+'">'+tripCountText(cleanJob.autoClean.due)+'</span><button class="soft-btn small" data-act="cleanChoice" data-id="'+cleanJob.id+'">View clean</button></div></div>':t?'<div class="staff-trip"><div class="row-between"><strong>'+t.name+'</strong><span class="countdown" data-staff-due="'+trip.due+'">'+tripCountText(trip.due)+'</span></div><small>Returning with '+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</small>'+tripSupplies(t)+'<button class="soft-btn small staff-action" data-act="cafeWorker" data-id="'+w.id+'">Give a café drink</button></div>':'<button class="soft-btn wide staff-action" data-act="workerSelect" data-id="'+w.id+'">'+(active?'Hide fundraisers':'Choose fundraiser')+'</button>'+(active?'<div class="staff-mission-grid">'+SanctuaryStaff.TRIPS.map(t=>'<button class="primary" data-act="workerTrip" data-id="'+w.id+'" data-trip="'+t.id+'"><small>'+t.name+'</small><strong>'+durationText(t.minutes)+'</strong><span>'+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</span>'+tripSupplies(t)+'</button>').join('')+'</div>'+(home===1?'<p class="hint">Sending your last worker means you cannot build until they return.</p>':''):''))+'</article>';
- }).join('')+'<p class="hint">Trips continue when you close the game. Rewards are added automatically when workers return.</p>','team');
+ }).join('')+'<p class="hint">Trips continue when you close the game. Rewards are added automatically when workers return.</p>',individual?'worker':'team');
  panel.querySelectorAll('[data-staff-picture]').forEach(c=>OwnerAvatar.preview(c,SanctuaryStaff.worker(c.dataset.staffPicture).look));
 }
 function hireWorker(id){
  const error=SanctuaryStaff.hire(state,level(),id);
  if(error){notify(error);return}
- const w=SanctuaryStaff.worker(id);commit();renderTeam(id);notify(w.name+' has joined your sanctuary team!');
+ const w=SanctuaryStaff.worker(id);commit();if(currentPanel==='worker')renderWorker(id);else renderTeam(id);notify(w.name+' has joined your sanctuary team!');
 }
 function sendWorker(id,tripId){
  if(SanctuaryStaff.worker(id)?.zone!==state.zone||busyWorkers().has(id)||!SanctuaryStaff.start(state.staff,level(),id,tripId)){notify('That worker is not available.');return}
  const w=SanctuaryStaff.worker(id),trip=SanctuaryStaff.mission(tripId);
  if(staffWalks[id]){delete staffWalks[id]}
- commit();renderTeam(id);notify(w.name+' left for '+trip.name.toLowerCase()+'!');
+ commit();if(currentPanel==='worker')renderWorker(id);else renderTeam(id);notify(w.name+' left for '+trip.name.toLowerCase()+'!');
 }
 function renderBuild(){
  const home=workerCount(),total=SanctuaryStaff.roster(state.staff,level(),state.zone).length;
@@ -1748,7 +1763,7 @@ case 'cove':renderCove();break;
 case 'forage':renderForage();break;case 'deerList':renderDeerList();break;
 case 'guide':renderGuide();break;
 case 'build':renderBuild();break;case 'storage':renderStorage();break;
-case 'team':renderTeam();break;case 'housekeeping':renderCleaningChoice(selectedCleaningHabitat);break;case 'vet':renderVet();break;case 'construction':renderConstruction(selectedHabitat);break;
+case 'team':renderTeam();break;case 'worker':renderWorker(focusedWorker,false);break;case 'housekeeping':renderCleaningChoice(selectedCleaningHabitat);break;case 'vet':renderVet();break;case 'construction':renderConstruction(selectedHabitat);break;
 case 'decor':renderDecor();break;
 case 'songbirdAdopt':renderSongbirdAdopt();break;case 'songbirdBreed':renderSongbirdBreed();break;case 'adopt':if(currentPanel==='adopt')renderAdopt();else browseAdoption();break;
 case 'animals':open('Your animals','<div class="row-between"><span class="badge-count">'+state.pets.length+' residents</span><button class="soft-btn small" data-act="panel" data-key="vet">Vet clinic</button><button class="soft-btn small" data-act="panel" data-key="adopt">Adopt</button></div><div class="separator"></div>'+storageButton()+'<button class="soft-btn wide staff-action" data-act="panel" data-key="market">Produce market &amp; pantry</button>'+donationList()+cleaningList()+(state.pets.length?state.pets.map(p=>petRow(p)).join(''):'<div class="empty">Your sanctuary is waiting for its first little paws.<br>Build a habitat and adopt a friend!</div>'),'animals');break;
@@ -3081,7 +3096,7 @@ case 'journalOpen':journalReturn=['breed','hybrid','nursery','collection'].inclu
 case 'askRehome':{const p=state.pets.find(p=>p.id===d.id);if(rehomeBlock(p))break;selectedPet=d.id;sellConfirmId=d.id;renderPet(d.id);panel.querySelector('[data-act=confirmRehome]')?.scrollIntoView({block:'center'});break}case 'cancelRehome':sellConfirmId='';renderPet(d.id);break;case 'confirmRehome':rehomePet(d.id);break;
 case 'askGrow':growConfirmId=d.id;renderPet(d.id);break;case 'keepBaby':growConfirmId='';renderPet(selectedPet);break;
 case 'growConfirm':{let p=state.pets.find(p=>p.id===d.id);if(growConfirmId===d.id&&(syncAlbum(state),SanctuaryCare.grow(p))){growConfirmId='';commit();renderPet(p.id);notify(p.name+' is all grown up!')}break}
-case 'hireWorker':hireWorker(d.id);break;case 'workerSelect':selectedWorker=selectedWorker===d.id?'':d.id;renderTeam();break;case 'workerTrip':sendWorker(d.id,d.trip);break;case 'close':closePanel();break;case 'panel':if(['build','adopt'].includes(d.key)&&currentPanel==='quest'&&state.zone!=='woodland')enterZone('woodland');renderPanel(d.key);break;case 'enterMagic':if(currentPanel==='portal')portalTravel('petalveil',d.nursery==='1');else enterZone('petalveil',d.nursery==='1');break;case 'leaveMagic':if(currentPanel==='portal')portalTravel('woodland');else enterZone('woodland');break;case 'woodlandAdopt':enterZone('woodland');browseAdoption();break;case 'magicAdopt':if(enterZone('petalveil'))browseAdoption();break;case 'zoneTravel':portalTravel(d.zone);break;case 'zoneAdopt':if(enterZone(d.zone)){adoptCategory='';browseAdoption()}break;case 'adoptCategory':adoptCategory=d.category;renderAdopt(false);break;case 'transferOcean':transferOceanHome(d.id);break;case 'adoptBrowse':browseAdoption();break;case 'selectHybrid':if(HYBRID_TYPES.includes(d.type)){if(hybridType!==d.type){hybridType=d.type;hybridRabbit=hybridAx=hybridHome=''}renderHybrid()}break;case 'crossbreed':startHybrid();break;case 'species':focusAdoption(d.type);break;case 'color':if(availableColors(adoptType).includes(+d.index)){adoptColor=+d.index;renderAdopt()}break;case 'sex':adoptSex=d.sex;renderAdopt();break;case 'adoptHere':{const home=state.objects.find(o=>o.id===d.id&&o.kind==='habitat'&&o.type===d.type);if(!home||!canAdopt(home))break;const target=zoneOf(home);if(target!==state.zone&&!enterZone(target))break;if(sharedGroup(home.type))renderSongbirdAdopt(home.id);else focusAdoption(home.type,home.id);break}case 'songbirdAdoptType':focusAdoption(d.type,d.id);break;case 'breedPet':focusBreeding(state.pets.find(p=>p.id===d.id));break;case 'breedAll':resetBreedFocus();renderBreed();break;case 'breedHere':{const home=state.objects.find(o=>o.id===d.id);if(!home)break;if(sharedGroup(home.type)){renderSongbirdBreed(home.id);break}const residents=animalsIn(home.id).filter(breedableAdult);const chosen=residents.find(p=>p.sex==='F'&&breedingPartners(p).length)||residents.find(p=>breedingPartners(p).length)||residents.find(p=>!breedingUnavailable(p))||residents[0];focusBreeding(chosen);break}
+case 'hireWorker':hireWorker(d.id);break;case 'workerSelect':selectedWorker=selectedWorker===d.id?'':d.id;if(currentPanel==='worker')renderWorker(d.id,false);else renderTeam();break;case 'workerTrip':sendWorker(d.id,d.trip);break;case 'close':closePanel();break;case 'panel':if(['build','adopt'].includes(d.key)&&currentPanel==='quest'&&state.zone!=='woodland')enterZone('woodland');renderPanel(d.key);break;case 'enterMagic':if(currentPanel==='portal')portalTravel('petalveil',d.nursery==='1');else enterZone('petalveil',d.nursery==='1');break;case 'leaveMagic':if(currentPanel==='portal')portalTravel('woodland');else enterZone('woodland');break;case 'woodlandAdopt':enterZone('woodland');browseAdoption();break;case 'magicAdopt':if(enterZone('petalveil'))browseAdoption();break;case 'zoneTravel':portalTravel(d.zone);break;case 'zoneAdopt':if(enterZone(d.zone)){adoptCategory='';browseAdoption()}break;case 'adoptCategory':adoptCategory=d.category;renderAdopt(false);break;case 'transferOcean':transferOceanHome(d.id);break;case 'adoptBrowse':browseAdoption();break;case 'selectHybrid':if(HYBRID_TYPES.includes(d.type)){if(hybridType!==d.type){hybridType=d.type;hybridRabbit=hybridAx=hybridHome=''}renderHybrid()}break;case 'crossbreed':startHybrid();break;case 'species':focusAdoption(d.type);break;case 'color':if(availableColors(adoptType).includes(+d.index)){adoptColor=+d.index;renderAdopt()}break;case 'sex':adoptSex=d.sex;renderAdopt();break;case 'adoptHere':{const home=state.objects.find(o=>o.id===d.id&&o.kind==='habitat'&&o.type===d.type);if(!home||!canAdopt(home))break;const target=zoneOf(home);if(target!==state.zone&&!enterZone(target))break;if(sharedGroup(home.type))renderSongbirdAdopt(home.id);else focusAdoption(home.type,home.id);break}case 'songbirdAdoptType':focusAdoption(d.type,d.id);break;case 'breedPet':focusBreeding(state.pets.find(p=>p.id===d.id));break;case 'breedAll':resetBreedFocus();renderBreed();break;case 'breedHere':{const home=state.objects.find(o=>o.id===d.id);if(!home)break;if(sharedGroup(home.type)){renderSongbirdBreed(home.id);break}const residents=animalsIn(home.id).filter(breedableAdult);const chosen=residents.find(p=>p.sex==='F'&&breedingPartners(p).length)||residents.find(p=>breedingPartners(p).length)||residents.find(p=>!breedingUnavailable(p))||residents[0];focusBreeding(chosen);break}
 case 'buildForAdoption':startAdoptionBuild();break;
 case 'adopt':{let home=state.objects.find(o=>o.id===$('homeSel')?.value),s=SPECIES[adoptType];if(!adoptFocused||!home||(adoptOrigin&&home.id!==adoptOrigin)||!speciesAdoptable(adoptType)||zoneOf(home)!==state.zone||!availableColors(adoptType).includes(adoptColor)||home.kind!=='habitat'||!compatibleHome(home.type,adoptType)||!canAdopt(home)||state.coins<s.cost)return;state.coins-=s.cost;let p=addPet(adoptType,adoptSex,adoptColor,home.id,adoptName);adoptName='';earn(0,15);commit();notify(p.name+' has joined the sanctuary!');renderPet(p.id);break}
 case 'pet':{let p=state.pets.find(p=>p.id===d.id);if(p)playAnimal(p.type);renderPet(d.id);break}case 'habitat':{let h=state.objects.find(o=>o.id===d.id);if(h){if(zoneOf(h)!==state.zone)enterZone(zoneOf(h));playAnimal(h.type);renderHabitat(d.id)}break}
@@ -3153,7 +3168,7 @@ function tick(forceChanged=false){
  if(changed){
   commit();
   // Don't interrupt active petting or rename/profile editing during unrelated passive grants.
-  if((important||donation.ready.length&&['animals','habitat'].includes(currentPanel))&&!pettingSession&&!playSession&&!cleaningSession&&!syringeSession&&!feedingSession&&['team','build','storage','adopt','breed','nursery','animals','hybrid','habitat','construction','vet','housekeeping','journal','collection','cove'].includes(currentPanel))refreshPanelFromTick();
+  if((important||donation.ready.length&&['animals','habitat'].includes(currentPanel))&&!pettingSession&&!playSession&&!cleaningSession&&!syringeSession&&!feedingSession&&['team','worker','build','storage','adopt','breed','nursery','animals','hybrid','habitat','construction','vet','housekeeping','journal','collection','cove'].includes(currentPanel))refreshPanelFromTick();
   else if(important&&!pettingSession&&!playSession&&!cleaningSession&&!syringeSession&&!feedingSession&&currentPanel==='pet'&&(health.ill?.id===selectedPet||health.recovered.some(p=>p.id===selectedPet)))refreshPanelFromTick();
  }
 }
@@ -3861,7 +3876,7 @@ function tap(x,y){if(visiting){visitTap(x,y);return}let world=inverse(x,y),tx=Ma
  // The visible foreground character receives the tap rather than Kanna
  // always winning when their bounds overlap.
  target=topCharacterHit(hit,wx,wy);
- if(target){if(target.kind==='quentin'){talkQuentin()}else if(target.kind==='kanna'){playAnimal('dog');renderPanel(isMagic()?'forage':'quest')}else if(target.kind==='vet')renderVet();else if(target.kind==='worker')renderTeam(target.id);else renderPanel('profile');return}
+ if(target){if(target.kind==='quentin'){talkQuentin()}else if(target.kind==='kanna'){playAnimal('dog');renderPanel(isMagic()?'forage':'quest')}else if(target.kind==='vet')renderVet();else if(target.kind==='worker')renderWorker(target.id);else renderPanel('profile');return}
  target=[...hit].reverse().find(h=>h.kind==='pet'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){let p=state.pets.find(p=>p.id===target.id);if(p)playAnimal(p.type);renderPet(target.id);return}
  let o=zoneObjects().find(o=>occupies(o,tx,ty));if(o&&!isPath(o.type)){openObject(o);return}
  target=[...hit].reverse().find(h=>h.kind==='object'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(target){o=state.objects.find(x=>x.id===target.id);if(o)openObject(o);return}
@@ -3871,7 +3886,7 @@ function coords(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.lef
 canvas.addEventListener('pointerdown',e=>{let p=coords(e);pointerMap.set(e.pointerId,p);canvas.setPointerCapture(e.pointerId);if(pointerMap.size===1){down=p;dragged=false;pinch=null}else if(pointerMap.size===2){let [a,b]=pointerMap.values();pinch={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};dragged=true}});
 canvas.addEventListener('pointermove',e=>{let p=coords(e),prev=pointerMap.get(e.pointerId);if(prev){pointerMap.set(e.pointerId,p);if(pointerMap.size===2){let [a,b]=pointerMap.values();let next={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(pinch&&pinch.d>0){zoomAt(next.d/pinch.d,pinch.x,pinch.y);cam.x+=next.x-pinch.x;cam.y+=next.y-pinch.y}pinch=next;dragged=true}else if(pointerMap.size===1){if(down&&Math.hypot(p.x-down.x,p.y-down.y)>6)dragged=true;if(dragged){cam.x+=p.x-prev.x;cam.y+=p.y-prev.y}}}
  let w=inverse(p.x,p.y);if(placement){const [fw,fh]=footprint(placement);hover={x:Math.round(w.x-(fw-1)/2),y:Math.round(w.y-(fh-1)/2)}}});
-canvas.addEventListener('pointerup',e=>{let p=coords(e);if(pointerMap.size===1&&!dragged)tap(p.x,p.y);pointerMap.delete(e.pointerId);if(!pointerMap.size){pinch=null;down=null;dragged=false}});canvas.addEventListener('pointercancel',e=>{pointerMap.delete(e.pointerId);dragged=true;pinch=null});canvas.addEventListener('wheel',e=>{e.preventDefault();let p=coords(e);zoomAt(e.deltaY<0?1.12:.89,p.x,p.y)},{passive:false});
+canvas.addEventListener('pointerup',e=>{let p=coords(e);if(pointerMap.size===1&&!dragged){mapTapAt=performance.now();tap(p.x,p.y)}pointerMap.delete(e.pointerId);if(!pointerMap.size){pinch=null;down=null;dragged=false}});canvas.addEventListener('pointercancel',e=>{pointerMap.delete(e.pointerId);dragged=true;pinch=null});canvas.addEventListener('wheel',e=>{e.preventDefault();let p=coords(e);zoomAt(e.deltaY<0?1.12:.89,p.x,p.y)},{passive:false});
 $('zoomIn').onclick=()=>zoomAt(1.2,W/2,H/2);$('zoomOut').onclick=()=>zoomAt(1/1.2,W/2,H/2);$('recenter').onclick=centerCamera;
 function startSanctuaryIntro(onComplete){if(typeof SanctuaryIntro==='undefined'){onComplete();return}SanctuaryIntro.start(()=>{syncSoundscape();onComplete()},{sound:state.settings.sound,volume:state.settings.effectsVolume});syncSoundscape()}
  function showIntro(){if(state.introSeen)return;$('intro').hidden=false;$('intro').innerHTML='<div class="intro-card">'+sprite(0)+'<h1>Petal Paws Sanctuary</h1><p>Woof! I’m Kanna. We’ve inherited a beautiful little woodland sanctuary. Together, let’s make it a home for the sweetest animals.</p><button class="primary wide" id="startGame">Let’s begin!</button><p class="hint">Drag to explore · tap to interact · progress saves automatically</p></div>';$('startGame').onclick=()=>startSanctuaryIntro(()=>{state.introSeen=true;state.guideActive=true;state.guideStep=0;save();$('intro').hidden=true;renderGuide()})}

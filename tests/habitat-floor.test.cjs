@@ -193,6 +193,38 @@ newSnakeHome.construction.due=Date.now()-1;tick();const noodle=state.pets.find(p
 focusAdoption('persian');startAdoptionBuild();assert(placement?.adoption);state.coins=1;const beforeFailWood=state.wood,beforeFailHomes=state.objects.length;
 assert(validPlot(48,2));place(48,2);assert.equal(state.coins,1);assert.equal(state.wood,beforeFailWood);assert.equal(state.objects.length,beforeFailHomes);cancelPlacement();
 state=oldState;
+// Direct worker taps are distinct from the team roster and shopkeeper actions.
+state=JSON.parse(JSON.stringify(oldState));
+state.xp=100000;state.staff=SanctuaryStaff.normalise(state.staff);
+state.objects=[];state.zone='petalveil';closePanel();
+const oldHits=hit;
+hit=[{kind:'object',id:'cafe',x:100,y:100,w:180,h:180},{kind:'worker',id:'sylvan',x:120,y:120,w:90,h:100}];
+tap(cam.x+160*cam.z,cam.y+160*cam.z);
+assert.equal(currentPanel,'worker');assert.equal(focusedWorker,'sylvan');
+assert(panel.innerHTML.includes('<h2>Sylvan</h2>'));
+assert(panel.innerHTML.includes('Fairy rescue specialist'));
+assert(!panel.innerHTML.includes('Kerstin'));assert(!panel.innerHTML.includes('Petal Café'));
+assert(!panel.innerHTML.includes('id="staff-aster"'));
+assert(panel.innerHTML.includes('data-id="sylvan"'));
+for(const w of SanctuaryStaff.TEAM){
+ state.zone=w.zone;closePanel();
+ hit=[{kind:'worker',id:w.id,x:120,y:120,w:90,h:100}];
+ tap(cam.x+160*cam.z,cam.y+160*cam.z);
+ assert.equal(currentPanel,'worker');assert.equal(focusedWorker,w.id);
+ assert(panel.innerHTML.includes('<h2>'+w.name+'</h2>'));
+ assert.equal((panel.innerHTML.match(/id="staff-/g)||[]).length,1);
+ assert(!panel.innerHTML.includes('Kerstin'));
+ renderPanel('worker');assert.equal(currentPanel,'worker');assert.equal(focusedWorker,w.id);
+}
+hit=oldHits;state.zone='petalveil';renderPanel('team');
+assert.equal(currentPanel,'team');assert(panel.innerHTML.includes('id="staff-sylvan"'));assert(panel.innerHTML.includes('id="staff-aster"'));
+state.zone='woodland';openObject({type:'petalCafe'});assert.equal(currentPanel,'cafe');assert(panel.innerHTML.includes('Kerstin'));
+let prevented=0,stopped=0;const trailing={detail:1,preventDefault(){prevented++},stopImmediatePropagation(){stopped++}};
+mapTapAt=100;assert(suppressTrailingMapClick(trailing,120));assert.equal(prevented,1);assert.equal(stopped,1);
+mapTapAt=100;assert(!suppressTrailingMapClick({...trailing,detail:0},120));
+clearMapTapGuard();assert(!suppressTrailingMapClick(trailing,120));
+mapTapAt=100;assert(!suppressTrailingMapClick(trailing,1000));clearMapTapGuard();state=oldState;
+console.log('PASS: exact worker panels for all three worlds, overlapping object hit, team roster, cafe keeper, and trailing map-click guard.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');
 console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');
 console.log('PASS: every current habitat has a clearance map; cached plans, full-foot support, rotation, swimming, animation, husky regression and all lion coats, ages and five savannah tiers at capacity.');
