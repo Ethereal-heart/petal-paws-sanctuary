@@ -1561,7 +1561,7 @@ function constructionRow(o){
 function renderConstruction(id){
  const o=state.objects.find(o=>o.id===id);if(!o)return closePanel();if(!o.construction)return renderHabitat(id);
  selectedHabitat=id;const j=o.construction;
- open(SPECIES[o.type].habitat,'<div class="habitat-hero">'+habitatArt(o.type,1)+'<span class="hero-name">Under construction</span></div><div class="construction-card"><div class="row-between"><strong>Building your habitat</strong><span class="countdown" data-care-due="'+j.due+'">'+tripCountText(j.due)+'</span></div><div class="care-progress"><i data-build-start="'+j.started+'" data-build-end="'+j.due+'" style="width:'+Math.max(0,Math.min(100,(Date.now()-j.started)/Math.max(1,j.due-j.started)*100))+'%"></i></div><p class="hint">'+j.workers.map(id=>SanctuaryStaff.worker(id)?.name||'Worker').join(', ')+' '+(j.workers.length===1?'is':'are')+' building. The plot is reserved until construction finishes.</p><h3>Speed up construction</h3>'+inventory(SanctuaryCare.MATERIALS)+boostButtons(SanctuaryCare.MATERIALS,'boostBuild',id)+'<p class="hint">Materials come from fundraising. Workers are free to take their next job once the habitat is complete.</p></div><button class="soft-btn wide" data-act="panel" data-key="build">Other habitats</button>','construction');
+ open(SPECIES[o.type].habitat,'<div class="habitat-hero">'+habitatArt(o.type,1)+'<span class="hero-name">Under construction</span></div><div class="construction-card"><div class="row-between"><strong>Building your habitat</strong><span class="countdown" data-care-due="'+j.due+'">'+tripCountText(j.due)+'</span></div><div class="care-progress"><i data-build-start="'+j.started+'" data-build-end="'+j.due+'" style="width:'+Math.max(0,Math.min(100,(Date.now()-j.started)/Math.max(1,j.due-j.started)*100))+'%"></i></div><p class="hint">'+j.workers.map(id=>SanctuaryStaff.worker(id)?.name||'Worker').join(', ')+' '+(j.workers.length===1?'is':'are')+' building. The plot is reserved until construction finishes.</p>'+(o.pendingAdoption?'<div class="notice">'+esc(o.pendingAdoption.name||SPECIES[o.pendingAdoption.type]?.name||'Your animal')+' is reserved and paid for, and will arrive automatically when construction finishes.</div>':'')+'<h3>Speed up construction</h3>'+inventory(SanctuaryCare.MATERIALS)+boostButtons(SanctuaryCare.MATERIALS,'boostBuild',id)+'<p class="hint">Materials come from fundraising. Workers are free to take their next job once the habitat is complete.</p></div><button class="soft-btn wide" data-act="panel" data-key="build">Other habitats</button>','construction');
 }
 function speedUp(id,key,build=false){
  const o=build?state.objects.find(o=>o.id===id):null;
@@ -1827,6 +1827,25 @@ function focusAdoption(type,homeId=''){
  adoptFocused=true;adoptType=type;adoptCategory=adoptionGroup(type);adoptColor=availableColors(type)[0]??0;adoptSex='F';adoptName='';adoptOrigin=homeId;adoptHomeId=homeId;
  renderAdopt(false);
 }
+// The adoption choice travels with the placement, not the open menu.
+// Coins for the animal are charged once when the player confirms a plot.
+function validAdoptionDraft(d,homeType){
+ return !!d&&!!SPECIES[d.type]&&compatibleHome(homeType,d.type)&&['F','M'].includes(d.sex)&&availableColors(d.type).includes(d.color)&&typeof d.name==='string';
+}
+function startAdoptionBuild(){
+ if(!adoptFocused||adoptOrigin||!speciesAdoptable(adoptType))return;
+ const type=homeRepresentative(adoptType),draft={type:adoptType,color:adoptColor,sex:adoptSex,name:String(adoptName||'').trim().slice(0,24)};
+ if(!validAdoptionDraft(draft,type))return;
+ startPlacement('habitat',type,null,{adoption:draft});
+}
+function completePendingAdoption(o){
+ const d=o?.pendingAdoption;
+ if(!d||o.construction||o.stored||!validAdoptionDraft(d,o.type)||!canAdopt(o))return null;
+ const pet=addPet(d.type,d.sex,d.color,o.id,d.name);
+ delete o.pendingAdoption;
+ earn(0,15);
+ return pet;
+}
 function renderAdopt(preserveScroll=true){
  const catalogueTitle=isOcean()?'Coralhaven adoption':isMagic()?'Petalveil adoption':'Adoption centre';
  const switchZone='<div class="choices adoption-worlds">'+ZONES.filter(z=>z!==state.zone).map(z=>{const unlocked=z==='woodland'||(z==='petalveil'?portalAvailable():oceanAvailable());return '<button class="soft-btn small" data-act="zoneAdopt" data-zone="'+z+'" '+(!unlocked?'disabled':'')+'>'+zoneTitle(z)+(!unlocked?' · Lv. '+(z==='ocean'?OCEAN_LEVEL:SanctuaryStaff.PORTAL_LEVEL):'')+'</button>'}).join('')+'</div>';
@@ -1845,9 +1864,11 @@ function renderAdopt(preserveScroll=true){
  const allHomes=habitatFor(adoptType).filter(h=>zoneOf(h)===state.zone&&canAdopt(h));
  const homes=adoptOrigin?allHomes.filter(h=>h.id===adoptOrigin):allHomes;
  if(!homes.some(h=>h.id===adoptHomeId))adoptHomeId=homes[0]?.id||'';
+ const pendingHomes=state.objects.filter(h=>h.kind==='habitat'&&zoneOf(h)===state.zone&&h.pendingAdoption?.type===adoptType);
+ const pendingNotice=pendingHomes.map(h=>'<div class="notice">'+esc(h.pendingAdoption.name||sp.name)+' is already reserved and paid for. '+(h.construction?'Arrival after construction.':'Waiting for space.')+' <button class="soft-btn small" data-act="'+(h.construction?'construction':'habitat')+'" data-id="'+esc(h.id)+'">View home</button></div>').join('');
  const returnButton=origin?'<button class="soft-btn small" data-act="habitat" data-id="'+esc(origin.id)+'">Back to habitat</button>':'<button class="soft-btn small" data-act="adoptBrowse">All animals</button>';
- const homeControls=homes.length?'<label class="select-row">Home<select class="form-text" id="homeSel">'+homes.map(h=>'<option value="'+esc(h.id)+'" '+(h.id===adoptHomeId?'selected':'')+'>'+esc(habitatName(h.type,zoneOf(h)))+' · '+usedSpace(h)+'/'+capacity(h)+'</option>').join('')+'</select></label><button class="primary wide" data-act="adopt" '+(state.coins<sp.cost?'disabled':'')+'>Adopt · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+sp.cost+'</button>':adoptOrigin?'<div class="notice">This habitat no longer has an available adoption space.</div><button class="soft-btn wide" data-act="adoptBrowse">Choose another animal or home</button>':'<div class="notice">Build a '+esc(sp.habitat.toLowerCase())+' with space first.</div>'+constructionNote(buildType)+'<button class="primary wide" data-act="place" data-kind="habitat" data-type="'+buildType+'" '+(buildBlock(buildType)||state.coins<buildSp.buildCost||state.wood<2?'disabled':'')+'>Build habitat · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+buildSp.buildCost+'</button>';
- open('Adopt '+(/^[aeiou]/i.test(sp.name)?'an ':'a ')+sp.name.toLowerCase(),returnButton+'<div class="hero-pet">'+sprite(petSprite({type:adoptType,color:adoptColor,sex:adoptSex}))+'<span class="hero-name">'+esc(sp.colors[adoptColor])+'</span></div>'+adoptAppearanceChoices(sp)+(adoptType==='axolotl'?'<p class="morph-note">'+esc(AX_MORPHS[adoptColor].desc)+'</p>':'')+'<h3>Sex</h3><div class="choices"><button class="choice '+(adoptSex==='F'?'selected':'')+'" data-act="sex" data-sex="F">Female</button><button class="choice '+(adoptSex==='M'?'selected':'')+'" data-act="sex" data-sex="M">Male</button></div><label class="select-row">Name (optional)<input class="form-text" id="adoptName" value="'+esc(adoptName)+'" placeholder="Choose a cute name" maxlength="24"></label>'+homeControls,'adopt',{resetScroll:!preserveScroll});
+ const homeControls=homes.length?'<label class="select-row">Home<select class="form-text" id="homeSel">'+homes.map(h=>'<option value="'+esc(h.id)+'" '+(h.id===adoptHomeId?'selected':'')+'>'+esc(habitatName(h.type,zoneOf(h)))+' · '+usedSpace(h)+'/'+capacity(h)+'</option>').join('')+'</select></label><button class="primary wide" data-act="adopt" '+(state.coins<sp.cost?'disabled':'')+'>Adopt · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+sp.cost+'</button>':adoptOrigin?'<div class="notice">This habitat no longer has an available adoption space.</div><button class="soft-btn wide" data-act="adoptBrowse">Choose another animal or home</button>':'<div class="notice">No available home. Build one and we’ll welcome your chosen animal automatically when it is ready.</div><p class="hint">Habitat: '+buildSp.buildCost+' coins + adoption: '+sp.cost+' coins · 2 wood</p>'+constructionNote(buildType)+'<button class="primary wide" data-act="buildForAdoption" '+(buildBlock(buildType)||state.coins<buildSp.buildCost+sp.cost||state.wood<2?'disabled':'')+'>Build &amp; adopt · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+(buildSp.buildCost+sp.cost)+'</button>';
+ open('Adopt '+(/^[aeiou]/i.test(sp.name)?'an ':'a ')+sp.name.toLowerCase(),returnButton+'<div class="hero-pet">'+sprite(petSprite({type:adoptType,color:adoptColor,sex:adoptSex}))+'<span class="hero-name">'+esc(sp.colors[adoptColor])+'</span></div>'+adoptAppearanceChoices(sp)+(adoptType==='axolotl'?'<p class="morph-note">'+esc(AX_MORPHS[adoptColor].desc)+'</p>':'')+'<h3>Sex</h3><div class="choices"><button class="choice '+(adoptSex==='F'?'selected':'')+'" data-act="sex" data-sex="F">Female</button><button class="choice '+(adoptSex==='M'?'selected':'')+'" data-act="sex" data-sex="M">Male</button></div><label class="select-row">Name (optional)<input class="form-text" id="adoptName" value="'+esc(adoptName)+'" placeholder="Choose a cute name" maxlength="24"></label>'+pendingNotice+homeControls,'adopt',{resetScroll:!preserveScroll});
 }
 function rehomePrice(p){const sp=SPECIES[p.type];return Math.floor((sp.cost??HYBRID_RECIPES[p.type]?.cost??90)*.5)}
 function rehomeBlock(p){return !p?'Animal not found.':SanctuaryCare.atVet(p)?'Wait until treatment finishes.':state.births.some(b=>b.parents.includes(p.id))?'Wait until the expected baby arrives.':''}
@@ -3061,6 +3082,7 @@ case 'askRehome':{const p=state.pets.find(p=>p.id===d.id);if(rehomeBlock(p))brea
 case 'askGrow':growConfirmId=d.id;renderPet(d.id);break;case 'keepBaby':growConfirmId='';renderPet(selectedPet);break;
 case 'growConfirm':{let p=state.pets.find(p=>p.id===d.id);if(growConfirmId===d.id&&(syncAlbum(state),SanctuaryCare.grow(p))){growConfirmId='';commit();renderPet(p.id);notify(p.name+' is all grown up!')}break}
 case 'hireWorker':hireWorker(d.id);break;case 'workerSelect':selectedWorker=selectedWorker===d.id?'':d.id;renderTeam();break;case 'workerTrip':sendWorker(d.id,d.trip);break;case 'close':closePanel();break;case 'panel':if(['build','adopt'].includes(d.key)&&currentPanel==='quest'&&state.zone!=='woodland')enterZone('woodland');renderPanel(d.key);break;case 'enterMagic':if(currentPanel==='portal')portalTravel('petalveil',d.nursery==='1');else enterZone('petalveil',d.nursery==='1');break;case 'leaveMagic':if(currentPanel==='portal')portalTravel('woodland');else enterZone('woodland');break;case 'woodlandAdopt':enterZone('woodland');browseAdoption();break;case 'magicAdopt':if(enterZone('petalveil'))browseAdoption();break;case 'zoneTravel':portalTravel(d.zone);break;case 'zoneAdopt':if(enterZone(d.zone)){adoptCategory='';browseAdoption()}break;case 'adoptCategory':adoptCategory=d.category;renderAdopt(false);break;case 'transferOcean':transferOceanHome(d.id);break;case 'adoptBrowse':browseAdoption();break;case 'selectHybrid':if(HYBRID_TYPES.includes(d.type)){if(hybridType!==d.type){hybridType=d.type;hybridRabbit=hybridAx=hybridHome=''}renderHybrid()}break;case 'crossbreed':startHybrid();break;case 'species':focusAdoption(d.type);break;case 'color':if(availableColors(adoptType).includes(+d.index)){adoptColor=+d.index;renderAdopt()}break;case 'sex':adoptSex=d.sex;renderAdopt();break;case 'adoptHere':{const home=state.objects.find(o=>o.id===d.id&&o.kind==='habitat'&&o.type===d.type);if(!home||!canAdopt(home))break;const target=zoneOf(home);if(target!==state.zone&&!enterZone(target))break;if(sharedGroup(home.type))renderSongbirdAdopt(home.id);else focusAdoption(home.type,home.id);break}case 'songbirdAdoptType':focusAdoption(d.type,d.id);break;case 'breedPet':focusBreeding(state.pets.find(p=>p.id===d.id));break;case 'breedAll':resetBreedFocus();renderBreed();break;case 'breedHere':{const home=state.objects.find(o=>o.id===d.id);if(!home)break;if(sharedGroup(home.type)){renderSongbirdBreed(home.id);break}const residents=animalsIn(home.id).filter(breedableAdult);const chosen=residents.find(p=>p.sex==='F'&&breedingPartners(p).length)||residents.find(p=>breedingPartners(p).length)||residents.find(p=>!breedingUnavailable(p))||residents[0];focusBreeding(chosen);break}
+case 'buildForAdoption':startAdoptionBuild();break;
 case 'adopt':{let home=state.objects.find(o=>o.id===$('homeSel')?.value),s=SPECIES[adoptType];if(!adoptFocused||!home||(adoptOrigin&&home.id!==adoptOrigin)||!speciesAdoptable(adoptType)||zoneOf(home)!==state.zone||!availableColors(adoptType).includes(adoptColor)||home.kind!=='habitat'||!compatibleHome(home.type,adoptType)||!canAdopt(home)||state.coins<s.cost)return;state.coins-=s.cost;let p=addPet(adoptType,adoptSex,adoptColor,home.id,adoptName);adoptName='';earn(0,15);commit();notify(p.name+' has joined the sanctuary!');renderPet(p.id);break}
 case 'pet':{let p=state.pets.find(p=>p.id===d.id);if(p)playAnimal(p.type);renderPet(d.id);break}case 'habitat':{let h=state.objects.find(o=>o.id===d.id);if(h){if(zoneOf(h)!==state.zone)enterZone(zoneOf(h));playAnimal(h.type);renderHabitat(d.id)}break}
 case 'relocatePet':{let p=state.pets.find(p=>p.id===selectedPet),h=state.objects.find(o=>o.id===$('petDestination')?.value);if(!p||SanctuaryCare.atVet(p)||!h||h.stored||h.construction||h.kind!=='habitat'||!compatibleHome(h.type,petHomeType(p))||usedSpace(h)>=capacity(h)||state.births.some(b=>b.parents.includes(p.id)))break;p.home=h.id;commit();renderPet(p.id);notify('Animal moved safely!');break}case 'decorTheme':decorTheme=d.theme;renderDecor();break;case 'place':startPlacement(d.kind,d.type);break;case 'move':{let o=state.objects.find(o=>o.id===d.id);if(o)startPlacement(o.kind,o.type,o.id);break}
@@ -3101,7 +3123,8 @@ function tick(forceChanged=false){
  const returned=SanctuaryStaff.complete(state.staff,now);
  if(returned.length)playSfx('coin',{channel:'reward'});for(const r of returned){earn(r.mission.coins,r.mission.xp);SanctuaryCare.add(state,r.mission.supplies);notify(r.worker.name+' is home! +'+r.mission.coins.toLocaleString()+' coins · +'+r.mission.xp+' XP and supplies');changed=important=true}
  const built=SanctuaryCare.completeBuilds(state,now);
- if(built.length)playSfx('build-done');for(const o of built){earn(0,14);notify(SPECIES[o.type].habitat+' is ready!');changed=important=true}
+ if(built.length)playSfx('build-done');for(const o of built){earn(0,14);if(!o.pendingAdoption)notify(SPECIES[o.type].habitat+' is ready!');changed=important=true}
+ for(const o of state.objects){if(!o.pendingAdoption||o.construction)continue;const p=completePendingAdoption(o);if(p){notify(p.name+' has joined your sanctuary!');changed=important=true;}}
  const completed=state.births.filter(b=>now>=b.due&&!b.hatchReady);
  let newbornCount=0;
  for(const b of completed){
@@ -3714,10 +3737,13 @@ function placementLabel(){
  $('rotateBtn').hidden=isPath(p.type);$('cancelPlace').textContent=layingPath(p)||layingFence(p)?'Done':'Cancel';
  if(layingFence(p)){$('placementText').textContent=DECOR[p.type].name+' · '+DECOR[p.type].cost+' coins/section · rotate or tap more grass';return}
  if(layingPath(p)){$('placementText').textContent=DECOR[p.type].name+' · '+DECOR[p.type].cost+' coins/tile · tap grass or an old path';return}
+ if(p.adoption){$('placementText').textContent='Build & adopt: '+(p.adoption.name||SPECIES[p.adoption.type].name)+' · '+(SPECIES[p.type].buildCost+SPECIES[p.adoption.type].cost)+' coins · '+plotText(p)+' clear plot';return}
  $('placementText').textContent=(p.restore?'Restore: ':p.expansion?'Expand: ':p.move?'Move: ':'Place: ')+(p.kind==='habitat'?SPECIES[p.type].habitat:p.kind==='decor'?DECOR[p.type].name:STRUCT[p.type].name)+(p.kind==='habitat'||p.kind==='structure'||(p.kind==='decor'&&THEMED_DECOR[p.type]?.tiles)?' · '+plotText(p)+' clear plot':' · tap grass');
 }
 function startPlacement(kind,type,move=null,options={}){
  if(!move&&kind==='habitat')type=homeRepresentative(type);
+ const adoption=options.adoption?{...options.adoption}:null;
+ if(adoption&&(move||kind!=='habitat'||!validAdoptionDraft(adoption,type)||!speciesAdoptable(adoption.type)))return;
  let o=move?state.objects.find(o=>o.id===move):null;
  if(move&&(!o||o.construction||o.stored&&!options.restore)){notify('This habitat is still being built.');return;}
  
@@ -3728,11 +3754,11 @@ function startPlacement(kind,type,move=null,options={}){
  if(!move&&kind==='habitat'&&!tryConstruction(type,1,false,target))return;
  if(options.expansion&&options.paid&&!tryConstruction(type,options.level,true,target))return;
  if(target!==state.zone&&!enterZone(target))return;
- let cost=kind==='habitat'?SPECIES[type]?.buildCost:kind==='decor'?DECOR[type]?.cost:0;
- if(!move&&(state.coins<cost||(kind==='habitat'&&state.wood<2))){notify('Not enough building resources yet.');return}
+ let cost=(kind==='habitat'?SPECIES[type]?.buildCost:kind==='decor'?DECOR[type]?.cost:0)+(adoption?SPECIES[adoption.type].cost:0);
+ if(!move&&(state.coins<cost||(kind==='habitat'&&state.wood<2))){notify(adoption?'Not enough coins or wood to build and adopt.':'Not enough building resources yet.');return}
  const restoring=!!options.restore&&o?.stored===true;
  let owned=null;if(restoring){const target={...o,roomy:true,grand:true,compact:false,plotLevel:o.level,scaleLayout:SCALE_LAYOUT_VERSION};owned=ensureOwnedLand(o,target);if(!owned.pos){notify('No clear plot yet. Your enclosure remains safe in storage.');return}}
- placement={kind,type,move,mixedSpace:kind==='habitat'&&(o?.mixedSpace||!o&&mixedReptileHome(type)),shopExpanded:isShopLandmark(o)?true:undefined,rot:owned?.rot??o?.rot??0,level:options.level||o?.level||1,plotLevel:options.plotLevel||o?.level||1,roomy:kind==='habitat'?(restoring||options.expansion||!o||o.roomy===true):undefined,grand:kind==='habitat'?(restoring||options.expansion||!o||o.grand===true):undefined,scaleLayout:kind==='habitat'?(restoring||options.expansion||!o?SCALE_LAYOUT_VERSION:o.scaleLayout):undefined,restore:restoring,expansion:options.expansion||false,paid:options.paid||false,baseLevel:o?.level};
+ placement={kind,type,move,adoption,mixedSpace:kind==='habitat'&&(o?.mixedSpace||!o&&mixedReptileHome(type)),shopExpanded:isShopLandmark(o)?true:undefined,rot:owned?.rot??o?.rot??0,level:options.level||o?.level||1,plotLevel:options.plotLevel||o?.level||1,roomy:kind==='habitat'?(restoring||options.expansion||!o||o.roomy===true):undefined,grand:kind==='habitat'?(restoring||options.expansion||!o||o.grand===true):undefined,scaleLayout:kind==='habitat'?(restoring||options.expansion||!o?SCALE_LAYOUT_VERSION:o.scaleLayout):undefined,restore:restoring,expansion:options.expansion||false,paid:options.paid||false,baseLevel:o?.level};
  // Grant land for a newly supersized enclosure or expansion only if no site fits.
  if(kind==='habitat'&&!owned&&(!move||options.expansion)){
   const legacy=footprint({...placement,scaleLayout:0}),scaled=footprint(placement);
@@ -3769,7 +3795,7 @@ function cancelPlacement(){placement=null;hover=null;$('placement').hidden=true;
 $('rotateBtn').onclick=()=>{if(placement){placement.rot=(placement.rot+1)%2;placementLabel()}};$('cancelPlace').onclick=cancelPlacement;
 function place(x,y){
  if(!validPlot(x,y)){notify(placement?.kind==='habitat'?'Choose a clear '+plotText(placement)+' plot; buildings need a one-tile gap.':THEMED_DECOR[placement?.type]?.tiles?'Choose a clear '+plotText(placement)+' area.':'Choose an unoccupied grass tile.');return}
- let p=placement,o=p.move?state.objects.find(o=>o.id===p.move):null;
+ let p=placement,o=p.move?state.objects.find(o=>o.id===p.move):null,adopted=null;
  if(layingPath(p)){
   const old=pathAt(x,y),cost=DECOR[p.type].cost;
   if(old?.type===p.type)return;
@@ -3790,20 +3816,25 @@ function place(x,y){
   else{o.x=x;o.y=y;o.rot=p.rot;if(o.kind==='habitat'){o.plotLevel=p.plotLevel;o.roomy=p.roomy===true;o.grand=p.grand===true;o.scaleLayout=p.scaleLayout;delete o.compact;if(p.restore)delete o.stored}else if(o.kind==='structure'){delete o.structureCompact;if(isShopLandmark(o))o.shopExpanded=p.shopExpanded===true}}
  }else{
   if(p.kind==='habitat'&&!tryConstruction(p.type))return;
-  let cost=p.kind==='habitat'?SPECIES[p.type].buildCost:DECOR[p.type].cost;
-  if(state.coins<cost||(p.kind==='habitat'&&state.wood<2))return notify('Not enough resources');
+  if(p.adoption&&(!validAdoptionDraft(p.adoption,p.type)||!speciesAdoptable(p.adoption.type)))return notify('This animal is no longer available. Cancel and try again.');
+  const adoptionCost=p.adoption?SPECIES[p.adoption.type].cost:0;
+  let cost=(p.kind==='habitat'?SPECIES[p.type].buildCost:DECOR[p.type].cost)+adoptionCost;
+  if(state.coins<cost||(p.kind==='habitat'&&state.wood<2))return notify(p.adoption?'Not enough coins or wood to build and adopt.':'Not enough resources');
   state.coins-=cost;
   if(p.kind==='habitat')state.wood-=2;
   o=createObj(p.kind,p.type,x,y,{rot:p.rot,zone:state.zone});
+  if(p.adoption)o.pendingAdoption={...p.adoption,paid:adoptionCost};
   if(SanctuaryProduce.crop(o.type))o.cropDue=0;
   if(p.kind==='habitat'&&buildDuration(p.type)){
    let workers=availableWorkers().slice(0,SanctuaryStaff.needed(p.type)).map(w=>w.id);
    SanctuaryCare.startBuild(o,buildDuration(p.type),workers);
   }else earn(0,p.kind==='habitat'?14:2);
   state.objects.push(o);
+  if(o.pendingAdoption&&!o.construction)adopted=completePendingAdoption(o);
  }
  cancelPlacement();commit();
- if(o?.construction){playSfx('build-start');notify('Construction started!');renderConstruction(o.id)}
+ if(o?.construction){playSfx('build-start');notify(o.pendingAdoption?'Construction started! Your animal is reserved.':'Construction started!');renderConstruction(o.id)}
+ else if(adopted){playSfx('build-done');notify(adopted.name+' has joined the sanctuary!');renderPet(adopted.id)}
  else if(p.restore&&o){playSfx('build-done');notify('Enclosure restored with every resident!');renderHabitat(o.id)}
  else if(p.expansion&&o){playSfx('build-done');notify('Habitat expanded to '+capacity(o)+' spaces!');renderHabitat(o.id)}
  else if(SanctuaryProduce.crop(o?.type)&&!p.move){notify('Crop planted! Water it to start growing.');renderCrop(o.id)}
