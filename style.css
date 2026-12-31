@@ -389,7 +389,7 @@
 .feeding-request{position:relative;background:#fffcf2;border:2px solid #e6c5ae;border-radius:21px;padding:10px 8px;min-width:116px;max-width:45%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#89596a;gap:3px;box-shadow:0 3px 7px #8c735523}
 .feeding-request:before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:#fffcf2;border-left:2px solid #e6c5ae;border-bottom:2px solid #e6c5ae;transform:rotate(45deg)}
 .feeding-request span:not(.food-icon):not(.feeding-reward-icon){font-size:13px}
-.food-icon{display:block;aspect-ratio:1;width:min(100%,100px);background-image:url('assets/feeding-foods.png');background-size:400% 400%;background-position:var(--fx) var(--fy);background-repeat:no-repeat;flex:none}
+.food-icon{display:block;aspect-ratio:1;width:min(100%,100px);background-image:url('assets/feeding-foods-market.webp');background-size:400% 400%;background-position:var(--fx) var(--fy);background-repeat:no-repeat;flex:none}
 .feeding-request .food-icon{width:76px}
 .feeding-progress{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;color:#8d5865}
 .feeding-steps{display:flex;gap:5px}.feed-step{width:32px;height:32px;border-radius:12px;background:#f2e4d5;display:grid;place-items:center}
@@ -636,3 +636,9 @@
 /* Café artwork uses its cropped atlas aspect ratio, never independent percentage widths. */
 .cafe-recipe .item-art,.cafe-drink-hero{display:flex;align-items:center;justify-content:center}
 .cafe-recipe .item-art>.atlas-cutout,.cafe-drink-hero>.atlas-cutout{width:auto!important;height:calc(100% - 8px)!important;max-width:100%;max-height:100%;flex:0 0 auto}
+
+/* Explicit icon boxes prevent percentage-sized atlas sprites from collapsing in the market's grid. */
+.produce-food .item-art{display:flex;align-items:center;justify-content:center}
+.produce-food .item-art>.food-icon,.produce-food .item-art>.new-food-icon,.produce-food .item-art>.nectar-food{width:66px;height:66px;flex:0 0 66px}
+.produce-food .new-food-icon>.atlas-cutout,.produce-stock .new-food-icon>.atlas-cutout{width:92%!important;height:auto!important;max-width:100%;max-height:100%}
+@media(max-width:650px){.produce-food .item-art>.food-icon,.produce-food .item-art>.new-food-icon,.produce-food .item-art>.nectar-food{width:54px;height:54px;flex-basis:54px}}
