@@ -267,7 +267,7 @@ const decorAvailable=(type,zone)=>!!DECOR[type]&&(zone==='ocean'?DECOR[type].zon
 const DECOR={...SanctuaryPaths.styles,...THEMED_DECOR,...Object.fromEntries(Object.entries(LAMPS).map(([k,v])=>[k,{...v,art:-2}])),tree:{name:'Woodland tree',art:8,cost:35},sakura:{name:'Sakura tree',art:9,cost:65},fountain:{name:'Little fountain',art:10,cost:100},bridge:{name:'Wooden bridge',art:11,cost:60}};
 const isPath=type=>SanctuaryPaths.isPath(type);
 const isFence=type=>!!THEMED_DECOR[type]?.fence;
-const STRUCT={produceMarket:{name:'Produce market',art:-2},dwayneLake:{name:'Whispering Lily Lake',art:-2},cottage:{name:'Owner’s cottage',art:0},adoption:{name:'Adoption centre',art:1},nursery:{name:'Nursery',art:2},portal:{name:'Petalveil portal',art:3},crossnursery:{name:'Crossbreeding nursery',art:12},vet:{name:'Vet clinic',art:0},cove:{name:'Moonpearl Cove',art:-2}};
+const STRUCT={petalCafe:{name:'Petal Café',art:-2},produceMarket:{name:'Produce market',art:-2},dwayneLake:{name:'Whispering Lily Lake',art:-2},cottage:{name:'Owner’s cottage',art:0},adoption:{name:'Adoption centre',art:1},nursery:{name:'Nursery',art:2},portal:{name:'Petalveil portal',art:3},crossnursery:{name:'Crossbreeding nursery',art:12},vet:{name:'Vet clinic',art:0},cove:{name:'Moonpearl Cove',art:-2}};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 // World scale uses fixed silhouette lengths at 1x zoom, independent of enclosure level,
  // number of residents, coat, and camera. Tiny species are deliberately enlarged for playability.
@@ -354,7 +354,7 @@ function footprint(o){if(o?.type==='dwayneLake')return [3,3];if(o?.kind==='struc
 const plotText=o=>footprint(o).join(' × ');
 const solidBuilding=o=>o?.kind==='habitat'||o?.kind==='structure';
 // Main landmarks now have doors scaled to the 85-pixel workers.
-const structureArtSize=o=>o.type==='produceMarket'?[285,255]:o.type==='dwayneLake'?[325,225]:o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
+const structureArtSize=o=>o.type==='petalCafe'?[300,270]:o.type==='produceMarket'?[285,255]:o.type==='dwayneLake'?[325,225]:o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
 const structureBaseOffset=o=>o.type==='dwayneLake'?TILE_HEIGHT*1.15:o.structureCompact?(o.type==='cove'?20:TILE_HEIGHT*.37):TILE_HEIGHT*.78;
 const ZONES=['woodland','petalveil','ocean'];
 const zoneKey=o=>ZONES.includes(o?.zone)?o.zone:'woodland';
@@ -445,7 +445,7 @@ function historyGroups(s,type='all'){
 const defaultState=()=>{const fresh={version:SAVEVERSION,layoutVersion:2,startLandVersion:START_LAND_VERSION,magicSize:7,oceanSize:13,zone:'woodland',magicUnlocked:false,oceanUnlocked:false,coins:1100,stars:0,wood:12,xp:0,levelRewarded:1,owner:'Lily',sanctuary:'Woodland Sanctuary',hair:'Rose',outfit:'Cottagecore',ownerLook:{...OwnerAvatar.DEFAULT},staff:SanctuaryStaff.normalise(),size:START_WOODLAND_SIZE,quest:0,objects:[
  createObj('structure','cottage',2,1),createObj('structure','adoption',4,1),createObj('structure','nursery',6,1),createObj('structure','portal',8,0),createObj('decor','tree',1,0),createObj('decor','sakura',0,3),createObj('decor','tree',8,3),createObj('decor','fountain',4,3),
  ...[[2,2],[3,2],[4,2],[5,2],[6,2],[3,3],[3,4],[3,5],[4,5],[5,5],[6,5],[7,5]].map(([x,y])=>createObj('decor','path',x,y))
-],pets:[],births:[],arrivals:[],breedingHistory:[],breedingHistoryVersion:1,album:[],cove:SanctuaryCove.normalise(),dayStarted:Date.now(),daylightOnly:false,mooncaps:0,mooncapDigDue:0,mooncapNextDig:0,discovered:[],careCount:0,upgrades:0,lastGrant:Date.now(),introSeen:false,settings:{sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35},updated:Date.now()};migrateHabitatSpace(fresh);SanctuaryCare.normalise(fresh);SanctuaryCleaning.normalise(fresh);SanctuaryDonations.normalise(fresh);ensureClinic(fresh);SanctuaryProduce.normalise(fresh);ensureProduceMarket(fresh);fresh.landmarkVersion=1;fresh.roomyVersion=2;fresh.animalScaleVersion=SCALE_LAYOUT_VERSION;delete fresh.layoutNotice;return fresh};
+],pets:[],births:[],arrivals:[],breedingHistory:[],breedingHistoryVersion:1,album:[],cove:SanctuaryCove.normalise(),dayStarted:Date.now(),daylightOnly:false,mooncaps:0,mooncapDigDue:0,mooncapNextDig:0,discovered:[],careCount:0,upgrades:0,lastGrant:Date.now(),introSeen:false,settings:{sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35},updated:Date.now()};migrateHabitatSpace(fresh);SanctuaryCare.normalise(fresh);SanctuaryCleaning.normalise(fresh);SanctuaryDonations.normalise(fresh);ensureClinic(fresh);SanctuaryProduce.normalise(fresh);ensureProduceMarket(fresh);SanctuaryCafe.normalise(fresh);ensurePetalCafe(fresh);fresh.landmarkVersion=1;fresh.roomyVersion=2;fresh.animalScaleVersion=SCALE_LAYOUT_VERSION;delete fresh.layoutNotice;return fresh};
 function validSave(s){return s&&s.version===SAVEVERSION&&Number.isFinite(s.coins)&&s.coins>=0&&Array.isArray(s.objects)&&Array.isArray(s.pets)&&Array.isArray(s.births)&&Array.isArray(s.discovered)&&Number.isSafeInteger(s.size)&&s.size>=9&&s.size<=MAX_ZONE_SIZE}
 function occupies(o,x,y){const [w,h]=footprint(o);return x>=o.x&&y>=o.y&&x<o.x+w&&y<o.y+h}
 function freeRegion(objects,x,y,size,plot,exclude=null,clearance=true){
@@ -611,6 +611,14 @@ function ensureProduceMarket(s){
  if(site.size>s.size)s.scaleFreeWoodland=(s.scaleFreeWoodland||0)+site.size-s.size;
  s.size=site.size;Object.assign(market,site.pos);s.objects.push(market);
 }
+function ensurePetalCafe(s){
+ if(s.objects.some(o=>o.kind==='structure'&&o.type==='petalCafe'))return;
+ const woodland=s.objects.filter(o=>zoneKey(o)==='woodland'&&!o.stored),a=woodland.find(o=>o.type==='produceMarket');
+ const cafe=createObj('structure','petalCafe',(a?.x??5)+3,a?.y??5,{zone:'woodland'});
+ const site=scaleSite(woodland,cafe,s.size,cafe);if(!site.pos)return;
+ if(site.size>s.size)s.scaleFreeWoodland=(s.scaleFreeWoodland||0)+site.size-s.size;
+ s.size=site.size;Object.assign(cafe,site.pos);s.objects.push(cafe);
+}
 function ensureCove(s){
  if(!s.magicUnlocked||s.objects.some(o=>o.kind==='structure'&&o.type==='cove'))return;
  const others=s.objects.filter(o=>zoneKey(o)==='petalveil'),c=createObj('structure','cove',0,5,{zone:'petalveil'});
@@ -664,7 +672,7 @@ function migrateSave(s){
  SanctuaryLevels.normalise(s);
  normaliseBreeding(s);
  normaliseMooncaps(s); normaliseClock(s); normaliseAlbum(s); s.cove=SanctuaryCove.normalise(s.cove);
- SanctuaryCare.normalise(s);SanctuaryCleaning.normalise(s);SanctuaryDonations.normalise(s);SanctuaryProduce.normalise(s);
+ SanctuaryCare.normalise(s);SanctuaryCleaning.normalise(s);SanctuaryDonations.normalise(s);SanctuaryProduce.normalise(s);SanctuaryCafe.normalise(s);
  s.ownerLook=OwnerAvatar.normalise(s.ownerLook||{hair:s.hair,outfit:s.outfit});
  s.staff=SanctuaryStaff.normalise(s.staff);
  // Grant returning players the same four extra plot rows/columns as new players,
@@ -672,7 +680,7 @@ function migrateSave(s){
  const oldStartSize=s.size,needsStarterLand=s.startLandVersion!==START_LAND_VERSION;
  if(needsStarterLand){s.size=Math.min(MAX_ZONE_SIZE,s.size+START_WOODLAND_SIZE-OLD_WOODLAND_START);s.startLandVersion=START_LAND_VERSION}
  const starterNotice=needsStarterLand&&s.size>oldStartSize;
- const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);ensureDwayneLake(restored);ensureProduceMarket(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
+ const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);ensureDwayneLake(restored);ensureProduceMarket(restored);ensurePetalCafe(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
  s.settings={sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35,...s.settings};
  s.magicUnlocked=!!s.magicUnlocked||s.objects.some(o=>o.zone==='petalveil');
  s.oceanSize=Math.max(13,Math.min(MAX_ZONE_SIZE,Number.isSafeInteger(s.oceanSize)?s.oceanSize:13));
@@ -964,8 +972,8 @@ const SPONGLE_RECTS=[[20,39,706,659],[733,48,739,647],[1482,133,668,539]];
 const SPONGLE_CSS_RECTS=[[0,0,730,724],[730,0,745,724],[1475,0,697,724]];
 // Explicit source rectangles avoid cutting off ears or touching sprites where
 // the generated atlas rows have uneven heights. Both canvas and menus use them.
-const RESIDENT_ALPHA_CUTOFFS={produceMarket:12,charles:12,produceCrops:100,gardenPlants:100,fantasyPlants:100,birdWaterfowl:12,birdCoastal:205,birdRare:100,birdTiny:100,birdSong:12,birdPond:12,coastalBird:12,kiwiWood:12,shoebillMarsh:100,hatchEgg:12,plushFriends:12,lilyLake:12,oceanReefs:12,oceanLandmarks:220,"sheepFamily":12,"springerFamily":12,"cockerFamily":12,"bulldogFamily":12,"frogsAFamily":12,"frogsBFamily":12,"macawsFamily":12,"parrotsFamily":12,"owlsFamily":12,"frogHab":12,"parrotHab":12};
-const NEW_ATLASES={produceMarket:{"file":"produceMarket.webp","w":1402,"h":1122,"rects":[[15,9,1376,1103]]},charles:{"file":"charles.webp","w":1254,"h":1254,"rects":[[246,2,735,1249]]},produceCrops:{"file":"produceCrops.webp","w":1536,"h":1024,"rects":[[33,52,453,406],[540,64,455,405],[1052,43,449,423],[34,492,445,501],[526,511,472,469],[1051,611,457,356]]},gardenPlants:{"file":"gardenPlants.webp","w":1448,"h":1086,"rects":[[15,10,331,344],[359,4,366,350],[738,45,343,288],[1109,23,324,317],[19,411,327,294],[369,366,351,353],[792,370,226,347],[1132,373,282,345],[17,737,326,324],[364,735,352,321],[731,796,347,238],[1094,764,340,283]]},fantasyPlants:{"file":"fantasyPlants.webp","w":1774,"h":887,"rects":[[31,31,381,381],[466,34,397,371],[912,64,393,318],[1354,17,389,399],[29,474,380,365],[481,448,356,411],[913,485,393,354],[1357,467,386,383]]},birdWaterfowl:{"file":"birdWaterfowl.webp","w":1774,"h":887,"rects":[[28,9,366,436],[473,9,357,439],[906,9,370,438],[1364,8,363,440],[65,489,302,377],[508,489,291,376],[944,489,288,377],[1386,487,311,381]]},birdCoastal:{"file":"birdCoastal.webp","w":1774,"h":887,"rects":[[17,7,413,432],[460,6,412,435],[903,21,406,419],[1351,33,403,401],[49,450,357,437],[482,450,373,437],[938,466,361,421],[1395,482,332,391]]},birdRare:{"file":"birdRare.webp","w":1774,"h":887,"rects":[[58,12,314,439],[471,134,382,314],[914,36,392,397],[1367,39,382,395],[84,473,264,412],[495,545,334,325],[930,511,327,359],[1382,514,330,355]]},birdTiny:{"file":"birdTiny.webp","w":1774,"h":887,"rects":[[19,50,444,359],[467,48,436,364],[903,40,432,388],[1335,40,419,388],[26,504,419,329],[463,495,425,351],[922,495,376,372],[1359,490,384,379]]},birdSong:{"file":"birdSong.webp","w":1774,"h":887,"rects":[[6,43,469,371],[499,35,381,384],[913,34,404,384],[1358,31,398,389],[25,500,424,366],[509,475,356,394],[955,485,345,382],[1377,476,361,392]]},birdPond:{"file":"birdPond.webp","w":1536,"h":1024,"rects":[[46,127,320,236],[433,80,415,291],[908,35,575,347],[11,473,659,444],[687,424,840,552]]},coastalBird:{"file":"coastalBird.webp","w":1536,"h":1024,"rects":[[35,151,330,215],[424,122,459,259],[930,82,560,307],[8,519,677,398],[698,481,831,466]]},kiwiWood:{"file":"kiwiWood.webp","w":1536,"h":1024,"rects":[[64,126,293,236],[433,87,426,294],[910,9,577,386],[8,498,654,448],[694,423,835,577]]},shoebillMarsh:{"file":"shoebillMarsh.webp","w":1536,"h":1024,"rects":[[32,113,334,247],[421,70,448,319],[920,47,578,358],[12,468,665,462],[702,424,825,566]]},hatchEgg:{"file":"hatchEgg.webp","w":2172,"h":724,"rects":[[85,20,524,694],[808,17,530,697],[1549,7,524,708]]},plushFriends:{file:'plushFriends.webp',w:1536,h:1024,rects:[[36,247,563,750],[610,0,881,1021]]},lilyLake:{file:'lilyLake.webp',w:1536,h:1024,rects:[[7,77,1525,829]]},
+const RESIDENT_ALPHA_CUTOFFS={cafeDrinks:12,kerstin:12,petalCafe:12,produceMarket:12,charles:12,produceCrops:100,gardenPlants:100,fantasyPlants:100,birdWaterfowl:12,birdCoastal:205,birdRare:100,birdTiny:100,birdSong:12,birdPond:12,coastalBird:12,kiwiWood:12,shoebillMarsh:100,hatchEgg:12,plushFriends:12,lilyLake:12,oceanReefs:12,oceanLandmarks:220,"sheepFamily":12,"springerFamily":12,"cockerFamily":12,"bulldogFamily":12,"frogsAFamily":12,"frogsBFamily":12,"macawsFamily":12,"parrotsFamily":12,"owlsFamily":12,"frogHab":12,"parrotHab":12};
+const NEW_ATLASES={cafeDrinks:{"file":"cafeDrinks.webp","w":1536,"h":1024,"rects":[[164,9,229,465],[656,7,239,471],[1134,61,242,409],[151,504,251,486],[652,509,234,478],[1137,515,242,475]]},kerstin:{"file":"kerstin.webp","w":1134,"h":1387,"rects":[[127,0,850,1387]]},petalCafe:{"file":"petalCafe.webp","w":1312,"h":1199,"rects":[[23,9,1258,1154]]},produceMarket:{"file":"produceMarket.webp","w":1402,"h":1122,"rects":[[15,9,1376,1103]]},charles:{"file":"charles.webp","w":1254,"h":1254,"rects":[[246,2,735,1249]]},produceCrops:{"file":"produceCrops.webp","w":1536,"h":1024,"rects":[[33,52,453,406],[540,64,455,405],[1052,43,449,423],[34,492,445,501],[526,511,472,469],[1051,611,457,356]]},gardenPlants:{"file":"gardenPlants.webp","w":1448,"h":1086,"rects":[[15,10,331,344],[359,4,366,350],[738,45,343,288],[1109,23,324,317],[19,411,327,294],[369,366,351,353],[792,370,226,347],[1132,373,282,345],[17,737,326,324],[364,735,352,321],[731,796,347,238],[1094,764,340,283]]},fantasyPlants:{"file":"fantasyPlants.webp","w":1774,"h":887,"rects":[[31,31,381,381],[466,34,397,371],[912,64,393,318],[1354,17,389,399],[29,474,380,365],[481,448,356,411],[913,485,393,354],[1357,467,386,383]]},birdWaterfowl:{"file":"birdWaterfowl.webp","w":1774,"h":887,"rects":[[28,9,366,436],[473,9,357,439],[906,9,370,438],[1364,8,363,440],[65,489,302,377],[508,489,291,376],[944,489,288,377],[1386,487,311,381]]},birdCoastal:{"file":"birdCoastal.webp","w":1774,"h":887,"rects":[[17,7,413,432],[460,6,412,435],[903,21,406,419],[1351,33,403,401],[49,450,357,437],[482,450,373,437],[938,466,361,421],[1395,482,332,391]]},birdRare:{"file":"birdRare.webp","w":1774,"h":887,"rects":[[58,12,314,439],[471,134,382,314],[914,36,392,397],[1367,39,382,395],[84,473,264,412],[495,545,334,325],[930,511,327,359],[1382,514,330,355]]},birdTiny:{"file":"birdTiny.webp","w":1774,"h":887,"rects":[[19,50,444,359],[467,48,436,364],[903,40,432,388],[1335,40,419,388],[26,504,419,329],[463,495,425,351],[922,495,376,372],[1359,490,384,379]]},birdSong:{"file":"birdSong.webp","w":1774,"h":887,"rects":[[6,43,469,371],[499,35,381,384],[913,34,404,384],[1358,31,398,389],[25,500,424,366],[509,475,356,394],[955,485,345,382],[1377,476,361,392]]},birdPond:{"file":"birdPond.webp","w":1536,"h":1024,"rects":[[46,127,320,236],[433,80,415,291],[908,35,575,347],[11,473,659,444],[687,424,840,552]]},coastalBird:{"file":"coastalBird.webp","w":1536,"h":1024,"rects":[[35,151,330,215],[424,122,459,259],[930,82,560,307],[8,519,677,398],[698,481,831,466]]},kiwiWood:{"file":"kiwiWood.webp","w":1536,"h":1024,"rects":[[64,126,293,236],[433,87,426,294],[910,9,577,386],[8,498,654,448],[694,423,835,577]]},shoebillMarsh:{"file":"shoebillMarsh.webp","w":1536,"h":1024,"rects":[[32,113,334,247],[421,70,448,319],[920,47,578,358],[12,468,665,462],[702,424,825,566]]},hatchEgg:{"file":"hatchEgg.webp","w":2172,"h":724,"rects":[[85,20,524,694],[808,17,530,697],[1549,7,524,708]]},plushFriends:{file:'plushFriends.webp',w:1536,h:1024,rects:[[36,247,563,750],[610,0,881,1021]]},lilyLake:{file:'lilyLake.webp',w:1536,h:1024,rects:[[7,77,1525,829]]},
 oceanReefs:{"file":"oceanReefs.webp","w":1536,"h":1024,"rects":[[57,156,283,183],[447,113,384,243],[940,68,533,308],[13,457,633,434],[660,397,867,574]]},oceanLandmarks:{"file":"oceanLandmarks.webp","w":1774,"h":887,"rects":[[14,8,408,426],[461,10,409,422],[899,14,425,391],[1353,8,400,423],[32,455,385,420],[459,490,402,366],[950,449,308,438],[1400,449,318,436]]},
 sheepFamily:{"file":"sheepFamily.webp","w":1774,"h":887,"rects":[[32,17,393,427],[466,28,401,416],[909,21,404,422],[1356,10,397,435],[49,496,333,370],[481,501,351,365],[915,489,355,367],[1394,494,308,378]]},
 springerFamily:{"file":"springerFamily.webp","w":1774,"h":887,"rects":[[10,15,416,415],[455,15,416,415],[896,15,417,415],[1344,15,414,415],[15,498,384,354],[472,519,395,328],[914,504,402,352],[1373,490,390,351]]},
@@ -1326,7 +1334,7 @@ function renderAlbum(){
  open('Petal Paws scrapbook','<div class="album-cover"><span class="ui-icon ui-book" aria-hidden="true"></span><div><h3>Our little family</h3><p>'+discovered+' / '+total+' varieties collected · '+(state.album||[]).length+' individual memories</p></div></div><div class="pet-progress"><i style="width:'+discovered/total*100+'%"></i></div>'+tabs+selector+body,'collection');
 }
 function open(title,body,key){if(key!=='hatch'&&hatchSession){hatchSession=null;refreshArrivalNotice()}if(key!=='breed'&&key!=='journal')resetBreedFocus();if(key!=='pet'&&groomingSession)closeGrooming(false);if(currentPanel==='play'&&key!=='play')closePlay(false);if(key!=='adopt')resetAdoptFocus();if(key==='quest'||key==='settings')body=guideEntry()+body;body=guidePanelTip(key)+body;if(key!=='profile')ownerDraft=null;panel.classList.toggle('owner-editor',key==='profile');currentPanel=key;refreshArrivalNotice();syncSoundscape();panel.hidden=false;panel.innerHTML='<div class="panel-header"><h2>'+esc(title)+'</h2><button class="close" data-act="close" aria-label="Close panel"><span class="control-icon control-close" aria-hidden="true"></span></button></div><div class="panel-body">'+body+'</div>';document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('active',b.dataset.panel===(key==='hybrid'?'breed':key)));}
-function closePanel(){if(hatchSession){hatchSession=null;refreshArrivalNotice()}resetBreedFocus();resetAdoptFocus();sellConfirmId='';growConfirmId='';closePetting(false);closePlay(false);closeGrooming(false);closeCleaning(false);closeSyringe(false);closeFeeding(false);panel.hidden=true;panel.classList.remove('owner-editor');ownerDraft=null;currentPanel='';refreshArrivalNotice();syncSoundscape();document.querySelectorAll('.dock button').forEach(b=>b.classList.remove('active'))}
+function closePanel(){if(hatchSession){hatchSession=null;refreshArrivalNotice()}resetBreedFocus();resetAdoptFocus();sellConfirmId='';growConfirmId='';closePetting(false);closePlay(false);closeGrooming(false);closeCleaning(false);closeSyringe(false);closeFeeding(false);closeCafeGame(false);panel.hidden=true;panel.classList.remove('owner-editor');ownerDraft=null;currentPanel='';refreshArrivalNotice();syncSoundscape();document.querySelectorAll('.dock button').forEach(b=>b.classList.remove('active'))}
 // Independent appearance properties, migrated from the original profile's labels.
 function ownerLook(s=state){return OwnerAvatar.normalise(s.ownerLook||{hair:s.hair,outfit:s.outfit})}
 var ownerDraft=null,ownerTab='hair',ownerHudKey='';
@@ -1431,11 +1439,11 @@ function tripCountText(due){let secs=Math.max(0,Math.ceil((due-Date.now())/1000)
 function renderTeam(id){
  if(id&&SanctuaryStaff.worker(id))selectedWorker=id;
  const scroll=currentPanel==='team'?panel.querySelector('.panel-body')?.scrollTop||0:0,unlocked=SanctuaryStaff.roster(state.staff,level()).length,home=workerCount(),next=SanctuaryStaff.TEAM.find(w=>level()<w.level),hireable=SanctuaryStaff.TEAM.filter(w=>w.cost&&level()>=w.level&&!state.staff[w.id].hired).length;
- open('Sanctuary team','<div class="staff-summary"><div><strong>'+home+' of '+unlocked+' available</strong><br><small>Sanctuary level '+level()+'</small></div><span class="tag green">'+(hireable?hireable+' ready to hire':next?'Next worker: Lv. '+next.level:'Team complete')+'</span></div><p>Workers wander around the sanctuary when home. Send them to fundraisers for coins and XP, but leave enough workers home for construction. Your first three workers join for free; from level 10, hire new permanent teammates with coins.</p><h3>Supplies</h3>'+inventory([...SanctuaryCare.NURSERY,...SanctuaryCare.MATERIALS])+' '+SanctuaryStaff.TEAM.map(w=>{
+ open('Sanctuary team','<div class="staff-summary"><div><strong>'+home+' of '+unlocked+' available</strong><br><small>Sanctuary level '+level()+'</small></div><span class="tag green">'+(hireable?hireable+' ready to hire':next?'Next worker: Lv. '+next.level:'Team complete')+'</span></div><button class="soft-btn wide staff-action" data-act="panel" data-key="cafe">Petal Café · fundraiser drinks</button><p>Workers wander around the sanctuary when home. Send them to fundraisers for coins and XP, but leave enough workers home for construction. Your first three workers join for free; from level 10, hire new permanent teammates with coins.</p><h3>Supplies</h3>'+inventory([...SanctuaryCare.NURSERY,...SanctuaryCare.MATERIALS])+' '+SanctuaryStaff.TEAM.map(w=>{
   const locked=level()<w.level,record=state.staff[w.id],needsHire=!!w.cost&&!record.hired,trip=record.trip,t=trip&&SanctuaryStaff.mission(trip.id),last=record.last&&SanctuaryStaff.mission(record.last.id);
   const active=selectedWorker===w.id,job=state.objects.find(o=>o.construction?.workers.includes(w.id)),cleanJob=state.objects.find(o=>o.autoClean?.worker===w.id);
   return (w.id==='maple'?'<h3>Recruit new teammates</h3>':'')+'<article class="staff-card '+(locked?'locked':'')+'" id="staff-'+w.id+'"><div class="staff-card-head"><canvas class="staff-portrait" width="176" height="208" data-staff-picture="'+w.id+'" role="img" aria-label="'+w.name+'"></canvas><div><strong class="staff-name">'+w.name+'</strong><span class="staff-role">'+w.role+'</span><span class="staff-status '+(locked?'locked':t?'away':job||cleanJob?'busy':'')+'">'+(locked?'Unlocks at level '+w.level:needsHire?'Available to hire':t?'Fundraising':job?'Building':cleanJob?'Cleaning':'At home')+'</span>'+(last&&!locked&&!needsHire&&!t?'<div class="staff-last">Last trip: +'+last.coins.toLocaleString()+' coins</div>':'')+'</div></div>'+
-   (needsHire?'<div class="staff-recruit"><span>One-time hire: '+uiIcon('coin','inline-icon','Coins')+' '+w.cost.toLocaleString()+'</span>'+(locked?'<small>Available at Lv. '+w.level+'</small>':'<button class="primary wide staff-action" data-act="hireWorker" data-id="'+w.id+'">Hire '+w.name+' · '+w.cost.toLocaleString()+' coins</button>')+'</div>':locked?'':job?'<div class="staff-trip"><strong>'+SPECIES[job.type].habitat+'</strong><div class="row-between"><span class="countdown" data-care-due="'+job.construction.due+'">'+tripCountText(job.construction.due)+'</span><button class="soft-btn small" data-act="construction" data-id="'+job.id+'">View build</button></div></div>':cleanJob?'<div class="staff-trip"><strong>Cleaning '+esc(SPECIES[cleanJob.type].habitat)+'</strong><div class="row-between"><span class="countdown" data-care-due="'+cleanJob.autoClean.due+'">'+tripCountText(cleanJob.autoClean.due)+'</span><button class="soft-btn small" data-act="cleanChoice" data-id="'+cleanJob.id+'">View clean</button></div></div>':t?'<div class="staff-trip"><div class="row-between"><strong>'+t.name+'</strong><span class="countdown" data-staff-due="'+trip.due+'">'+tripCountText(trip.due)+'</span></div><small>Returning with '+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</small>'+tripSupplies(t)+'</div>':'<button class="soft-btn wide staff-action" data-act="workerSelect" data-id="'+w.id+'">'+(active?'Hide fundraisers':'Choose fundraiser')+'</button>'+(active?'<div class="staff-mission-grid">'+SanctuaryStaff.TRIPS.map(t=>'<button class="primary" data-act="workerTrip" data-id="'+w.id+'" data-trip="'+t.id+'"><small>'+t.name+'</small><strong>'+durationText(t.minutes)+'</strong><span>'+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</span>'+tripSupplies(t)+'</button>').join('')+'</div>'+(home===1?'<p class="hint">Sending your last worker means you cannot build until they return.</p>':''):''))+'</article>';
+   (needsHire?'<div class="staff-recruit"><span>One-time hire: '+uiIcon('coin','inline-icon','Coins')+' '+w.cost.toLocaleString()+'</span>'+(locked?'<small>Available at Lv. '+w.level+'</small>':'<button class="primary wide staff-action" data-act="hireWorker" data-id="'+w.id+'">Hire '+w.name+' · '+w.cost.toLocaleString()+' coins</button>')+'</div>':locked?'':job?'<div class="staff-trip"><strong>'+SPECIES[job.type].habitat+'</strong><div class="row-between"><span class="countdown" data-care-due="'+job.construction.due+'">'+tripCountText(job.construction.due)+'</span><button class="soft-btn small" data-act="construction" data-id="'+job.id+'">View build</button></div></div>':cleanJob?'<div class="staff-trip"><strong>Cleaning '+esc(SPECIES[cleanJob.type].habitat)+'</strong><div class="row-between"><span class="countdown" data-care-due="'+cleanJob.autoClean.due+'">'+tripCountText(cleanJob.autoClean.due)+'</span><button class="soft-btn small" data-act="cleanChoice" data-id="'+cleanJob.id+'">View clean</button></div></div>':t?'<div class="staff-trip"><div class="row-between"><strong>'+t.name+'</strong><span class="countdown" data-staff-due="'+trip.due+'">'+tripCountText(trip.due)+'</span></div><small>Returning with '+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</small>'+tripSupplies(t)+'<button class="soft-btn small staff-action" data-act="cafeWorker" data-id="'+w.id+'">Give a café drink</button></div>':'<button class="soft-btn wide staff-action" data-act="workerSelect" data-id="'+w.id+'">'+(active?'Hide fundraisers':'Choose fundraiser')+'</button>'+(active?'<div class="staff-mission-grid">'+SanctuaryStaff.TRIPS.map(t=>'<button class="primary" data-act="workerTrip" data-id="'+w.id+'" data-trip="'+t.id+'"><small>'+t.name+'</small><strong>'+durationText(t.minutes)+'</strong><span>'+uiIcon('coin','inline-icon','Coins')+' '+t.coins.toLocaleString()+' · '+t.xp+' XP</span>'+tripSupplies(t)+'</button>').join('')+'</div>'+(home===1?'<p class="hint">Sending your last worker means you cannot build until they return.</p>':''):''))+'</article>';
  }).join('')+'<p class="hint">Trips continue when you close the game. Rewards are added automatically when workers return.</p>','team');
  panel.querySelectorAll('[data-staff-picture]').forEach(c=>OwnerAvatar.preview(c,SanctuaryStaff.worker(c.dataset.staffPicture).look));
  if(scroll)panel.querySelector('.panel-body').scrollTop=scroll;
@@ -1585,7 +1593,7 @@ function discoverLake(){
 function renderPanel(key){if(visiting)return;switch(key){
 case 'lilyLake':renderLilyLake();break;case 'quentin':talkQuentin();break;
 case 'community':renderCommunity();break;
-case 'market':renderProduceMarket();break;case 'crop':renderCrop(selectedCrop);break;case 'pantryFeed':renderPantryFeed(selectedPet);break;
+case 'cafe':renderCafe();break;case 'market':renderProduceMarket();break;case 'crop':renderCrop(selectedCrop);break;case 'pantryFeed':renderPantryFeed(selectedPet);break;
 case 'cove':renderCove();break;
 case 'forage':renderForage();break;case 'deerList':renderDeerList();break;
 case 'guide':renderGuide();break;
@@ -2639,6 +2647,118 @@ function giveProduce(id,food){
  if(!p||SanctuaryCare.atVet(p)||!SanctuaryProduce.feed(state,p,food,SanctuaryFeeding.DIETS[feedingType(p)])){notify('That snack isn’t available right now.');return}
  commit();playSfx(SanctuarySound.feedCue(p.type,food),{channel:'feed'});notify(p.name+' enjoyed a snack! +5 bond · +1 XP');renderPet(id);
 }
+let cafeTab='recipes',cafeWorker='',cafeSession=null,cafeMeterTimer=null,cafeMeterStart=0,cafeMeterValue=0;
+const cafeDialog=$('cafeDialog');
+const cafeArt=id=>cutout('cafeDrinks',SanctuaryCafe.recipe(id).index);
+const activeCafeWorkers=()=>SanctuaryStaff.roster(state.staff,level()).filter(w=>{const t=state.staff[w.id]?.trip;return t&&t.due>Date.now()});
+const cafeStars=q=>'★'.repeat(q)+'☆'.repeat(3-q);
+function renderCafe(tab,worker){
+ if(visiting)return;
+ if(['recipes','stock'].includes(tab))cafeTab=tab;
+ if(worker)cafeWorker=worker;
+ const staff=activeCafeWorkers();if(!staff.some(w=>w.id===cafeWorker))cafeWorker=staff[0]?.id||'';
+ const tabs='<div class="choices cafe-tabs"><button class="choice '+(cafeTab==='recipes'?'selected':'')+'" data-act="cafeTab" data-tab="recipes">Make drinks</button><button class="choice '+(cafeTab==='stock'?'selected':'')+'" data-act="cafeTab" data-tab="stock">Ready drinks</button></div>';
+ const top='<div class="produce-keeper cafe-keeper"><div class="produce-charles">'+cutout('kerstin',0)+'</div><div><h3>Kerstin</h3><p>Let’s make something lovely for your hardworking team!</p><button class="soft-btn small" data-act="cafeFocus">Find café</button></div></div>';
+ let body='';
+ if(cafeTab==='recipes'){
+  body='<p>Make drinks to shorten fundraising trips. Better quality gives a bigger boost. Store drinks until you need them!</p>'+SanctuaryCafe.RECIPES.map(r=>{
+   const locked=level()<r.level,pantry=SanctuaryCafe.canPantry(state,r),discovered=state.cafe.discovered.includes(r.id);
+   return '<article class="item cafe-recipe"><div class="item-art">'+cafeArt(r.id)+'</div><div class="item-detail"><strong>'+r.name+'</strong><small>Up to '+r.minutes+' min faster · '+r.coins+' coins'+(locked?' · Lv. '+r.level:'')+(discovered?' · Recipe learned':'')+'</small><div class="produce-buy"><button class="primary small" data-act="cafeStart" data-id="'+r.id+'" '+(!SanctuaryCafe.canStart(state,r.id,level())?'disabled':'')+'>Make drink</button>'+(r.pantry&&pantry?'<button class="soft-btn small" data-act="cafeStart" data-id="'+r.id+'" data-pantry="1" '+(!SanctuaryCafe.canStart(state,r.id,level(),true)?'disabled':'')+'>Use '+esc(produceLabel(r.pantry).toLowerCase())+' · '+SanctuaryCafe.price(r,true)+' coins</button>':'')+'</div></div></article>';
+  }).join('');
+ }else{
+  const stored=SanctuaryCafe.RECIPES.filter(r=>SanctuaryCafe.total(state,r.id)>0);
+  body='<p>Pick a worker who is fundraising, then give them a drink. Their remaining trip time will shrink immediately.</p>'+(staff.length?'<label class="select-row">Worker<select class="form-text" id="cafeWorker">'+staff.map(w=>'<option value="'+w.id+'" '+(cafeWorker===w.id?'selected':'')+'>'+esc(w.name)+' · '+esc(SanctuaryStaff.mission(state.staff[w.id].trip.id).name)+'</option>').join('')+'</select></label><div class="notice">Selected worker returns in <span data-staff-due="'+state.staff[cafeWorker].trip.due+'">'+tripCountText(state.staff[cafeWorker].trip.due)+'</span>.</div>':'<div class="notice">All workers are home. Your drinks will stay safely stored.</div>')+(stored.length?stored.flatMap(r=>[3,2,1].filter(q=>SanctuaryCafe.count(state,r.id,q)).map(q=>'<article class="item cafe-recipe"><div class="item-art">'+cafeArt(r.id)+'</div><div class="item-detail"><strong>'+r.name+'</strong><small class="cafe-quality">'+cafeStars(q)+' · '+SanctuaryCafe.qualityNames[q]+'</small><small>'+SanctuaryCafe.minutes(r,q)+' min faster · '+SanctuaryCafe.count(state,r.id,q)+' stored</small><button class="primary small" data-act="cafeServe" data-id="'+r.id+'" data-q="'+q+'" '+(!cafeWorker?'disabled':'')+'>Give drink</button></div></article>')).join(''):'<div class="empty">No ready drinks yet. Make a drink with Kerstin first.</div>')+'<button class="soft-btn wide staff-action" data-act="cafeTab" data-tab="recipes">Make another drink</button>';
+ }
+ open('Petal Café',top+tabs+body,'cafe');
+}
+function focusCafe(){
+ if(visiting)return;
+ const o=state.objects.find(o=>o.type==='petalCafe');if(!o){notify('No clear café plot yet. You can still make drinks here.');return}
+ if(state.zone!==zoneOf(o)&&!enterZone(zoneOf(o)))return;cancelPlacement();closePanel();focusPlot(o.x,o.y,o);
+}
+function cafeServe(id,q){
+ if(visiting)return;
+ const res=SanctuaryCafe.serve(state,cafeWorker,id,q);
+ if(!res){notify('That drink or fundraiser is no longer available.');renderCafe('stock');return}
+ playSfx('success',{channel:'reward'});
+ if(res.finished){tick(true);notify(res.worker+' is back from fundraising!')}
+ else{commit();notify(res.worker+' will return '+Math.ceil(res.ms/60000)+' min sooner!')}
+ renderCafe('stock');
+}
+const cafeSteps=['cup','ingredients','brew','pour','topping'];
+function cafeShuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function openCafeGame(id,pantry=false){
+ if(visiting||cafeSession||feedingSession||pettingSession||playSession||groomingSession||cleaningSession||syringeSession)return;
+ const g=SanctuaryCafe.start(state,id,level(),pantry);if(!g){notify('This drink is locked, your supplies are short, or its storage is full.');return}
+ const r=SanctuaryCafe.recipe(id);
+ g.ingredientChoices=cafeShuffle([...r.ingredients,...cafeShuffle(SanctuaryCafe.INGREDIENTS.filter(x=>!r.ingredients.includes(x))).slice(0,3)]);
+ g.toppingChoices=cafeShuffle([r.topping,...cafeShuffle(SanctuaryCafe.TOPPINGS.filter(x=>x!==r.topping)).slice(0,2)]);
+ g.cupChoices=cafeShuffle(SanctuaryCafe.CUPS);
+ cafeSession=g;$('cafeGameTitle').textContent=r.name;renderCafeGame();cafeDialog.showModal();
+}
+function closeCafeGame(returnToCafe=true){
+ if(!cafeSession)return;
+ clearInterval(cafeMeterTimer);cafeMeterTimer=null;cafeSession=null;
+ if(cafeDialog.open)cafeDialog.close();
+ if(returnToCafe&&currentPanel==='cafe')renderCafe(cafeTab);
+}
+function cafeOption(value,action,selected=false){
+ return '<button type="button" class="cafe-option '+(selected?'selected':'')+'" data-cafe-action="'+action+'" data-value="'+esc(value)+'" '+(action==='ingredient'?'aria-pressed="'+selected+'"':'')+'>'+esc(value)+'</button>';
+}
+function renderCafeGame(){
+ const g=cafeSession;if(!g)return;const r=SanctuaryCafe.recipe(g.id),step=cafeSteps.indexOf(g.stage);
+ $('cafeGameSteps').innerHTML=cafeSteps.map((s,i)=>'<span class="cafe-step '+(g.stage==='done'||i<step?'done':i===step?'active':'')+'">'+['Cup','Mix','Make','Pour','Top'][i]+'</span>').join('');
+ $('cafeGameOrder').textContent=g.stage==='done'?'':r.cup+' · '+r.ingredients.join(' + ')+' · '+r.topping;
+ let body='';
+ switch(g.stage){
+ case 'cup':body='<div class="cafe-stage cafe-cup-display"><div class="cafe-empty-cup" aria-hidden="true"></div><h3>Choose the right cup</h3></div><div class="cafe-options">'+g.cupChoices.map(v=>cafeOption(v,'cup')).join('')+'</div>';break;
+ case 'ingredients':body='<h3>Choose the two ingredients</h3><div class="cafe-options">'+g.ingredientChoices.map(v=>cafeOption(v,'ingredient',g.ingredients.includes(v))).join('')+'</div><button class="primary wide" data-cafe-action="mix" '+(g.ingredients.length!==2?'disabled':'')+'>Mix ingredients ('+g.ingredients.length+'/2)</button>';break;
+ case 'brew':case 'pour':{
+  const pouring=g.stage==='pour',target=r[g.stage],reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  body='<div class="cafe-stage"><div class="'+(pouring?'cafe-glass':'cafe-mixer')+'" style="--drink-color:'+r.color+'"><div id="cafeLiquid" class="cafe-liquid" style="height:0%"></div>'+(pouring?'':'<div class="cafe-mixer-blades" aria-hidden="true">✿</div>')+'</div><h3>'+(pouring?'Pour into the cup':r.method+' the drink')+'</h3><p>'+(reduced?'Adjust the slider into the green target.':'Tap start, then stop when the marker is in the green target.')+'</p></div><div class="cafe-meter" aria-hidden="true"><div class="cafe-target" style="left:'+Math.max(0,target-10)+'%;width:20%"></div><div id="cafeMeterFill" class="cafe-meter-fill"></div></div><div id="cafeMeterReadout" class="cafe-meter-readout" aria-live="off">0%</div>'+(reduced?'<input id="cafeRange" class="cafe-range" type="range" min="0" max="100" value="0" aria-label="Drink progress"><button class="primary wide" data-cafe-action="meterConfirm">Confirm</button>':'<button class="primary wide cafe-start-stop" id="cafeMeterButton" data-cafe-action="meterToggle">Start '+(pouring?'pouring':r.method.toLowerCase())+'</button>');
+  break;
+ }
+ case 'topping':body='<div class="cafe-stage cafe-topping-display"><div class="cafe-glass" style="--drink-color:'+r.color+'"><div class="cafe-liquid" style="height:78%"></div></div><h3>Choose the finishing touch</h3></div><div class="cafe-options">'+g.toppingChoices.map(v=>cafeOption(v,'topping')).join('')+'</div>';break;
+ case 'done':{
+  const result=g.result,title=result?SanctuaryCafe.qualityNames[result.quality]+' drink!':'Could not store this drink';
+  body='<div class="cafe-result"><div class="cafe-drink-hero">'+cafeArt(r.id)+'</div><h3>'+title+'</h3>'+(result?'<div class="cafe-result-stars">'+cafeStars(result.quality)+'</div><p>'+result.score+'/8 recipe points · '+result.minutes+' min faster</p><p>Stored in your ready drinks.</p>':'<p>Your coins or pantry changed while making this drink. No ingredients were charged.</p>')+'</div><button class="primary wide" data-cafe-action="done">Done</button>';break;
+ }}
+ $('cafeGameBody').innerHTML=body;
+}
+function updateCafeMeter(value){
+ cafeMeterValue=Math.max(0,Math.min(100,value));
+ const n=$('cafeMeterFill'),liquid=$('cafeLiquid'),read=$('cafeMeterReadout');
+ if(n)n.style.width=cafeMeterValue+'%';if(liquid)liquid.style.height=cafeMeterValue+'%';if(read)read.textContent=Math.round(cafeMeterValue)+'%';
+}
+function finishCafeMeter(value){
+ const g=cafeSession;if(!g)return;
+ clearInterval(cafeMeterTimer);cafeMeterTimer=null;if(!SanctuaryCafe.meter(g,value))return;
+ playSfx('liquid',{channel:'cafe'});renderCafeGame();
+}
+function toggleCafeMeter(){
+ const g=cafeSession;if(!g||!['brew','pour'].includes(g.stage))return;
+ if(cafeMeterTimer!==null){finishCafeMeter((performance.now()-cafeMeterStart)/(g.stage==='pour'?2400:2200)*100);return}
+ cafeMeterStart=performance.now();updateCafeMeter(0);const b=$('cafeMeterButton');if(b)b.textContent='Stop!';
+ playSfx('liquid',{channel:'cafe'});
+ cafeMeterTimer=setInterval(()=>{if(cafeSession!==g){clearInterval(cafeMeterTimer);cafeMeterTimer=null;return}const elapsed=(performance.now()-cafeMeterStart)/(g.stage==='pour'?2400:2200)*100;updateCafeMeter(elapsed);if(elapsed>=100)finishCafeMeter(100)},30);
+}
+function handleCafeGame(action,value){
+ const g=cafeSession;if(!g)return;
+ if(action==='done'){cafeTab='stock';closeCafeGame();return}
+ if(action==='meterToggle'){toggleCafeMeter();return}
+ if(action==='meterConfirm'){finishCafeMeter(+($('cafeRange')?.value||0));return}
+ if(action==='cup'&&SanctuaryCafe.selectCup(g,value)||action==='ingredient'&&SanctuaryCafe.selectIngredient(g,value)||action==='mix'&&SanctuaryCafe.confirmIngredients(g)){playSfx('feed-leaf',{channel:'cafe'});renderCafeGame();return}
+ if(action==='topping'&&SanctuaryCafe.topping(g,value)){
+  g.result=SanctuaryCafe.finish(state,g,level());if(g.result){const original=state;commit();if(state!==original)g.result=null;else playSfx('success',{channel:'reward'})}
+  renderCafeGame();
+ }
+}
+cafeDialog.addEventListener('click',e=>{const b=e.target.closest('[data-cafe-action]');if(b&&!b.disabled)handleCafeGame(b.dataset.cafeAction,b.dataset.value)});
+cafeDialog.addEventListener('input',e=>{if(e.target.id==='cafeRange')updateCafeMeter(+e.target.value)});
+$('cafeGameClose').onclick=()=>closeCafeGame();
+cafeDialog.addEventListener('cancel',e=>{e.preventDefault();closeCafeGame()});
+cafeDialog.addEventListener('close',()=>{if(cafeSession)closeCafeGame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cafeSession&&cafeMeterTimer!==null){clearInterval(cafeMeterTimer);cafeMeterTimer=null;renderCafeGame()}});
 function closeFeeding(returnToPet=true){
  const session=feedingSession;if(!session)return;
  feedingSession=null;clearTimeout(session.timer);clearInterval(session.clock);
@@ -2740,7 +2860,7 @@ function renderGuide(){
 function guideChange(index){state.guideActive=true;state.guideStep=Math.max(0,Math.min(GUIDE.length-1,index));commit();renderGuide()}
 
 panel.addEventListener('input',e=>{if(ownerDraft&&['ownerName','sanctuaryName'].includes(e.target.id)){if(e.target.id==='ownerName')ownerDraft.name=e.target.value;else ownerDraft.sanctuary=e.target.value;paintOwnerPreviews()}if(e.target.id==='adoptName')adoptName=e.target.value;if(['musicVolume','effectsVolume','ambientVolume'].includes(e.target.id)){state.settings[e.target.id]=Number(e.target.value);updateAudio()}});
-panel.addEventListener('change',e=>{if(e.target.id==='homeSel'){adoptHomeId=e.target.value;return}if(e.target.id==='coveGemSel'){coveGem=e.target.value;renderCove();return}if(e.target.id==='covePetSel'){covePetId=e.target.value;renderCove();return}if(e.target.id==='albumSpecies'){albumSpecies=e.target.value;renderAlbum();return}if(e.target.id==='journalSpecies'){journalSpecies=e.target.value;renderBreedingJournal();return}if(e.target.id==='guideTopic'){guideChange(Number(e.target.value));return}if(['musicVolume','effectsVolume','ambientVolume'].includes(e.target.id)){save();if(e.target.id==='effectsVolume')playAnimal('rabbit')}if(e.target.id==='hybridRabbit'){hybridRabbit=e.target.value;hybridAx='';renderHybrid()}if(e.target.id==='hybridAx'){hybridAx=e.target.value;renderHybrid()}if(e.target.id==='hybridHome'){hybridHome=e.target.value}if(e.target.id==='femaleSel'){breedF=e.target.value;if(!breedFocus)breedM='';renderBreed()}if(e.target.id==='maleSel'){breedM=e.target.value;renderBreed()}if(e.target.id==='importFile'){let file=e.target.files[0];if(file)file.text().then(t=>{try{let s=JSON.parse(t);if(!validSave(s))throw Error();if(confirm('Replace your current sanctuary with this save?')){state=migrateSave(s);state.introSeen=true;updateAudio();save(true);refresh();centerCamera();closePanel();notify('Sanctuary restored!')}}catch(e){notify('That file is not a valid sanctuary save.')}})}});
+panel.addEventListener('change',e=>{if(e.target.id==='cafeWorker'){cafeWorker=e.target.value;renderCafe('stock');return}if(e.target.id==='homeSel'){adoptHomeId=e.target.value;return}if(e.target.id==='coveGemSel'){coveGem=e.target.value;renderCove();return}if(e.target.id==='covePetSel'){covePetId=e.target.value;renderCove();return}if(e.target.id==='albumSpecies'){albumSpecies=e.target.value;renderAlbum();return}if(e.target.id==='journalSpecies'){journalSpecies=e.target.value;renderBreedingJournal();return}if(e.target.id==='guideTopic'){guideChange(Number(e.target.value));return}if(['musicVolume','effectsVolume','ambientVolume'].includes(e.target.id)){save();if(e.target.id==='effectsVolume')playAnimal('rabbit')}if(e.target.id==='hybridRabbit'){hybridRabbit=e.target.value;hybridAx='';renderHybrid()}if(e.target.id==='hybridAx'){hybridAx=e.target.value;renderHybrid()}if(e.target.id==='hybridHome'){hybridHome=e.target.value}if(e.target.id==='femaleSel'){breedF=e.target.value;if(!breedFocus)breedM='';renderBreed()}if(e.target.id==='maleSel'){breedM=e.target.value;renderBreed()}if(e.target.id==='importFile'){let file=e.target.files[0];if(file)file.text().then(t=>{try{let s=JSON.parse(t);if(!validSave(s))throw Error();if(confirm('Replace your current sanctuary with this save?')){state=migrateSave(s);state.introSeen=true;updateAudio();save(true);refresh();centerCamera();closePanel();notify('Sanctuary restored!')}}catch(e){notify('That file is not a valid sanctuary save.')}})}});
 panel.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled)return;let d=b.dataset,a=d.act;if(visiting){if(a==='close')closePanel();return}switch(a){
 case 'hatchEgg':openEggHatch(d.id);break;case 'nameHatch':{const p=state.pets.find(p=>p.id===d.id);if(p){const name=$('hatchName')?.value.trim().slice(0,24);if(name)p.name=name;removeArrival(p.id);commit();renderPet(p.id)}}break;case 'lakeDiscover':discoverLake();break;case 'lakeFocus':{const lake=zoneObjects().find(o=>o.type==='dwayneLake');if(lake){closePanel();focusPlot(lake.x,lake.y,lake)}}break;case 'communityShare':shareCommunity();break;
 case 'communityCopy':copyCommunity();break;
@@ -2757,7 +2877,7 @@ case 'coveApply':{const p=state.pets.find(p=>p.id===covePetId),id=d.gem;if(isMag
 case 'albumTab':if(['varieties','pets','magic'].includes(d.tab)){albumTab=d.tab;albumSpecies='all';renderAlbum()}break;
 case 'skipNight':if(lightPhase(state).night){state.dayStarted=Date.now();commit();notify('Good morning, sanctuary!');updateClock();if(currentPanel==='settings')renderPanel('settings')}break;
 case 'daylightOnly':state.daylightOnly=!state.daylightOnly;if(!state.daylightOnly)state.dayStarted=Date.now();commit();updateClock();renderPanel('settings');break;
-case 'marketFocus':focusProduceMarket();break;case 'marketTab':renderProduceMarket(d.tab);break;case 'produceBuy':buyProduce(d.id,+d.qty);break;case 'plantCrop':plantCrop(d.type);break;case 'cropVisit':visitCrop(d.id);break;case 'cropWater':waterCrop(d.id);break;case 'cropHarvest':harvestCrop(d.id);break;case 'pantryFeed':renderPantryFeed(d.id);break;case 'pantryGive':giveProduce(d.id,d.food);break;case 'collectDonation':collectDonation(d.id);break;case 'collectAllDonations':collectAllDonations();break;
+case 'cafeTab':renderCafe(d.tab);break;case 'cafeWorker':renderCafe('stock',d.id);break;case 'cafeFocus':focusCafe();break;case 'cafeStart':openCafeGame(d.id,d.pantry==='1');break;case 'cafeServe':cafeServe(d.id,+d.q);break;case 'marketFocus':focusProduceMarket();break;case 'marketTab':renderProduceMarket(d.tab);break;case 'produceBuy':buyProduce(d.id,+d.qty);break;case 'plantCrop':plantCrop(d.type);break;case 'cropVisit':visitCrop(d.id);break;case 'cropWater':waterCrop(d.id);break;case 'cropHarvest':harvestCrop(d.id);break;case 'pantryFeed':renderPantryFeed(d.id);break;case 'pantryGive':giveProduce(d.id,d.food);break;case 'collectDonation':collectDonation(d.id);break;case 'collectAllDonations':collectAllDonations();break;
 case 'cleanChoice':renderCleaningChoice(d.id);break;case 'assignClean':assignClean(d.id,d.worker);break;case 'cancelAutoClean':if(SanctuaryCleaning.cancelAuto(state,d.id)){commit();renderCleaningChoice(d.id);notify('Worker is available again.')}break;
 case 'cleanHabitat':{let o=state.objects.find(o=>o.id===d.id);if(o)startCleaning(o);break}
 case 'boostBirth':speedUp(d.id,d.supply,false);break;case 'boostBuild':speedUp(d.id,d.supply,true);break;
@@ -2829,6 +2949,7 @@ function tick(forceChanged=false){
   changed=important=true;
  }
  if(newbornCount)playSfx('baby',{channel:'arrival'});
+ if(returned.length&&currentPanel==='cafe'&&!cafeSession)renderCafe(cafeTab);
  if(currentPanel==='pantryFeed'&&panel.querySelector('[data-pantry-cooldown]')&&!SanctuaryProduce.remaining(state.pets.find(p=>p.id===selectedPet)||{}))renderPantryFeed(selectedPet);
  if(['crop','market'].includes(currentPanel)&&panel.querySelectorAll('[data-crop-growing]').length&&Array.from(panel.querySelectorAll('[data-crop-growing]')).some(el=>+el.dataset.due<=now))renderPanel(currentPanel);
  const donation=SanctuaryDonations.tick(state,now);if(donation.changed)changed=true;
@@ -3011,7 +3132,7 @@ function decodeAtlas(key,src,cols,rows){let img=new Image();images[key]=img;img.
   cleanedAtlasCSS(key,c,'.sealHab');
  }atlasBounds[key]=Array.from({length:cols*rows},(_,i)=>{let x0=Math.floor(i%cols*cw),y0=Math.floor(Math.floor(i/cols)*ch),x1=Math.floor((i%cols+1)*cw),y1=Math.floor((Math.floor(i/cols)+1)*ch),l=x1,r=x0,t=y1,b=y0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(d[(y*c.width+x)*4+3]>40){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}}return r>l&&b>t?[Math.max(x0,l-3),Math.max(y0,t-3),Math.min(x1,r+4)-Math.max(x0,l-3),Math.min(y1,b+4)-Math.max(y0,t-3)]:[x0,y0,x1-x0,y1-y0]})}catch(e){}}finally{finishAtlas()}};img.src=src}
 loadAtlas('plushFriends','assets/plushFriends.webp',2,1);loadAtlas('lilyLake','assets/lilyLake.webp',1,1);
-loadAtlas("produceMarket","assets/produceMarket.webp",1,1);loadAtlas("charles","assets/charles.webp",1,1);loadAtlas("produceCrops","assets/produceCrops.webp",3,2);loadAtlas("gardenPlants","assets/gardenPlants.webp",4,3);loadAtlas("fantasyPlants","assets/fantasyPlants.webp",4,2);
+loadAtlas("petalCafe","assets/petalCafe.webp",1,1);loadAtlas("kerstin","assets/kerstin.webp",1,1);loadAtlas("cafeDrinks","assets/cafeDrinks.webp",3,2);loadAtlas("produceMarket","assets/produceMarket.webp",1,1);loadAtlas("charles","assets/charles.webp",1,1);loadAtlas("produceCrops","assets/produceCrops.webp",3,2);loadAtlas("gardenPlants","assets/gardenPlants.webp",4,3);loadAtlas("fantasyPlants","assets/fantasyPlants.webp",4,2);
 loadAtlas("birdWaterfowl","assets/birdWaterfowl.webp",4,2);loadAtlas("birdCoastal","assets/birdCoastal.webp",4,2);loadAtlas("birdRare","assets/birdRare.webp",4,2);loadAtlas("birdTiny","assets/birdTiny.webp",4,2);loadAtlas("birdSong","assets/birdSong.webp",4,2);loadAtlas("birdPond","assets/birdPond.webp",3,2);loadAtlas("coastalBird","assets/coastalBird.webp",3,2);loadAtlas("kiwiWood","assets/kiwiWood.webp",3,2);loadAtlas("shoebillMarsh","assets/shoebillMarsh.webp",3,2);loadAtlas("hatchEgg","assets/hatchEgg.webp",3,1);
 loadAtlas("oceanReefs","assets/oceanReefs.webp",3,2);loadAtlas("oceanLandmarks","assets/oceanLandmarks.webp",4,2);
 loadAtlas("sheepFamily","assets/sheepFamily.webp",4,2);loadAtlas("springerFamily","assets/springerFamily.webp",4,2);loadAtlas("cockerFamily","assets/cockerFamily.webp",4,2);loadAtlas("bulldogFamily","assets/bulldogFamily.webp",4,2);loadAtlas("frogsAFamily","assets/frogsAFamily.webp",4,2);loadAtlas("frogsBFamily","assets/frogsBFamily.webp",4,2);loadAtlas("macawsFamily","assets/macawsFamily.webp",4,2);loadAtlas("parrotsFamily","assets/parrotsFamily.webp",4,2);loadAtlas("owlsFamily","assets/owlsFamily.webp",4,2);loadAtlas("frogHab","assets/frogHab.webp",3,2);loadAtlas("parrotHab","assets/parrotHab.webp",3,2);
@@ -3144,6 +3265,12 @@ function drawObject(o,now,ghost=false){
  if(o.type==='dwayneLake'){drawLilyLake(o,now,ghost);return}
  const [fw,fh]=footprint(o),scale=(fw+fh)/4;
  let p=iso(o.x+(fw-1)/2,o.y+(fh-1)/2),isHab=o.kind==='habitat',y=p.y+(isHab?(o.compact?TH*.37:TH*.86*scale):o.kind==='structure'?structureBaseOffset(o):TH*.37),sizes=o.kind==='structure'?structureArtSize(o):isHab?(o.compact?[139,110]:[225*scale,172*scale]):o.type==='tree'||o.type==='sakura'?[112,142]:[97,100];
+ if(o.type==='petalCafe'){
+  if(!ghost)shade(p.x,p.y+24,94,29,.20);art('petalCafe',0,p.x,y,...sizes,!!o.rot,ghost?.7:1);
+  if(!ghost){const dx=o.rot?-90:90,cy=y+11;shade(p.x+dx,cy-1,14,5,.20);art('kerstin',0,p.x+dx,cy,85,85,!!o.rot,1);label('Kerstin',p.x+dx,cy-89,'cream');label('Petal Café',p.x,y-sizes[1]*.86,'pink');
+   const b=buildingBounds(o);hit.push({kind:'object',id:o.id,x:b.l,y:b.t,w:b.r-b.l,h:b.b-b.t});hit.push({kind:'object',id:o.id,x:p.x+dx-43,y:cy-90,w:86,h:94});
+  }return;
+ }
  if(o.type==='produceMarket'){
   if(!ghost)shade(p.x,p.y+23,90,28,.20);
   art('produceMarket',0,p.x,y,...sizes,!!o.rot,ghost?.7:1);
@@ -3495,7 +3622,7 @@ function renderDecor(){
  open(isOcean()?'Coralhaven decorations':isMagic()?'Petalveil decorations':'Woodland decorations','<p>Decorate clear land, or place matching fence sections to frame each animal area.</p><button class="soft-btn wide staff-action" data-act="panel" data-key="market">Visit Charles’s produce market</button>'+tabs+content,'decor');
 }
 function decorArt(type){if(isPath(type))return '<img class="path-preview" alt="" src="'+SanctuaryPaths.preview(type)+'">';const d=THEMED_DECOR[type];if(d)return '<div class="lamp-preview">'+cutout(d.atlas,d.index)+'</div>';return LAMPS[type]?'<div class="lamp-preview">'+cutout('lampArt',LAMPS[type].index)+'</div>':building(DECOR[type].art)}
-function openObject(o){if(SanctuaryProduce.crop(o.type)){renderCrop(o.id);return}if(o.type==='produceMarket'){renderProduceMarket();return}if(o.type==='dwayneLake'){if(PetalveilFriends.active(state))discoverLake();else renderLilyLake();return}if(o.kind==='habitat'){playAnimal(o.type);renderHabitat(o.id);return}if(o.kind==='structure'){renderPanel(({adoption:'adopt',nursery:'nursery',portal:'portal',cottage:'cottage',crossnursery:'hybrid',vet:'vet',cove:'cove'})[o.type]);return}open(objName(o),'<div class="item-art" style="width:100%;height:130px;aspect-ratio:auto">'+decorArt(o.type)+'</div><div class="choices"><button class="primary" data-act="move" data-id="'+o.id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+o.id+'">Sell · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+Math.floor(DECOR[o.type].cost/2)+'</button></div>','decorObj')}
+function openObject(o){if(o.type==='petalCafe'){renderCafe();return}if(SanctuaryProduce.crop(o.type)){renderCrop(o.id);return}if(o.type==='produceMarket'){renderProduceMarket();return}if(o.type==='dwayneLake'){if(PetalveilFriends.active(state))discoverLake();else renderLilyLake();return}if(o.kind==='habitat'){playAnimal(o.type);renderHabitat(o.id);return}if(o.kind==='structure'){renderPanel(({adoption:'adopt',nursery:'nursery',portal:'portal',cottage:'cottage',crossnursery:'hybrid',vet:'vet',cove:'cove'})[o.type]);return}open(objName(o),'<div class="item-art" style="width:100%;height:130px;aspect-ratio:auto">'+decorArt(o.type)+'</div><div class="choices"><button class="primary" data-act="move" data-id="'+o.id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+o.id+'">Sell · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+Math.floor(DECOR[o.type].cost/2)+'</button></div>','decorObj')}
 function tap(x,y){if(visiting){visitTap(x,y);return}let world=inverse(x,y),tx=Math.round(world.x),ty=Math.round(world.y);if(placement){const [fw,fh]=footprint(placement);place(Math.round(world.x-(fw-1)/2),Math.round(world.y-(fh-1)/2));return}
  let wx=(x-cam.x)/cam.z,wy=(y-cam.y)/cam.z;
  const swirl=hit.find(h=>h.kind==='whirlpool'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(swirl&&PetalveilFriends.active(state)){discoverLake();return}
