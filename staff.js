@@ -1,15 +1,15 @@
 /* Fixed sanctuary characters and level progression. All mission times are wall-clock timestamps. */
 const SanctuaryStaff=(()=>{
  const TEAM=[
-  {id:'pippa',name:'Pippa',role:'Garden keeper',level:1,look:{hair:'Blonde',style:'Soft bob',eyes:'Green',skin:'Peach',outfit:'Gardener',colour:'Signature'}},
-  {id:'hazel',name:'Hazel',role:'Rescue specialist',level:4,look:{hair:'Chocolate',style:'Side braid',eyes:'Brown',skin:'Warm tan',outfit:'Explorer',colour:'Signature'}},
-  {id:'juniper',name:'Juniper',role:'Habitat designer',level:8,look:{hair:'Lavender',style:'High bun',eyes:'Violet',skin:'Porcelain',outfit:'Cosy casual',colour:'Sage'}},
-  {id:'maple',name:'Maple',role:'Woodland carer',level:10,cost:1500,look:{hair:'Ginger',style:'Long waves',eyes:'Amber',skin:'Peach',outfit:'Cottagecore',colour:'Caramel'}},
-  {id:'willow',name:'Willow',role:'Wildlife rehabilitator',level:12,cost:2500,look:{hair:'Black',style:'Pixie cut',eyes:'Hazel',skin:'Deep',outfit:'Explorer',colour:'Sky blue'}},
-  {id:'luna',name:'Luna',role:'Petalveil guardian',level:14,cost:3800,look:{hair:'Silver',style:'Twin tails',eyes:'Violet',skin:'Porcelain',outfit:'Sakura fairy',colour:'Lavender'}},
-  {id:'rosie',name:'Rosie',role:'Nursery helper',level:16,cost:5200,look:{hair:'Rose',style:'Fringed bob',eyes:'Blue',skin:'Golden',outfit:'Sweet lolita',colour:'Petal pink'}},
-  {id:'fern',name:'Fern',role:'Habitat caretaker',level:18,cost:6800,look:{hair:'Mint',style:'Ponytail',eyes:'Green',skin:'Rich deep',outfit:'Gardener',colour:'Sage'}},
-  {id:'violet',name:'Violet',role:'Community coordinator',level:20,cost:8500,look:{hair:'Auburn',style:'High bun',eyes:'Grey',skin:'Warm tan',outfit:'Vintage',colour:'Midnight'}}
+  {id:'pippa',name:'Pippa',role:'Garden keeper',level:1,look:{hair:'Blonde',style:'Fringed bob',eyes:'Green',skin:'Porcelain',outfit:'Gardener',colour:'Sage',presentation:'Feminine'}},
+  {id:'hazel',name:'Hazel',role:'Rescue specialist',level:4,look:{hair:'Chocolate',style:'Side part',eyes:'Brown',skin:'Peach',outfit:'Utility jacket',colour:'Caramel',presentation:'Masculine'}},
+  {id:'juniper',name:'Juniper',role:'Habitat designer',level:8,look:{hair:'Lavender',style:'High bun',eyes:'Violet',skin:'Porcelain',outfit:'Cosy casual',colour:'Lavender',presentation:'Feminine'}},
+  {id:'maple',name:'Maple',role:'Woodland carer',level:10,cost:1500,look:{hair:'Ginger',style:'Short curls',eyes:'Amber',skin:'Peach',outfit:'Sweater & jeans',colour:'Cream',presentation:'Masculine'}},
+  {id:'willow',name:'Willow',role:'Wildlife rehabilitator',level:12,cost:2500,look:{hair:'Black',style:'Swept undercut',eyes:'Hazel',skin:'Porcelain',outfit:'Cardigan & chinos',colour:'Sky blue',presentation:'Masculine'}},
+  {id:'luna',name:'Luna',role:'Petalveil guardian',level:14,cost:3800,look:{hair:'Silver',style:'Twin tails',eyes:'Violet',skin:'Porcelain',outfit:'Sakura fairy',colour:'Lavender',presentation:'Feminine'}},
+  {id:'rosie',name:'Rosie',role:'Nursery helper',level:16,cost:5200,look:{hair:'Rose',style:'Long waves',eyes:'Blue',skin:'Peach',outfit:'Sweet lolita',colour:'Petal pink',presentation:'Feminine'}},
+  {id:'fern',name:'Fern',role:'Habitat caretaker',level:18,cost:6800,look:{hair:'Mint',style:'Tousled crop',eyes:'Green',skin:'Porcelain',outfit:'Hoodie & trousers',colour:'Sage',presentation:'Masculine'}},
+  {id:'violet',name:'Violet',role:'Community coordinator',level:20,cost:8500,look:{hair:'Auburn',style:'Side braid',eyes:'Grey',skin:'Peach',outfit:'Vintage',colour:'Midnight',presentation:'Feminine'}}
  ];
  const TRIPS=[
   {id:'local',name:'Neighbourhood collection',minutes:1,coins:60,xp:3,supplies:{milk:1,wood:2,clay:1}},
