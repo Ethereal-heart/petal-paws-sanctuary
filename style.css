@@ -595,3 +595,15 @@
 @keyframes bulkDonationPop{0%,100%{transform:scale(1)}35%{transform:scale(1.10);box-shadow:0 0 20px #ffe8a3}}
 @media(max-width:650px){.donation-collect{padding:5px 8px;gap:6px;min-height:44px}.donation-collect-icon{width:25px;height:25px}.donation-collect strong{font-size:12px}.donation-collect small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.bulk-donation-pop{animation:none}}
+
+/* Charles's shop and the optional, shared produce pantry. */
+.produce-keeper{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,#f1ead6,#e7efd6);border:1px solid #c6cbb1;border-radius:16px;padding:10px;margin-bottom:10px}
+.produce-charles{width:102px;height:118px;display:grid;place-items:center;flex:none}.produce-keeper h3{margin:0 0 4px}.produce-keeper p{margin:0;font-size:13px}
+.produce-tabs{margin-bottom:12px}.produce-buy,.produce-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.produce-buy button{min-height:34px;font-size:11px;padding:5px 7px}.produce-buy button:disabled{opacity:.55}
+.produce-food .item-art{width:78px;height:78px;flex:none;display:grid;place-items:center}
+.produce-apple{font-size:44px;line-height:1}.produce-pantry{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px}
+.produce-stock{display:flex;align-items:center;flex-direction:column;gap:4px;padding:8px;background:#fff9ed;border:1px solid #e0cdb4;border-radius:12px;text-align:center;font-size:12px}
+.produce-stock .food-icon,.produce-stock .new-food-icon,.produce-stock .nectar-food{width:48px;height:48px}.produce-stock span{font-weight:700}
+.produce-plot{display:grid;place-items:center;min-height:170px}.produce-actions>*{flex:1;min-height:40px}
+@media(max-width:650px){.produce-charles{width:80px;height:96px}.produce-buy button{min-height:40px}.produce-food .item-art{width:60px;height:64px}}

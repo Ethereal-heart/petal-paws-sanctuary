@@ -60,7 +60,7 @@ const SanctuaryCommunity=(()=>{
    if(location.hash.startsWith('#visit='))incoming=await decode(location.hash.slice(7));
    else if(location.hash==='#visit-local'){const raw=sessionStorage.getItem(SESSION_KEY);if(!raw||raw.length>MAX_BYTES)throw Error('This postcard is unavailable. Open the original file again.');incoming=validate(JSON.parse(raw))}
    if(incoming)document.body.classList.add('sanctuary-visit');
-   const script=document.createElement('script');script.src='game.js?v=donations101';document.body.appendChild(script);
+   const script=document.createElement('script');script.src='game.js?v=produce102';document.body.appendChild(script);
   }catch(e){showError(e)}
  }
  function showError(e){document.body.classList.add('sanctuary-visit');const card=document.getElementById('visitError');card.hidden=false;card.querySelector('p').textContent=e.message||'Unable to open this postcard.';card.querySelector('a').href=homeURL();document.getElementById('visitBanner').hidden=true}

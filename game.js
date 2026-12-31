@@ -260,12 +260,14 @@ const biomeProps=[
  ['farmHay','Sunflower hay bales',52,[92,76]],['farmPlanter','Farm trough planter',48,[96,76]]
 ];
 biomeProps.forEach(([id,name,cost,size],i)=>THEMED_DECOR[id]={name,cost,art:-2,biome:BIOME_GROUPS[Math.floor(i/2)][0],atlas:'biomeProps',index:i,size});
+Object.assign(THEMED_DECOR,{"wisteriaArch":{"name":"Wisteria arch","cost":125,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":0,"size":[135,140],"tiles":[2,1]},"cherryTree":{"name":"Cherry blossom tree","cost":95,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":1,"size":[136,155]},"hydrangea":{"name":"Hydrangea shrub","cost":55,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":2,"size":[94,78]},"roseBush":{"name":"Rose bush","cost":48,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":3,"size":[88,77]},"lavenderPatch":{"name":"Lavender patch","cost":40,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":4,"size":[90,65]},"weepingWillow":{"name":"Weeping willow","cost":115,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":5,"size":[146,165]},"ivyTrellis":{"name":"Ivy trellis","cost":75,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":6,"size":[95,125]},"hangingBasket":{"name":"Hanging flower basket","cost":55,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":7,"size":[65,110]},"pottedFlowers":{"name":"Potted flowers","cost":38,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":8,"size":[78,70]},"gardenFern":{"name":"Garden ferns","cost":35,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":9,"size":[89,69]},"boxwoodHedge":{"name":"Boxwood hedge","cost":35,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":10,"size":[86,71]},"wildflowerPatch":{"name":"Wildflower patch","cost":35,"art":-2,"plant":true,"zone":"woodland","atlas":"gardenPlants","index":11,"size":[94,55]},"moonflower":{"name":"Glowing moonflowers","cost":65,"art":-2,"plant":true,"zone":"petalveil","atlas":"fantasyPlants","index":0,"size":[92,80],"glow":{"color":"#ffc8ea","points":[[0,0.48,30]],"sparkles":false}},"crystalFern":{"name":"Crystal fern","cost":80,"art":-2,"plant":true,"zone":"petalveil","atlas":"fantasyPlants","index":1,"size":[92,92],"glow":{"color":"#a5f7ff","points":[[0,0.48,30]],"sparkles":false}},"violetGlow":{"name":"Luminous violet bed","cost":65,"art":-2,"plant":true,"zone":"petalveil","atlas":"fantasyPlants","index":2,"size":[94,65],"glow":{"color":"#d4b0fd","points":[[0,0.48,30]],"sparkles":false}},"dreamWillow":{"name":"Enchanted willow","cost":150,"art":-2,"plant":true,"zone":"petalveil","atlas":"fantasyPlants","index":3,"size":[142,160],"glow":{"color":"#f5aada","points":[[0,0.48,30]],"sparkles":false}},"coralBranches":{"name":"Peach coral branches","cost":65,"art":-2,"plant":true,"zone":"ocean","atlas":"fantasyPlants","index":4,"size":[100,95]},"seaKelp":{"name":"Flowing kelp","cost":55,"art":-2,"plant":true,"zone":"ocean","atlas":"fantasyPlants","index":5,"size":[105,130]},"anemoneGarden":{"name":"Purple sea anemones","cost":70,"art":-2,"plant":true,"zone":"ocean","atlas":"fantasyPlants","index":6,"size":[94,74]},"pastelCoral":{"name":"Pastel coral garden","cost":85,"art":-2,"plant":true,"zone":"ocean","atlas":"fantasyPlants","index":7,"size":[115,95]}});
+for(const [key,c] of Object.entries(SanctuaryProduce.CROPS))THEMED_DECOR[key]={name:c.name,cost:c.cost,art:-2,crop:true,zone:'woodland',atlas:'produceCrops',index:c.index,size:c.size};
 let decorTheme='all';
 const decorAvailable=(type,zone)=>!!DECOR[type]&&(zone==='ocean'?DECOR[type].zone==='ocean':!DECOR[type].zone||DECOR[type].zone===zone);
 const DECOR={...SanctuaryPaths.styles,...THEMED_DECOR,...Object.fromEntries(Object.entries(LAMPS).map(([k,v])=>[k,{...v,art:-2}])),tree:{name:'Woodland tree',art:8,cost:35},sakura:{name:'Sakura tree',art:9,cost:65},fountain:{name:'Little fountain',art:10,cost:100},bridge:{name:'Wooden bridge',art:11,cost:60}};
 const isPath=type=>SanctuaryPaths.isPath(type);
 const isFence=type=>!!THEMED_DECOR[type]?.fence;
-const STRUCT={dwayneLake:{name:'Whispering Lily Lake',art:-2},cottage:{name:'Owner’s cottage',art:0},adoption:{name:'Adoption centre',art:1},nursery:{name:'Nursery',art:2},portal:{name:'Petalveil portal',art:3},crossnursery:{name:'Crossbreeding nursery',art:12},vet:{name:'Vet clinic',art:0},cove:{name:'Moonpearl Cove',art:-2}};
+const STRUCT={produceMarket:{name:'Produce market',art:-2},dwayneLake:{name:'Whispering Lily Lake',art:-2},cottage:{name:'Owner’s cottage',art:0},adoption:{name:'Adoption centre',art:1},nursery:{name:'Nursery',art:2},portal:{name:'Petalveil portal',art:3},crossnursery:{name:'Crossbreeding nursery',art:12},vet:{name:'Vet clinic',art:0},cove:{name:'Moonpearl Cove',art:-2}};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 // World scale uses fixed silhouette lengths at 1x zoom, independent of enclosure level,
  // number of residents, coat, and camera. Tiny species are deliberately enlarged for playability.
@@ -352,7 +354,7 @@ function footprint(o){if(o?.type==='dwayneLake')return [3,3];if(o?.kind==='struc
 const plotText=o=>footprint(o).join(' × ');
 const solidBuilding=o=>o?.kind==='habitat'||o?.kind==='structure';
 // Main landmarks now have doors scaled to the 85-pixel workers.
-const structureArtSize=o=>o.type==='dwayneLake'?[325,225]:o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
+const structureArtSize=o=>o.type==='produceMarket'?[285,255]:o.type==='dwayneLake'?[325,225]:o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
 const structureBaseOffset=o=>o.type==='dwayneLake'?TILE_HEIGHT*1.15:o.structureCompact?(o.type==='cove'?20:TILE_HEIGHT*.37):TILE_HEIGHT*.78;
 const ZONES=['woodland','petalveil','ocean'];
 const zoneKey=o=>ZONES.includes(o?.zone)?o.zone:'woodland';
@@ -443,7 +445,7 @@ function historyGroups(s,type='all'){
 const defaultState=()=>{const fresh={version:SAVEVERSION,layoutVersion:2,startLandVersion:START_LAND_VERSION,magicSize:7,oceanSize:13,zone:'woodland',magicUnlocked:false,oceanUnlocked:false,coins:1100,stars:0,wood:12,xp:0,levelRewarded:1,owner:'Lily',sanctuary:'Woodland Sanctuary',hair:'Rose',outfit:'Cottagecore',ownerLook:{...OwnerAvatar.DEFAULT},staff:SanctuaryStaff.normalise(),size:START_WOODLAND_SIZE,quest:0,objects:[
  createObj('structure','cottage',2,1),createObj('structure','adoption',4,1),createObj('structure','nursery',6,1),createObj('structure','portal',8,0),createObj('decor','tree',1,0),createObj('decor','sakura',0,3),createObj('decor','tree',8,3),createObj('decor','fountain',4,3),
  ...[[2,2],[3,2],[4,2],[5,2],[6,2],[3,3],[3,4],[3,5],[4,5],[5,5],[6,5],[7,5]].map(([x,y])=>createObj('decor','path',x,y))
-],pets:[],births:[],arrivals:[],breedingHistory:[],breedingHistoryVersion:1,album:[],cove:SanctuaryCove.normalise(),dayStarted:Date.now(),daylightOnly:false,mooncaps:0,mooncapDigDue:0,mooncapNextDig:0,discovered:[],careCount:0,upgrades:0,lastGrant:Date.now(),introSeen:false,settings:{sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35},updated:Date.now()};migrateHabitatSpace(fresh);SanctuaryCare.normalise(fresh);SanctuaryCleaning.normalise(fresh);SanctuaryDonations.normalise(fresh);ensureClinic(fresh);fresh.landmarkVersion=1;fresh.roomyVersion=2;fresh.animalScaleVersion=SCALE_LAYOUT_VERSION;delete fresh.layoutNotice;return fresh};
+],pets:[],births:[],arrivals:[],breedingHistory:[],breedingHistoryVersion:1,album:[],cove:SanctuaryCove.normalise(),dayStarted:Date.now(),daylightOnly:false,mooncaps:0,mooncapDigDue:0,mooncapNextDig:0,discovered:[],careCount:0,upgrades:0,lastGrant:Date.now(),introSeen:false,settings:{sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35},updated:Date.now()};migrateHabitatSpace(fresh);SanctuaryCare.normalise(fresh);SanctuaryCleaning.normalise(fresh);SanctuaryDonations.normalise(fresh);ensureClinic(fresh);SanctuaryProduce.normalise(fresh);ensureProduceMarket(fresh);fresh.landmarkVersion=1;fresh.roomyVersion=2;fresh.animalScaleVersion=SCALE_LAYOUT_VERSION;delete fresh.layoutNotice;return fresh};
 function validSave(s){return s&&s.version===SAVEVERSION&&Number.isFinite(s.coins)&&s.coins>=0&&Array.isArray(s.objects)&&Array.isArray(s.pets)&&Array.isArray(s.births)&&Array.isArray(s.discovered)&&Number.isSafeInteger(s.size)&&s.size>=9&&s.size<=MAX_ZONE_SIZE}
 function occupies(o,x,y){const [w,h]=footprint(o);return x>=o.x&&y>=o.y&&x<o.x+w&&y<o.y+h}
 function freeRegion(objects,x,y,size,plot,exclude=null,clearance=true){
@@ -600,6 +602,15 @@ function ensureClinic(s){
  while(!pos&&s.size<MAX_ZONE_SIZE){s.size=Math.min(MAX_ZONE_SIZE,s.size+2);pos=nearestPlot(woodland,clinic,s.size,clinic)}
  if(pos){clinic.x=pos.x;clinic.y=pos.y;s.objects.push(clinic)}
 }
+function ensureProduceMarket(s){
+ if(s.objects.some(o=>o.kind==='structure'&&o.type==='produceMarket'))return;
+ const woodland=s.objects.filter(o=>zoneKey(o)==='woodland'&&!o.stored),a=woodland.find(o=>o.type==='adoption');
+ const market=createObj('structure','produceMarket',a?.x??5,(a?.y??1)+4,{zone:'woodland'});
+ const site=scaleSite(woodland,market,s.size,market);
+ if(!site.pos)return;
+ if(site.size>s.size)s.scaleFreeWoodland=(s.scaleFreeWoodland||0)+site.size-s.size;
+ s.size=site.size;Object.assign(market,site.pos);s.objects.push(market);
+}
 function ensureCove(s){
  if(!s.magicUnlocked||s.objects.some(o=>o.kind==='structure'&&o.type==='cove'))return;
  const others=s.objects.filter(o=>zoneKey(o)==='petalveil'),c=createObj('structure','cove',0,5,{zone:'petalveil'});
@@ -653,7 +664,7 @@ function migrateSave(s){
  SanctuaryLevels.normalise(s);
  normaliseBreeding(s);
  normaliseMooncaps(s); normaliseClock(s); normaliseAlbum(s); s.cove=SanctuaryCove.normalise(s.cove);
- SanctuaryCare.normalise(s);SanctuaryCleaning.normalise(s);SanctuaryDonations.normalise(s);
+ SanctuaryCare.normalise(s);SanctuaryCleaning.normalise(s);SanctuaryDonations.normalise(s);SanctuaryProduce.normalise(s);
  s.ownerLook=OwnerAvatar.normalise(s.ownerLook||{hair:s.hair,outfit:s.outfit});
  s.staff=SanctuaryStaff.normalise(s.staff);
  // Grant returning players the same four extra plot rows/columns as new players,
@@ -661,7 +672,7 @@ function migrateSave(s){
  const oldStartSize=s.size,needsStarterLand=s.startLandVersion!==START_LAND_VERSION;
  if(needsStarterLand){s.size=Math.min(MAX_ZONE_SIZE,s.size+START_WOODLAND_SIZE-OLD_WOODLAND_START);s.startLandVersion=START_LAND_VERSION}
  const starterNotice=needsStarterLand&&s.size>oldStartSize;
- const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);ensureDwayneLake(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
+ const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);ensureDwayneLake(restored);ensureProduceMarket(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
  s.settings={sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35,...s.settings};
  s.magicUnlocked=!!s.magicUnlocked||s.objects.some(o=>o.zone==='petalveil');
  s.oceanSize=Math.max(13,Math.min(MAX_ZONE_SIZE,Number.isSafeInteger(s.oceanSize)?s.oceanSize:13));
@@ -953,8 +964,8 @@ const SPONGLE_RECTS=[[20,39,706,659],[733,48,739,647],[1482,133,668,539]];
 const SPONGLE_CSS_RECTS=[[0,0,730,724],[730,0,745,724],[1475,0,697,724]];
 // Explicit source rectangles avoid cutting off ears or touching sprites where
 // the generated atlas rows have uneven heights. Both canvas and menus use them.
-const RESIDENT_ALPHA_CUTOFFS={birdWaterfowl:12,birdCoastal:205,birdRare:100,birdTiny:100,birdSong:12,birdPond:12,coastalBird:12,kiwiWood:12,shoebillMarsh:100,hatchEgg:12,plushFriends:12,lilyLake:12,oceanReefs:12,oceanLandmarks:220,"sheepFamily":12,"springerFamily":12,"cockerFamily":12,"bulldogFamily":12,"frogsAFamily":12,"frogsBFamily":12,"macawsFamily":12,"parrotsFamily":12,"owlsFamily":12,"frogHab":12,"parrotHab":12};
-const NEW_ATLASES={birdWaterfowl:{"file":"birdWaterfowl.webp","w":1774,"h":887,"rects":[[28,9,366,436],[473,9,357,439],[906,9,370,438],[1364,8,363,440],[65,489,302,377],[508,489,291,376],[944,489,288,377],[1386,487,311,381]]},birdCoastal:{"file":"birdCoastal.webp","w":1774,"h":887,"rects":[[17,7,413,432],[460,6,412,435],[903,21,406,419],[1351,33,403,401],[49,450,357,437],[482,450,373,437],[938,466,361,421],[1395,482,332,391]]},birdRare:{"file":"birdRare.webp","w":1774,"h":887,"rects":[[58,12,314,439],[471,134,382,314],[914,36,392,397],[1367,39,382,395],[84,473,264,412],[495,545,334,325],[930,511,327,359],[1382,514,330,355]]},birdTiny:{"file":"birdTiny.webp","w":1774,"h":887,"rects":[[19,50,444,359],[467,48,436,364],[903,40,432,388],[1335,40,419,388],[26,504,419,329],[463,495,425,351],[922,495,376,372],[1359,490,384,379]]},birdSong:{"file":"birdSong.webp","w":1774,"h":887,"rects":[[6,43,469,371],[499,35,381,384],[913,34,404,384],[1358,31,398,389],[25,500,424,366],[509,475,356,394],[955,485,345,382],[1377,476,361,392]]},birdPond:{"file":"birdPond.webp","w":1536,"h":1024,"rects":[[46,127,320,236],[433,80,415,291],[908,35,575,347],[11,473,659,444],[687,424,840,552]]},coastalBird:{"file":"coastalBird.webp","w":1536,"h":1024,"rects":[[35,151,330,215],[424,122,459,259],[930,82,560,307],[8,519,677,398],[698,481,831,466]]},kiwiWood:{"file":"kiwiWood.webp","w":1536,"h":1024,"rects":[[64,126,293,236],[433,87,426,294],[910,9,577,386],[8,498,654,448],[694,423,835,577]]},shoebillMarsh:{"file":"shoebillMarsh.webp","w":1536,"h":1024,"rects":[[32,113,334,247],[421,70,448,319],[920,47,578,358],[12,468,665,462],[702,424,825,566]]},hatchEgg:{"file":"hatchEgg.webp","w":2172,"h":724,"rects":[[85,20,524,694],[808,17,530,697],[1549,7,524,708]]},plushFriends:{file:'plushFriends.webp',w:1536,h:1024,rects:[[36,247,563,750],[610,0,881,1021]]},lilyLake:{file:'lilyLake.webp',w:1536,h:1024,rects:[[7,77,1525,829]]},
+const RESIDENT_ALPHA_CUTOFFS={produceMarket:12,charles:12,produceCrops:100,gardenPlants:100,fantasyPlants:100,birdWaterfowl:12,birdCoastal:205,birdRare:100,birdTiny:100,birdSong:12,birdPond:12,coastalBird:12,kiwiWood:12,shoebillMarsh:100,hatchEgg:12,plushFriends:12,lilyLake:12,oceanReefs:12,oceanLandmarks:220,"sheepFamily":12,"springerFamily":12,"cockerFamily":12,"bulldogFamily":12,"frogsAFamily":12,"frogsBFamily":12,"macawsFamily":12,"parrotsFamily":12,"owlsFamily":12,"frogHab":12,"parrotHab":12};
+const NEW_ATLASES={produceMarket:{"file":"produceMarket.webp","w":1402,"h":1122,"rects":[[15,9,1376,1103]]},charles:{"file":"charles.webp","w":1254,"h":1254,"rects":[[246,2,735,1249]]},produceCrops:{"file":"produceCrops.webp","w":1536,"h":1024,"rects":[[33,52,453,406],[540,64,455,405],[1052,43,449,423],[34,492,445,501],[526,511,472,469],[1051,611,457,356]]},gardenPlants:{"file":"gardenPlants.webp","w":1448,"h":1086,"rects":[[15,10,331,344],[359,4,366,350],[738,45,343,288],[1109,23,324,317],[19,411,327,294],[369,366,351,353],[792,370,226,347],[1132,373,282,345],[17,737,326,324],[364,735,352,321],[731,796,347,238],[1094,764,340,283]]},fantasyPlants:{"file":"fantasyPlants.webp","w":1774,"h":887,"rects":[[31,31,381,381],[466,34,397,371],[912,64,393,318],[1354,17,389,399],[29,474,380,365],[481,448,356,411],[913,485,393,354],[1357,467,386,383]]},birdWaterfowl:{"file":"birdWaterfowl.webp","w":1774,"h":887,"rects":[[28,9,366,436],[473,9,357,439],[906,9,370,438],[1364,8,363,440],[65,489,302,377],[508,489,291,376],[944,489,288,377],[1386,487,311,381]]},birdCoastal:{"file":"birdCoastal.webp","w":1774,"h":887,"rects":[[17,7,413,432],[460,6,412,435],[903,21,406,419],[1351,33,403,401],[49,450,357,437],[482,450,373,437],[938,466,361,421],[1395,482,332,391]]},birdRare:{"file":"birdRare.webp","w":1774,"h":887,"rects":[[58,12,314,439],[471,134,382,314],[914,36,392,397],[1367,39,382,395],[84,473,264,412],[495,545,334,325],[930,511,327,359],[1382,514,330,355]]},birdTiny:{"file":"birdTiny.webp","w":1774,"h":887,"rects":[[19,50,444,359],[467,48,436,364],[903,40,432,388],[1335,40,419,388],[26,504,419,329],[463,495,425,351],[922,495,376,372],[1359,490,384,379]]},birdSong:{"file":"birdSong.webp","w":1774,"h":887,"rects":[[6,43,469,371],[499,35,381,384],[913,34,404,384],[1358,31,398,389],[25,500,424,366],[509,475,356,394],[955,485,345,382],[1377,476,361,392]]},birdPond:{"file":"birdPond.webp","w":1536,"h":1024,"rects":[[46,127,320,236],[433,80,415,291],[908,35,575,347],[11,473,659,444],[687,424,840,552]]},coastalBird:{"file":"coastalBird.webp","w":1536,"h":1024,"rects":[[35,151,330,215],[424,122,459,259],[930,82,560,307],[8,519,677,398],[698,481,831,466]]},kiwiWood:{"file":"kiwiWood.webp","w":1536,"h":1024,"rects":[[64,126,293,236],[433,87,426,294],[910,9,577,386],[8,498,654,448],[694,423,835,577]]},shoebillMarsh:{"file":"shoebillMarsh.webp","w":1536,"h":1024,"rects":[[32,113,334,247],[421,70,448,319],[920,47,578,358],[12,468,665,462],[702,424,825,566]]},hatchEgg:{"file":"hatchEgg.webp","w":2172,"h":724,"rects":[[85,20,524,694],[808,17,530,697],[1549,7,524,708]]},plushFriends:{file:'plushFriends.webp',w:1536,h:1024,rects:[[36,247,563,750],[610,0,881,1021]]},lilyLake:{file:'lilyLake.webp',w:1536,h:1024,rects:[[7,77,1525,829]]},
 oceanReefs:{"file":"oceanReefs.webp","w":1536,"h":1024,"rects":[[57,156,283,183],[447,113,384,243],[940,68,533,308],[13,457,633,434],[660,397,867,574]]},oceanLandmarks:{"file":"oceanLandmarks.webp","w":1774,"h":887,"rects":[[14,8,408,426],[461,10,409,422],[899,14,425,391],[1353,8,400,423],[32,455,385,420],[459,490,402,366],[950,449,308,438],[1400,449,318,436]]},
 sheepFamily:{"file":"sheepFamily.webp","w":1774,"h":887,"rects":[[32,17,393,427],[466,28,401,416],[909,21,404,422],[1356,10,397,435],[49,496,333,370],[481,501,351,365],[915,489,355,367],[1394,494,308,378]]},
 springerFamily:{"file":"springerFamily.webp","w":1774,"h":887,"rects":[[10,15,416,415],[455,15,416,415],[896,15,417,415],[1344,15,414,415],[15,498,384,354],[472,519,395,328],[914,504,402,352],[1373,490,390,351]]},
@@ -1574,6 +1585,7 @@ function discoverLake(){
 function renderPanel(key){if(visiting)return;switch(key){
 case 'lilyLake':renderLilyLake();break;case 'quentin':talkQuentin();break;
 case 'community':renderCommunity();break;
+case 'market':renderProduceMarket();break;case 'crop':renderCrop(selectedCrop);break;case 'pantryFeed':renderPantryFeed(selectedPet);break;
 case 'cove':renderCove();break;
 case 'forage':renderForage();break;case 'deerList':renderDeerList();break;
 case 'guide':renderGuide();break;
@@ -1581,7 +1593,7 @@ case 'build':renderBuild();break;case 'storage':renderStorage();break;
 case 'team':renderTeam();break;case 'housekeeping':renderCleaningChoice(selectedCleaningHabitat);break;case 'vet':renderVet();break;case 'construction':renderConstruction(selectedHabitat);break;
 case 'decor':renderDecor();break;
 case 'adopt':if(currentPanel==='adopt')renderAdopt();else browseAdoption();break;
-case 'animals':open('Your animals','<div class="row-between"><span class="badge-count">'+state.pets.length+' residents</span><button class="soft-btn small" data-act="panel" data-key="vet">Vet clinic</button><button class="soft-btn small" data-act="panel" data-key="adopt">Adopt</button></div><div class="separator"></div>'+storageButton()+donationList()+cleaningList()+(state.pets.length?state.pets.map(p=>petRow(p)).join(''):'<div class="empty">Your sanctuary is waiting for its first little paws.<br>Build a habitat and adopt a friend!</div>'),'animals');break;
+case 'animals':open('Your animals','<div class="row-between"><span class="badge-count">'+state.pets.length+' residents</span><button class="soft-btn small" data-act="panel" data-key="vet">Vet clinic</button><button class="soft-btn small" data-act="panel" data-key="adopt">Adopt</button></div><div class="separator"></div>'+storageButton()+'<button class="soft-btn wide staff-action" data-act="panel" data-key="market">Produce market &amp; pantry</button>'+donationList()+cleaningList()+(state.pets.length?state.pets.map(p=>petRow(p)).join(''):'<div class="empty">Your sanctuary is waiting for its first little paws.<br>Build a habitat and adopt a friend!</div>'),'animals');break;
 case 'pet':renderPet(selectedPet);break;
 case 'habitat':renderHabitat(selectedHabitat);break;
 case 'breed':renderBreed();break;
@@ -1713,7 +1725,7 @@ function transformDeer(id,homeId){
  if(reason||!home){notify(reason||'Choose a grove with free space.');if(p)renderPet(id);return false}
  syncAlbum(state);state.mooncaps--;p.type='fawngi';p.home=home.id;const key='fawngi:'+p.color;if(!state.discovered.includes(key))state.discovered.push(key);commit();enterZone('petalveil');playSfx('magic');renderPet(id);notify(p.name+' transformed into a Fawngi!');return true;
 }
-function renderPet(id){let p=state.pets.find(p=>p.id===id);if(!p){renderPanel('animals');return}if(SanctuaryCare.atVet(p)){renderVet();return}if(selectedPet!==id){growConfirmId='';sellConfirmId=''}selectedPet=id;let s=SPECIES[p.type],home=state.objects.find(o=>o.id===p.home),destinations=habitatFor(petHomeType(p)).filter(h=>h.id!==p.home&&usedSpace(h)<capacity(h)),expecting=state.births.some(b=>b.parents.includes(p.id));open(p.name,' <div class="hero-pet" id="petHero">'+sprite(petSprite(p))+'<span class="hero-name">'+(p.sex==='F'?'Female':'Male')+' · '+petAgeLabel(p)+'</span></div><div class="row-between" style="margin-top:8px"><strong>'+petSpeciesName(p)+'</strong><span class="tag pink">'+petColourName(p)+'</span></div>'+healthBadge(p)+(p.health?'<button class="soft-btn wide staff-action" data-act="panel" data-key="vet">Visit Dr. Clover</button>':'')+growthCard(p)+(p.type==='axolotl'&&!SanctuaryCove.validForm(p)?'<p class="morph-note">'+esc(AX_MORPHS[p.color]?.desc||'')+'</p>':'')+'<div class="row-between" style="margin-top:12px"><strong>Bonding</strong><span><span class="ui-icon ui-star inline-icon" role="img" aria-label="Bonding stars"></span> '+Math.floor(p.bond/20)+'</span></div><div class="pet-progress"><i style="width:'+(p.bond%20)*5+'%"></i></div><div class="hint">'+(20-p.bond%20)+' care points to your next bonding milestone</div><div class="care-grid"><button class="soft-btn" data-act="care" data-care="feed">'+uiIcon(feedIcon(p.type),'care-icon',s.food)+'Feed</button><button class="soft-btn" data-act="care" data-care="pet"><span class="ui-icon ui-heart care-icon" aria-hidden="true"></span>Pet &amp; bond</button><button class="soft-btn" data-act="care" data-care="play"><span class="ui-icon ui-teddy care-icon" aria-hidden="true"></span>Play</button><button class="soft-btn" data-act="care" data-care="groom"><span class="ui-icon ui-bubbles care-icon" aria-hidden="true"></span>Groom</button></div><p class="hint">Feeding, petting and grooming each reward a star on completion. Grooming and petting also earn 5 bond points and 12 coins.</p><label class="select-row">Name<input class="form-text" id="petName" value="'+esc(p.name)+'" maxlength="24"></label><button class="soft-btn wide" data-act="renamePet">Rename</button>'+ (breedableAdult(p)?'<button class="soft-btn wide" style="margin-top:8px" data-act="breedPet" data-id="'+esc(p.id)+'">Breed '+esc(p.name)+'</button>':'')+(home?'<button class="primary wide" style="margin-top:8px" data-act="habitat" data-id="'+home.id+'">Visit habitat</button>':'')+(destinations.length&&!expecting?'<div class="section"><h3>Relocate animal</h3><select id="petDestination" class="form-text" aria-label="New habitat">'+destinations.map(h=>'<option value="'+h.id+'">'+esc(SPECIES[h.type].habitat)+' · '+(h.x+1)+', '+(h.y+1)+' · '+usedSpace(h)+'/'+capacity(h)+'</option>').join('')+'</select><button class="soft-btn wide" data-act="relocatePet">Move to this habitat</button></div>':'')+(p.parents?'<div class="section"><strong>Family tree</strong><p>Parents: '+p.parents.map((id,i)=>esc(state.pets.find(a=>a.id===id)?.name||p.parentNames?.[i]||'Unknown')).join(' & ')+'</p></div>':'')+mooncapCard(p)+(SanctuaryCove.compatible(p.type)&&portalAvailable()?'<div class="section"><h3>Gemstone magic</h3><p class="hint">'+(SanctuaryCove.validForm(p)?'Magical form: '+SanctuaryCove.formName(p.gemForm,p.type):'Discover a magical appearance at Moonpearl Cove!')+'</p><button class="soft-btn wide" data-act="covePet" data-id="'+esc(p.id)+'">Visit Nerielle</button></div>':'')+rehomeCard(p),'pet')}
+function renderPet(id){let p=state.pets.find(p=>p.id===id);if(!p){renderPanel('animals');return}if(SanctuaryCare.atVet(p)){renderVet();return}if(selectedPet!==id){growConfirmId='';sellConfirmId=''}selectedPet=id;let s=SPECIES[p.type],home=state.objects.find(o=>o.id===p.home),destinations=habitatFor(petHomeType(p)).filter(h=>h.id!==p.home&&usedSpace(h)<capacity(h)),expecting=state.births.some(b=>b.parents.includes(p.id));open(p.name,' <div class="hero-pet" id="petHero">'+sprite(petSprite(p))+'<span class="hero-name">'+(p.sex==='F'?'Female':'Male')+' · '+petAgeLabel(p)+'</span></div><div class="row-between" style="margin-top:8px"><strong>'+petSpeciesName(p)+'</strong><span class="tag pink">'+petColourName(p)+'</span></div>'+healthBadge(p)+(p.health?'<button class="soft-btn wide staff-action" data-act="panel" data-key="vet">Visit Dr. Clover</button>':'')+growthCard(p)+(p.type==='axolotl'&&!SanctuaryCove.validForm(p)?'<p class="morph-note">'+esc(AX_MORPHS[p.color]?.desc||'')+'</p>':'')+'<div class="row-between" style="margin-top:12px"><strong>Bonding</strong><span><span class="ui-icon ui-star inline-icon" role="img" aria-label="Bonding stars"></span> '+Math.floor(p.bond/20)+'</span></div><div class="pet-progress"><i style="width:'+(p.bond%20)*5+'%"></i></div><div class="hint">'+(20-p.bond%20)+' care points to your next bonding milestone</div><div class="care-grid"><button class="soft-btn" data-act="care" data-care="feed">'+uiIcon(feedIcon(p.type),'care-icon',s.food)+'Feed</button><button class="soft-btn" data-act="care" data-care="pet"><span class="ui-icon ui-heart care-icon" aria-hidden="true"></span>Pet &amp; bond</button><button class="soft-btn" data-act="care" data-care="play"><span class="ui-icon ui-teddy care-icon" aria-hidden="true"></span>Play</button><button class="soft-btn" data-act="care" data-care="groom"><span class="ui-icon ui-bubbles care-icon" aria-hidden="true"></span>Groom</button></div><p class="hint">Feeding, petting and grooming each reward a star on completion. Grooming and petting also earn 5 bond points and 12 coins.</p><button class="soft-btn wide staff-action" data-act="pantryFeed" data-id="'+esc(p.id)+'">Feed from pantry</button><label class="select-row">Name<input class="form-text" id="petName" value="'+esc(p.name)+'" maxlength="24"></label><button class="soft-btn wide" data-act="renamePet">Rename</button>'+ (breedableAdult(p)?'<button class="soft-btn wide" style="margin-top:8px" data-act="breedPet" data-id="'+esc(p.id)+'">Breed '+esc(p.name)+'</button>':'')+(home?'<button class="primary wide" style="margin-top:8px" data-act="habitat" data-id="'+home.id+'">Visit habitat</button>':'')+(destinations.length&&!expecting?'<div class="section"><h3>Relocate animal</h3><select id="petDestination" class="form-text" aria-label="New habitat">'+destinations.map(h=>'<option value="'+h.id+'">'+esc(SPECIES[h.type].habitat)+' · '+(h.x+1)+', '+(h.y+1)+' · '+usedSpace(h)+'/'+capacity(h)+'</option>').join('')+'</select><button class="soft-btn wide" data-act="relocatePet">Move to this habitat</button></div>':'')+(p.parents?'<div class="section"><strong>Family tree</strong><p>Parents: '+p.parents.map((id,i)=>esc(state.pets.find(a=>a.id===id)?.name||p.parentNames?.[i]||'Unknown')).join(' & ')+'</p></div>':'')+mooncapCard(p)+(SanctuaryCove.compatible(p.type)&&portalAvailable()?'<div class="section"><h3>Gemstone magic</h3><p class="hint">'+(SanctuaryCove.validForm(p)?'Magical form: '+SanctuaryCove.formName(p.gemForm,p.type):'Discover a magical appearance at Moonpearl Cove!')+'</p><button class="soft-btn wide" data-act="covePet" data-id="'+esc(p.id)+'">Visit Nerielle</button></div>':'')+rehomeCard(p),'pet')}
 function renderStorage(){
  const homes=storedHabitats();
  open('Enclosure storage','<p>Temporarily keep enclosures here while you redesign. Their animals, upgrades and expected babies stay together. Return them to their original sanctuary for free whenever you like.</p>'+(homes.length?homes.map(o=>'<article class="item"><div class="item-art">'+habitatArt(o.type,o.level,zoneOf(o))+'</div><div class="item-detail"><strong>'+esc(SPECIES[o.type].habitat)+'</strong><small>Level '+o.level+' · '+usedSpace(o)+'/'+capacity(o)+' residents · '+(zoneOf(o)==='petalveil'?'Petalveil':'Woodland')+'</small><small>'+plotText({...o,roomy:true,grand:true,compact:false,plotLevel:o.level,scaleLayout:SCALE_LAYOUT_VERSION})+' plots</small><div class="choices"><button class="soft-btn small" data-act="habitat" data-id="'+esc(o.id)+'">Residents</button><button class="primary small" data-act="restoreStored" data-id="'+esc(o.id)+'">Place enclosure</button></div></div></article>').join(''):'<div class="empty">Nothing stored yet. Tap any completed habitat and choose Store enclosure.</div>')+'<button class="soft-btn wide" data-act="panel" data-key="build">Back to Build</button>','storage');
@@ -2546,11 +2558,86 @@ syringeDialog.addEventListener('close',()=>{if(syringeSession)closeSyringe()});
 let feedingSession=null;
 const feedingDialog=$('feedingDialog');
 function foodArt(id){
+ if(id==='apple')return '<span class="produce-apple" aria-hidden="true">🍎</span>';
  if(id==='nectar')return uiIcon('tulip','nectar-food','');
  if(['bamboo','eucalyptus'].includes(id))return '<div class="new-food-icon">'+cutout('bearFoods',['bamboo','eucalyptus'].indexOf(id))+'</div>';
  if(['aphids','mildew','wildflowers'].includes(id))return '<div class="new-food-icon">'+cutout('newFoods',['aphids','mildew','wildflowers'].indexOf(id))+'</div>';
  const item=SanctuaryFeeding.food(id);if(!item)return '';
  return '<span class="food-icon" aria-hidden="true" style="--fx:'+(item.index%4)*100/3+'%;--fy:'+Math.floor(item.index/4)*100/3+'%"></span>';
+}
+let marketTab='shop',selectedCrop='';
+const produceLabel=id=>SanctuaryFeeding.food(id)?.label||id;
+function cropArt(type,ready=true){const c=SanctuaryProduce.crop(type);return c?cutout('produceCrops',ready||c.perennial?c.index:5):''}
+function cropStateText(o){const status=SanctuaryProduce.status(o);return status==='ready'?'<span class="tag green">Ready to harvest</span>':status==='growing'?'<span class="tag green" data-crop-growing data-due="'+o.cropDue+'">'+fmt(Math.ceil((o.cropDue-Date.now())/1000))+'</span>':'<span class="tag pink">Needs water</span>'}
+function renderProduceMarket(tab){
+ if(visiting)return;
+ if(['shop','garden','pantry'].includes(tab))marketTab=tab;
+ const scroll=currentPanel==='market'?panel.querySelector('.panel-body')?.scrollTop||0:0;
+ const tabs='<div class="choices produce-tabs">'+[['shop','Buy food'],['garden','Grow food'],['pantry','My pantry']].map(([key,label])=>'<button class="choice '+(key===marketTab?'selected':'')+'" data-act="marketTab" data-tab="'+key+'">'+label+'</button>').join('')+'</div>';
+ const head='<div class="produce-keeper"><div class="produce-charles">'+cutout('charles',0)+'</div><div><h3>Charles</h3><p>Fresh produce for every little friend! Grow your own or stock up here.</p><button class="soft-btn small" data-act="marketFocus">Find stall</button></div></div>';
+ let body='';
+ if(marketTab==='shop'){
+  body='<p class="hint">Food is optional. Buy it with coins, or harvest your own plants. Use the pantry in any animal’s profile.</p>'+SanctuaryProduce.FOOD.map(f=>{
+   const locked=level()<f.level,n=SanctuaryProduce.count(state,f.id);
+   return '<article class="item produce-food"><div class="item-art">'+foodArt(f.id)+'</div><div class="item-detail"><strong>'+esc(produceLabel(f.id))+'</strong><small>'+n.toLocaleString()+' in pantry · '+f.price+' coins each'+(locked?' · Lv. '+f.level:'')+'</small><div class="produce-buy">'+[1,5,10].map(q=>'<button class="soft-btn small" data-act="produceBuy" data-id="'+f.id+'" data-qty="'+q+'" '+(locked||state.coins<f.price*q||n+q>SanctuaryProduce.CAP?'disabled':'')+'>Buy '+q+' · '+(q*f.price)+'</button>').join('')+'</div></div></article>';
+  }).join('');
+ }else if(marketTab==='garden'){
+  const plots=state.objects.filter(o=>o.kind==='decor'&&SanctuaryProduce.crop(o.type));
+  body='<p>Buy a starter plot with seeds included, plant it in Woodland, water it, and harvest when ripe. Water again to regrow for free.</p><h3>Plant a crop</h3>'+Object.entries(SanctuaryProduce.CROPS).map(([type,c])=>'<article class="item"><div class="item-art">'+cropArt(type)+'</div><div class="item-detail"><strong>'+c.name+'</strong><small>'+c.yield+' '+esc(produceLabel(c.food))+' · '+c.minutes+' min · '+c.cost+' coins'+(level()<c.level?' · Lv. '+c.level:'')+'</small><button class="primary small" data-act="plantCrop" data-type="'+type+'" '+(level()<c.level||state.coins<c.cost?'disabled':'')+'>Plant</button></div></article>').join('')+'<h3>Your garden</h3>'+(plots.length?plots.map(o=>{const c=SanctuaryProduce.crop(o.type),status=SanctuaryProduce.status(o);return '<article class="item"><div class="item-art">'+cropArt(o.type,status==='ready')+'</div><div class="item-detail"><strong>'+c.name+'</strong><small>Woodland · '+(o.x+1)+', '+(o.y+1)+'</small>'+cropStateText(o)+'<div class="produce-buy"><button class="soft-btn small" data-act="cropVisit" data-id="'+o.id+'">Visit</button>'+(status==='dry'?'<button class="primary small" data-act="cropWater" data-id="'+o.id+'">Water</button>':status==='ready'?'<button class="primary small" data-act="cropHarvest" data-id="'+o.id+'">Harvest</button>':'')+'</div></div></article>'}).join(''):'<p class="hint">No crop beds yet. Plant one above!</p>');
+ }else{
+  const food=SanctuaryProduce.FOOD.filter(f=>SanctuaryProduce.count(state,f.id)>0);
+  body='<p class="hint">Your pantry is shared across Woodland, Petalveil and Coralhaven.</p>'+(food.length?'<div class="produce-pantry">'+food.map(f=>'<div class="produce-stock">'+foodArt(f.id)+'<strong>'+esc(produceLabel(f.id))+'</strong><span>× '+SanctuaryProduce.count(state,f.id).toLocaleString()+'</span></div>').join('')+'</div>':'<div class="empty">Your pantry is empty. Buy or grow some food!</div>')+'<button class="soft-btn wide staff-action" data-act="panel" data-key="animals">Visit your animals</button>';
+ }
+ open('Produce market',head+tabs+body,'market');
+ if(scroll&&panel.querySelector('.panel-body'))panel.querySelector('.panel-body').scrollTop=scroll;
+}
+function focusProduceMarket(){
+ if(visiting)return;const market=state.objects.find(o=>o.type==='produceMarket');if(!market){notify('No clear market plot yet. You can still use the shop here.');return}
+ if(state.zone!==zoneOf(market)&&!enterZone(zoneOf(market)))return;cancelPlacement();closePanel();focusPlot(market.x,market.y,market);
+}
+function buyProduce(id,qty){
+ if(visiting)return;
+ if(!SanctuaryProduce.buy(state,id,qty,level())){notify('Not enough coins, storage or level for this purchase.');return}
+ commit();playSfx('coin',{channel:'reward'});notify('Bought '+qty+' '+produceLabel(id).toLowerCase()+'!');renderProduceMarket('shop');
+}
+function plantCrop(type){
+ if(visiting||!SanctuaryProduce.crop(type))return;
+ if(state.zone!=='woodland'&&!enterZone('woodland'))return;
+ startPlacement('decor',type);
+}
+function renderCrop(id){
+ if(visiting)return;
+ const o=state.objects.find(o=>o.id===id),c=SanctuaryProduce.crop(o?.type);if(!c){renderProduceMarket('garden');return}
+ selectedCrop=id;const status=SanctuaryProduce.status(o);
+ open(c.name,'<div class="habitat-hero produce-plot">'+cropArt(o.type,status==='ready')+'</div><div class="row-between"><strong>'+c.yield+' '+esc(produceLabel(c.food))+' per harvest</strong>'+cropStateText(o)+'</div><p>'+(status==='dry'?'Water the soil to start growing.':status==='growing'?'Your plants are growing, even when you’re away.':'Your produce is ripe! Harvest it for the pantry.')+'</p>'+(status==='dry'?'<button class="primary wide" data-act="cropWater" data-id="'+id+'">Water plants</button>':status==='ready'?'<button class="primary wide" data-act="cropHarvest" data-id="'+id+'">Harvest '+c.yield+'</button>':'')+'<div class="produce-actions"><button class="soft-btn" data-act="move" data-id="'+id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+id+'">Sell · '+Math.floor(c.cost/2)+' coins</button></div><button class="soft-btn wide staff-action" data-act="marketTab" data-tab="garden">All garden plots</button>','crop');
+}
+function visitCrop(id){
+ const o=state.objects.find(o=>o.id===id);if(visiting||!SanctuaryProduce.crop(o?.type))return;
+ if(state.zone!==zoneOf(o)&&!enterZone(zoneOf(o)))return;
+ cancelPlacement();focusPlot(o.x,o.y,o);renderCrop(id);
+}
+function waterCrop(id){
+ if(visiting)return;const o=state.objects.find(o=>o.id===id);
+ if(!SanctuaryProduce.water(o)){notify('This crop is already watered.');return}
+ commit();playSfx('liquid');notify('Watered! Your plants will grow while you’re away.');
+ if(currentPanel==='market')renderProduceMarket('garden');else renderCrop(id);
+}
+function harvestCrop(id){
+ if(visiting)return;const o=state.objects.find(o=>o.id===id),c=SanctuaryProduce.crop(o?.type);
+ if(!c)return;const n=SanctuaryProduce.harvest(state,o);
+ if(!n){notify(SanctuaryProduce.status(o)==='ready'?'Your pantry is full.':'This crop is not ripe yet.');return}
+ commit();playSfx('discovery');notify('Harvested '+n+' '+produceLabel(c.food).toLowerCase()+' for your pantry!');
+ if(currentPanel==='market')renderProduceMarket('garden');else renderCrop(id);
+}
+function renderPantryFeed(id){
+ if(visiting)return;const p=state.pets.find(p=>p.id===id);if(!p||SanctuaryCare.atVet(p))return;
+ selectedPet=id;const diet=SanctuaryFeeding.DIETS[feedingType(p)]||[],left=SanctuaryProduce.remaining(p);
+ open('Feed '+p.name,'<div class="hero-pet">'+sprite(petSprite(p))+'</div><p>Offer one suitable food from your pantry for 5 bond points and 1 XP. The feeding minigame is still free.</p>'+(left?'<div class="notice">A little rest before their next snack · <span data-pantry-cooldown data-due="'+(p.produceFedAt+SanctuaryProduce.FEED_COOLDOWN)+'">'+fmt(Math.ceil(left/1000))+'</span></div>':'')+diet.map(id=>{const n=SanctuaryProduce.count(state,id);return '<article class="item produce-food"><div class="item-art">'+foodArt(id)+'</div><div class="item-detail"><strong>'+esc(produceLabel(id))+'</strong><small>'+n+' available</small><button class="primary small" data-act="pantryGive" data-id="'+p.id+'" data-food="'+id+'" '+(!n||left?'disabled':'')+'>Feed</button></div></article>'}).join('')+'<button class="soft-btn wide staff-action" data-act="panel" data-key="market">Buy or grow food</button><button class="soft-btn wide staff-action" data-act="pet" data-id="'+p.id+'">Back to '+esc(p.name)+'</button>','pantryFeed');
+}
+function giveProduce(id,food){
+ if(visiting)return;const p=state.pets.find(p=>p.id===id);
+ if(!p||SanctuaryCare.atVet(p)||!SanctuaryProduce.feed(state,p,food,SanctuaryFeeding.DIETS[feedingType(p)])){notify('That snack isn’t available right now.');return}
+ commit();playSfx(SanctuarySound.feedCue(p.type,food),{channel:'feed'});notify(p.name+' enjoyed a snack! +5 bond · +1 XP');renderPet(id);
 }
 function closeFeeding(returnToPet=true){
  const session=feedingSession;if(!session)return;
@@ -2570,9 +2657,10 @@ function feedingRound(){
  $('feedingOptions').innerHTML=round.choices.map(id=>'<button type="button" class="feeding-option" data-food="'+id+'">'+foodArt(id)+'<strong>'+esc(SanctuaryFeeding.food(id).label)+'</strong></button>').join('');
  s.waiting=false;feedingProgress();
 }
+function feedingType(p){return p.type==='butterfly'&&isBaby(p)?'caterpillar':p.type==='ladybug'&&[1,3].includes(p.color)?'mildewLadybug':p.type}
 function startFeeding(p){
  if(!p||SanctuaryCare.atVet(p)||feedingSession||pettingSession||cleaningSession||syringeSession||groomingSession)return;
- const puzzle=SanctuaryFeeding.start(p.type==='butterfly'&&isBaby(p)?'caterpillar':p.type==='ladybug'&&[1,3].includes(p.color)?'mildewLadybug':p.type);if(!puzzle)return;
+ const puzzle=SanctuaryFeeding.start(feedingType(p));if(!puzzle)return;
  feedingSession={id:p.id,puzzle,waiting:false,timer:null,clock:null,deadline:0};
  $('feedingTitle').textContent='Feed '+p.name;
  $('feedingSubtitle').textContent=petSpeciesName(p)+' · Feeding time';
@@ -2669,7 +2757,7 @@ case 'coveApply':{const p=state.pets.find(p=>p.id===covePetId),id=d.gem;if(isMag
 case 'albumTab':if(['varieties','pets','magic'].includes(d.tab)){albumTab=d.tab;albumSpecies='all';renderAlbum()}break;
 case 'skipNight':if(lightPhase(state).night){state.dayStarted=Date.now();commit();notify('Good morning, sanctuary!');updateClock();if(currentPanel==='settings')renderPanel('settings')}break;
 case 'daylightOnly':state.daylightOnly=!state.daylightOnly;if(!state.daylightOnly)state.dayStarted=Date.now();commit();updateClock();renderPanel('settings');break;
-case 'collectDonation':collectDonation(d.id);break;case 'collectAllDonations':collectAllDonations();break;
+case 'marketFocus':focusProduceMarket();break;case 'marketTab':renderProduceMarket(d.tab);break;case 'produceBuy':buyProduce(d.id,+d.qty);break;case 'plantCrop':plantCrop(d.type);break;case 'cropVisit':visitCrop(d.id);break;case 'cropWater':waterCrop(d.id);break;case 'cropHarvest':harvestCrop(d.id);break;case 'pantryFeed':renderPantryFeed(d.id);break;case 'pantryGive':giveProduce(d.id,d.food);break;case 'collectDonation':collectDonation(d.id);break;case 'collectAllDonations':collectAllDonations();break;
 case 'cleanChoice':renderCleaningChoice(d.id);break;case 'assignClean':assignClean(d.id,d.worker);break;case 'cancelAutoClean':if(SanctuaryCleaning.cancelAuto(state,d.id)){commit();renderCleaningChoice(d.id);notify('Worker is available again.')}break;
 case 'cleanHabitat':{let o=state.objects.find(o=>o.id===d.id);if(o)startCleaning(o);break}
 case 'boostBirth':speedUp(d.id,d.supply,false);break;case 'boostBuild':speedUp(d.id,d.supply,true);break;
@@ -2741,6 +2829,8 @@ function tick(forceChanged=false){
   changed=important=true;
  }
  if(newbornCount)playSfx('baby',{channel:'arrival'});
+ if(currentPanel==='pantryFeed'&&panel.querySelector('[data-pantry-cooldown]')&&!SanctuaryProduce.remaining(state.pets.find(p=>p.id===selectedPet)||{}))renderPantryFeed(selectedPet);
+ if(['crop','market'].includes(currentPanel)&&panel.querySelectorAll('[data-crop-growing]').length&&Array.from(panel.querySelectorAll('[data-crop-growing]')).some(el=>+el.dataset.due<=now))renderPanel(currentPanel);
  const donation=SanctuaryDonations.tick(state,now);if(donation.changed)changed=true;
  const cleaning=SanctuaryCleaning.tick(state,now);
  if(cleaning.changed)changed=true;
@@ -2921,6 +3011,7 @@ function decodeAtlas(key,src,cols,rows){let img=new Image();images[key]=img;img.
   cleanedAtlasCSS(key,c,'.sealHab');
  }atlasBounds[key]=Array.from({length:cols*rows},(_,i)=>{let x0=Math.floor(i%cols*cw),y0=Math.floor(Math.floor(i/cols)*ch),x1=Math.floor((i%cols+1)*cw),y1=Math.floor((Math.floor(i/cols)+1)*ch),l=x1,r=x0,t=y1,b=y0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(d[(y*c.width+x)*4+3]>40){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}}return r>l&&b>t?[Math.max(x0,l-3),Math.max(y0,t-3),Math.min(x1,r+4)-Math.max(x0,l-3),Math.min(y1,b+4)-Math.max(y0,t-3)]:[x0,y0,x1-x0,y1-y0]})}catch(e){}}finally{finishAtlas()}};img.src=src}
 loadAtlas('plushFriends','assets/plushFriends.webp',2,1);loadAtlas('lilyLake','assets/lilyLake.webp',1,1);
+loadAtlas("produceMarket","assets/produceMarket.webp",1,1);loadAtlas("charles","assets/charles.webp",1,1);loadAtlas("produceCrops","assets/produceCrops.webp",3,2);loadAtlas("gardenPlants","assets/gardenPlants.webp",4,3);loadAtlas("fantasyPlants","assets/fantasyPlants.webp",4,2);
 loadAtlas("birdWaterfowl","assets/birdWaterfowl.webp",4,2);loadAtlas("birdCoastal","assets/birdCoastal.webp",4,2);loadAtlas("birdRare","assets/birdRare.webp",4,2);loadAtlas("birdTiny","assets/birdTiny.webp",4,2);loadAtlas("birdSong","assets/birdSong.webp",4,2);loadAtlas("birdPond","assets/birdPond.webp",3,2);loadAtlas("coastalBird","assets/coastalBird.webp",3,2);loadAtlas("kiwiWood","assets/kiwiWood.webp",3,2);loadAtlas("shoebillMarsh","assets/shoebillMarsh.webp",3,2);loadAtlas("hatchEgg","assets/hatchEgg.webp",3,1);
 loadAtlas("oceanReefs","assets/oceanReefs.webp",3,2);loadAtlas("oceanLandmarks","assets/oceanLandmarks.webp",4,2);
 loadAtlas("sheepFamily","assets/sheepFamily.webp",4,2);loadAtlas("springerFamily","assets/springerFamily.webp",4,2);loadAtlas("cockerFamily","assets/cockerFamily.webp",4,2);loadAtlas("bulldogFamily","assets/bulldogFamily.webp",4,2);loadAtlas("frogsAFamily","assets/frogsAFamily.webp",4,2);loadAtlas("frogsBFamily","assets/frogsBFamily.webp",4,2);loadAtlas("macawsFamily","assets/macawsFamily.webp",4,2);loadAtlas("parrotsFamily","assets/parrotsFamily.webp",4,2);loadAtlas("owlsFamily","assets/owlsFamily.webp",4,2);loadAtlas("frogHab","assets/frogHab.webp",3,2);loadAtlas("parrotHab","assets/parrotHab.webp",3,2);
@@ -3053,6 +3144,22 @@ function drawObject(o,now,ghost=false){
  if(o.type==='dwayneLake'){drawLilyLake(o,now,ghost);return}
  const [fw,fh]=footprint(o),scale=(fw+fh)/4;
  let p=iso(o.x+(fw-1)/2,o.y+(fh-1)/2),isHab=o.kind==='habitat',y=p.y+(isHab?(o.compact?TH*.37:TH*.86*scale):o.kind==='structure'?structureBaseOffset(o):TH*.37),sizes=o.kind==='structure'?structureArtSize(o):isHab?(o.compact?[139,110]:[225*scale,172*scale]):o.type==='tree'||o.type==='sakura'?[112,142]:[97,100];
+ if(o.type==='produceMarket'){
+  if(!ghost)shade(p.x,p.y+23,90,28,.20);
+  art('produceMarket',0,p.x,y,...sizes,!!o.rot,ghost?.7:1);
+  if(!ghost){const dx=o.rot?-83:83,cy=y+10;shade(p.x+dx,cy-1,14,5,.20);
+   art('charles',0,p.x+dx,cy,85,85,!!o.rot,1);label('Charles',p.x+dx,cy-89,'cream');label('Produce market',p.x,y-sizes[1]*.86,'pink');
+   const b=buildingBounds(o);hit.push({kind:'object',id:o.id,x:b.l,y:b.t,w:b.r-b.l,h:b.b-b.t});hit.push({kind:'object',id:o.id,x:p.x+dx-43,y:cy-90,w:86,h:94});
+  }return;
+ }
+ const crop=SanctuaryProduce.crop(o.type);
+ if(crop){
+  const phase=ghost||visiting?'ready':SanctuaryProduce.status(o,Date.now()),index=phase==='ready'||crop.perennial?crop.index:5,bottom=p.y+TH*.37;
+  if(!ghost)shade(p.x,p.y+8,31,13,.13);
+  const size=index===5?[92,67]:crop.size;
+  if(!art('produceCrops',index,p.x,bottom,...size,!!o.rot,ghost?.7:1))fallback(o,p);
+  if(!ghost){if(!visiting)label(phase==='ready'?'Harvest!':phase==='dry'?'Water me':'Growing…',p.x,bottom-size[1]-8,phase==='ready'?'pink':'cream');hit.push({kind:'object',id:o.id,x:p.x-size[0]/2,y:bottom-size[1]-24,w:size[0],h:size[1]+24})}return;
+ }
  const themed=THEMED_DECOR[o.type];
  if(themed){
   const opacity=ghost?.7:1,rect=atlasRect(themed.atlas,themed.index),fit=SanctuaryHabitatLayout.dimensions(rect,...themed.size);
@@ -3290,6 +3397,7 @@ function startPlacement(kind,type,move=null,options={}){
  let o=move?state.objects.find(o=>o.id===move):null;
  if(move&&(!o||o.construction||o.stored&&!options.restore)){notify('This habitat is still being built.');return;}
  if(!move&&kind==='habitat'&&!tryConstruction(type))return;
+ if(!move&&SanctuaryProduce.crop(type)&&level()<SanctuaryProduce.crop(type).level){notify('This crop unlocks at level '+SanctuaryProduce.crop(type).level+'.');return}
  if(!move&&kind==='decor'&&!decorAvailable(type,state.zone)){notify('This decoration belongs in the other sanctuary.');return;}
  if(options.expansion&&options.paid&&!tryConstruction(type,options.level,true))return;
  let target=o?zoneOf(o):kind==='habitat'?(SPECIES[type]?.magical?'petalveil':isOcean()&&OCEAN_TYPES.includes(type)?'ocean':'woodland'):state.zone;
@@ -3361,6 +3469,7 @@ function place(x,y){
   state.coins-=cost;
   if(p.kind==='habitat')state.wood-=2;
   o=createObj(p.kind,p.type,x,y,{rot:p.rot,zone:state.zone});
+  if(SanctuaryProduce.crop(o.type))o.cropDue=0;
   if(p.kind==='habitat'&&buildDuration(p.type)){
    let workers=availableWorkers().slice(0,SanctuaryStaff.needed(p.type)).map(w=>w.id);
    SanctuaryCare.startBuild(o,buildDuration(p.type),workers);
@@ -3371,21 +3480,22 @@ function place(x,y){
  if(o?.construction){playSfx('build-start');notify('Construction started!');renderConstruction(o.id)}
  else if(p.restore&&o){playSfx('build-done');notify('Enclosure restored with every resident!');renderHabitat(o.id)}
  else if(p.expansion&&o){playSfx('build-done');notify('Habitat expanded to '+capacity(o)+' spaces!');renderHabitat(o.id)}
+ else if(SanctuaryProduce.crop(o?.type)&&!p.move){notify('Crop planted! Water it to start growing.');renderCrop(o.id)}
  else{if(p.kind==='habitat'&&!p.move)playSfx('build-done');notify('Placed successfully!');}
 }
 function renderDecor(){
  const items=Object.entries(DECOR).filter(([k])=>decorAvailable(k,state.zone));
- const row=([k,d])=>'<article class="item"><div class="item-art">'+decorArt(k)+'</div><div class="item-detail"><strong>'+esc(d.name)+'</strong><small>'+uiIcon('coin','inline-icon','Coins')+' '+d.cost+(d.fence?' / section':d.tiles?' · '+d.tiles.join(' × ')+' tiles':'')+'</small><button class="primary small" data-act="place" data-kind="decor" data-type="'+k+'" '+(state.coins<d.cost?'disabled':'')+'>Place</button></div></article>';
- const groups=[['paths','Pathways',items.filter(([k])=>isPath(k))],['garden','Garden decorations',items.filter(([k,d])=>d.zone&&!d.biome&&!isPath(k))],['shared','Shared garden favourites',items.filter(([k,d])=>!d.zone&&!d.biome&&!isPath(k))],...BIOME_GROUPS.map(([key,name])=>[key,name,items.filter(([k,d])=>d.biome===key)])];
+ const row=([k,d])=>'<article class="item"><div class="item-art">'+decorArt(k)+'</div><div class="item-detail"><strong>'+esc(d.name)+'</strong><small>'+uiIcon('coin','inline-icon','Coins')+' '+d.cost+(d.fence?' / section':d.tiles?' · '+d.tiles.join(' × ')+' tiles':'')+'</small><button class="primary small" data-act="place" data-kind="decor" data-type="'+k+'" '+(state.coins<d.cost||d.crop&&level()<SanctuaryProduce.crop(k).level?'disabled':'')+'>Place</button></div></article>';
+ const groups=[['paths','Pathways',items.filter(([k])=>isPath(k))],['garden','Garden decorations',items.filter(([k,d])=>d.zone&&!d.biome&&!d.plant&&!d.crop&&!isPath(k))],['plants','Decorative plants',items.filter(([k,d])=>d.plant)],['crops','Harvestable crops',items.filter(([k,d])=>d.crop)],['shared','Shared garden favourites',items.filter(([k,d])=>!d.zone&&!d.biome&&!d.plant&&!d.crop&&!isPath(k))],...BIOME_GROUPS.map(([key,name])=>[key,name,items.filter(([k,d])=>d.biome===key)])];
  if(!groups.some(([key,,rows])=>key===decorTheme&&rows.length))decorTheme='all';
  const activeGroups=groups.filter(([, ,rows])=>rows.length);
  const options=[['all','All'],...activeGroups.map(([key,name])=>[key,key==='garden'?'Garden':key==='shared'?'Shared':key==='paths'?'Paths':name])];
  const tabs='<div class="choices decor-themes">'+options.map(([key,name])=>'<button class="choice '+(decorTheme===key?'selected':'')+'" data-act="decorTheme" data-theme="'+key+'">'+esc(name)+'</button>').join('')+'</div>';
  const content=activeGroups.filter(([key])=>decorTheme==='all'||decorTheme===key).map(([key,name,rows])=>'<h3 class="section">'+esc(name)+'</h3>'+rows.map(row).join('')).join('');
- open(isOcean()?'Coralhaven decorations':isMagic()?'Petalveil decorations':'Woodland decorations','<p>Decorate clear land, or place matching fence sections to frame each animal area.</p>'+tabs+content,'decor');
+ open(isOcean()?'Coralhaven decorations':isMagic()?'Petalveil decorations':'Woodland decorations','<p>Decorate clear land, or place matching fence sections to frame each animal area.</p><button class="soft-btn wide staff-action" data-act="panel" data-key="market">Visit Charles’s produce market</button>'+tabs+content,'decor');
 }
 function decorArt(type){if(isPath(type))return '<img class="path-preview" alt="" src="'+SanctuaryPaths.preview(type)+'">';const d=THEMED_DECOR[type];if(d)return '<div class="lamp-preview">'+cutout(d.atlas,d.index)+'</div>';return LAMPS[type]?'<div class="lamp-preview">'+cutout('lampArt',LAMPS[type].index)+'</div>':building(DECOR[type].art)}
-function openObject(o){if(o.type==='dwayneLake'){if(PetalveilFriends.active(state))discoverLake();else renderLilyLake();return}if(o.kind==='habitat'){playAnimal(o.type);renderHabitat(o.id);return}if(o.kind==='structure'){renderPanel(({adoption:'adopt',nursery:'nursery',portal:'portal',cottage:'cottage',crossnursery:'hybrid',vet:'vet',cove:'cove'})[o.type]);return}open(objName(o),'<div class="item-art" style="width:100%;height:130px;aspect-ratio:auto">'+decorArt(o.type)+'</div><div class="choices"><button class="primary" data-act="move" data-id="'+o.id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+o.id+'">Sell · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+Math.floor(DECOR[o.type].cost/2)+'</button></div>','decorObj')}
+function openObject(o){if(SanctuaryProduce.crop(o.type)){renderCrop(o.id);return}if(o.type==='produceMarket'){renderProduceMarket();return}if(o.type==='dwayneLake'){if(PetalveilFriends.active(state))discoverLake();else renderLilyLake();return}if(o.kind==='habitat'){playAnimal(o.type);renderHabitat(o.id);return}if(o.kind==='structure'){renderPanel(({adoption:'adopt',nursery:'nursery',portal:'portal',cottage:'cottage',crossnursery:'hybrid',vet:'vet',cove:'cove'})[o.type]);return}open(objName(o),'<div class="item-art" style="width:100%;height:130px;aspect-ratio:auto">'+decorArt(o.type)+'</div><div class="choices"><button class="primary" data-act="move" data-id="'+o.id+'">Move for free</button><button class="soft-btn danger" data-act="remove" data-id="'+o.id+'">Sell · <span class="ui-icon ui-coin inline-icon" role="img" aria-label="Coins"></span> '+Math.floor(DECOR[o.type].cost/2)+'</button></div>','decorObj')}
 function tap(x,y){if(visiting){visitTap(x,y);return}let world=inverse(x,y),tx=Math.round(world.x),ty=Math.round(world.y);if(placement){const [fw,fh]=footprint(placement);place(Math.round(world.x-(fw-1)/2),Math.round(world.y-(fh-1)/2));return}
  let wx=(x-cam.x)/cam.z,wy=(y-cam.y)/cam.z;
  const swirl=hit.find(h=>h.kind==='whirlpool'&&wx>=h.x&&wx<=h.x+h.w&&wy>=h.y&&wy<=h.y+h.h);if(swirl&&PetalveilFriends.active(state)){discoverLake();return}
