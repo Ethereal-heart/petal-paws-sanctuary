@@ -6,7 +6,7 @@ const SanctuaryCommunity=(()=>{
  const cleanText=(x,n=64)=>typeof x==='string'?x.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,n):'';
  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  const lookFields=['hair','eyes','style','outfit','skin','colour','presentation'];
- const boolFields=['roomy','grand','compact','structureCompact'];
+ const boolFields=['roomy','grand','compact','structureCompact','shopExpanded'];
  const zone=o=>['petalveil','ocean'].includes(o.zone)?o.zone:'woodland';
  function validate(raw,rules){
   if(!raw||raw.format!=='petal-paws-postcard'||raw.version!==1)throw Error('This is not a sanctuary postcard.');
@@ -60,7 +60,7 @@ const SanctuaryCommunity=(()=>{
    if(location.hash.startsWith('#visit='))incoming=await decode(location.hash.slice(7));
    else if(location.hash==='#visit-local'){const raw=sessionStorage.getItem(SESSION_KEY);if(!raw||raw.length>MAX_BYTES)throw Error('This postcard is unavailable. Open the original file again.');incoming=validate(JSON.parse(raw))}
    if(incoming)document.body.classList.add('sanctuary-visit');
-   const script=document.createElement('script');script.src='game.js?v=scroll105';document.body.appendChild(script);
+   const script=document.createElement('script');script.src='game.js?v=shops106';document.body.appendChild(script);
   }catch(e){showError(e)}
  }
  function showError(e){document.body.classList.add('sanctuary-visit');const card=document.getElementById('visitError');card.hidden=false;card.querySelector('p').textContent=e.message||'Unable to open this postcard.';card.querySelector('a').href=homeURL();document.getElementById('visitBanner').hidden=true}

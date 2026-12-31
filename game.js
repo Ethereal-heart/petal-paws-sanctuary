@@ -350,12 +350,14 @@ function scalePlotDimensions(type,level,w,h,layout=SCALE_LAYOUT_VERSION){
  const side=Math.ceil(envelope*factor/108);
  return [Math.max(w,side),Math.max(h,side)];
 }
-function footprint(o){if(o?.type==='dwayneLake')return [3,3];if(o?.kind==='structure')return o.structureCompact?[1,1]:[2,2];if(o?.kind==='decor'&&THEMED_DECOR[o.type]?.tiles){const [w,h]=THEMED_DECOR[o.type].tiles;return o.rot%2?[h,w]:[w,h]}if(!o||o.kind!=='habitat'||o.compact)return [1,1];let {w,h}=tier(plotLevel(o));if(o.roomy===true)[w,h]=(LARGE_HOMES.has(o.type)?(o.grand?LARGE_PLOTS:OLD_LARGE_PLOTS):ROOMY_PLOTS)[plotLevel(o)-1];if(o.scaleLayout===1||o.scaleLayout===SCALE_LAYOUT_VERSION)[w,h]=scalePlotDimensions(o.type,plotLevel(o),w,h,o.scaleLayout);return o.rot%2?[h,w]:[w,h]}
+const isShopLandmark=o=>o?.kind==='structure'&&['petalCafe','produceMarket'].includes(o.type);
+const expandedShop=o=>isShopLandmark(o)&&o.shopExpanded===true;
+function footprint(o){if(o?.type==='dwayneLake'||expandedShop(o))return [3,3];if(o?.kind==='structure')return o.structureCompact?[1,1]:[2,2];if(o?.kind==='decor'&&THEMED_DECOR[o.type]?.tiles){const [w,h]=THEMED_DECOR[o.type].tiles;return o.rot%2?[h,w]:[w,h]}if(!o||o.kind!=='habitat'||o.compact)return [1,1];let {w,h}=tier(plotLevel(o));if(o.roomy===true)[w,h]=(LARGE_HOMES.has(o.type)?(o.grand?LARGE_PLOTS:OLD_LARGE_PLOTS):ROOMY_PLOTS)[plotLevel(o)-1];if(o.scaleLayout===1||o.scaleLayout===SCALE_LAYOUT_VERSION)[w,h]=scalePlotDimensions(o.type,plotLevel(o),w,h,o.scaleLayout);return o.rot%2?[h,w]:[w,h]}
 const plotText=o=>footprint(o).join(' × ');
 const solidBuilding=o=>o?.kind==='habitat'||o?.kind==='structure';
 // Main landmarks now have doors scaled to the 85-pixel workers.
-const structureArtSize=o=>o.type==='petalCafe'?[300,270]:o.type==='produceMarket'?[285,255]:o.type==='dwayneLake'?[325,225]:o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
-const structureBaseOffset=o=>o.type==='dwayneLake'?TILE_HEIGHT*1.15:o.structureCompact?(o.type==='cove'?20:TILE_HEIGHT*.37):TILE_HEIGHT*.78;
+const structureArtSize=o=>o.type==='petalCafe'?(expandedShop(o)?[480,445]:[300,270]):o.type==='produceMarket'?(expandedShop(o)?[455,400]:[285,255]):o.type==='dwayneLake'?[325,225]:o.structureCompact?(o.type==='portal'?[161,185]:o.type==='crossnursery'?[214,214]:[185,185]):o.type==='portal'?[287,330]:['crossnursery','cove'].includes(o.type)?[360,360]:[330,330];
+const structureBaseOffset=o=>o.type==='dwayneLake'||expandedShop(o)?TILE_HEIGHT*1.15:o.structureCompact?(o.type==='cove'?20:TILE_HEIGHT*.37):TILE_HEIGHT*.78;
 const ZONES=['woodland','petalveil','ocean'];
 const zoneKey=o=>ZONES.includes(o?.zone)?o.zone:'woodland';
 const sizeKey=z=>z==='petalveil'?'magicSize':z==='ocean'?'oceanSize':'size';
@@ -369,7 +371,7 @@ function buildingBounds(o,x=o.x,y=o.y){
  const cy=(x+(w-1)/2+y+(h-1)/2)*TILE_HEIGHT/2;
  const [width,height]=hab?(o.compact?[139,110]:[225*scale,172*scale]):structureArtSize(o);
  const base=cy+(hab?(o.compact?TILE_HEIGHT*.37:TILE_HEIGHT*.86*scale):structureBaseOffset(o));
- return {l:cx-width/2,r:cx+width/2,t:base-height,b:base};
+ return {l:cx-width/2,r:cx+width/2,t:base-height,b:base+(expandedShop(o)?10:0)};
 }
 function boundsTouch(a,b,pad=4){return a.l<b.r+pad&&a.r+pad>b.l&&a.t<b.b+pad&&a.b+pad>b.t}
 
@@ -605,7 +607,7 @@ function ensureClinic(s){
 function ensureProduceMarket(s){
  if(s.objects.some(o=>o.kind==='structure'&&o.type==='produceMarket'))return;
  const woodland=s.objects.filter(o=>zoneKey(o)==='woodland'&&!o.stored),a=woodland.find(o=>o.type==='adoption');
- const market=createObj('structure','produceMarket',a?.x??5,(a?.y??1)+4,{zone:'woodland'});
+ const market=createObj('structure','produceMarket',a?.x??5,(a?.y??1)+4,{zone:'woodland',shopExpanded:true});
  const site=scaleSite(woodland,market,s.size,market);
  if(!site.pos)return;
  if(site.size>s.size)s.scaleFreeWoodland=(s.scaleFreeWoodland||0)+site.size-s.size;
@@ -614,10 +616,26 @@ function ensureProduceMarket(s){
 function ensurePetalCafe(s){
  if(s.objects.some(o=>o.kind==='structure'&&o.type==='petalCafe'))return;
  const woodland=s.objects.filter(o=>zoneKey(o)==='woodland'&&!o.stored),a=woodland.find(o=>o.type==='produceMarket');
- const cafe=createObj('structure','petalCafe',(a?.x??5)+3,a?.y??5,{zone:'woodland'});
+ const cafe=createObj('structure','petalCafe',(a?.x??5)+3,a?.y??5,{zone:'woodland',shopExpanded:true});
  const site=scaleSite(woodland,cafe,s.size,cafe);if(!site.pos)return;
  if(site.size>s.size)s.scaleFreeWoodland=(s.scaleFreeWoodland||0)+site.size-s.size;
  s.size=site.size;Object.assign(cafe,site.pos);s.objects.push(cafe);
+}
+// Upgrade only the two shops, reserving every other object in its original spot.
+function migrateShopLandmarks(s){
+ const shops=s.objects.filter(o=>isShopLandmark(o)&&!o.shopExpanded);
+ if(!shops.length)return;
+ let moved=0,expanded=0,extra=false;
+ for(const o of shops){
+  const zone=zoneKey(o),key=sizeKey(zone),size=s[key],objects=s.objects.filter(q=>zoneKey(q)===zone&&!q.stored);
+  const target={...o,shopExpanded:true,structureCompact:false};
+  const site=freeRegion(objects,o.x,o.y,size,target,o.id)?{pos:{x:o.x,y:o.y},size}:scaleSite(objects,o,size,target);
+  if(!site.pos)continue; // Never delete or displace another object if the plot limit is reached.
+  if(site.size>size){const free=freeKey(zone);s[free]=(s[free]||0)+site.size-size;s[key]=site.size;extra=true}
+  if(site.pos.x!==o.x||site.pos.y!==o.y)moved++;
+  Object.assign(o,site.pos,{shopExpanded:true});delete o.structureCompact;expanded++;
+ }
+ if(expanded)s.layoutNotice=(s.layoutNotice?s.layoutNotice+' ':'')+'Petal Café and produce market enlarged for free! '+(moved?'Shops moved to nearby clear land. ':'')+(extra?'Extra land unlocked free. ':'')+'All other buildings, habitats and decorations kept in place.';
 }
 function ensureCove(s){
  if(!s.magicUnlocked||s.objects.some(o=>o.kind==='structure'&&o.type==='cove'))return;
@@ -680,7 +698,7 @@ function migrateSave(s){
  const oldStartSize=s.size,needsStarterLand=s.startLandVersion!==START_LAND_VERSION;
  if(needsStarterLand){s.size=Math.min(MAX_ZONE_SIZE,s.size+START_WOODLAND_SIZE-OLD_WOODLAND_START);s.startLandVersion=START_LAND_VERSION}
  const starterNotice=needsStarterLand&&s.size>oldStartSize;
- const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);ensureDwayneLake(restored);ensureProduceMarket(restored);ensurePetalCafe(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
+ const finish=()=>{const restored=migrateHabitatSpace(s);ensureClinic(restored);ensureCove(restored);migrateGemHomes(restored);migrateLandmarks(restored);migrateRoomyHabitats(restored);migrateAnimalScale(restored);ensureDwayneLake(restored);ensureProduceMarket(restored);ensurePetalCafe(restored);migrateShopLandmarks(restored);if(starterNotice)restored.layoutNotice=(restored.layoutNotice?restored.layoutNotice+' ':'')+'Kanna: Free extra woodland grassland unlocked!';return restored};
  s.settings={sound:true,music:true,musicVolume:35,effectsVolume:80,ambient:true,ambientVolume:35,...s.settings};
  s.magicUnlocked=!!s.magicUnlocked||s.objects.some(o=>o.zone==='petalveil');
  s.oceanSize=Math.max(13,Math.min(MAX_ZONE_SIZE,Number.isSafeInteger(s.oceanSize)?s.oceanSize:13));
@@ -3337,18 +3355,19 @@ function drawObject(o,now,ghost=false){
  if(o.type==='dwayneLake'){drawLilyLake(o,now,ghost);return}
  const [fw,fh]=footprint(o),scale=(fw+fh)/4;
  let p=iso(o.x+(fw-1)/2,o.y+(fh-1)/2),isHab=o.kind==='habitat',y=p.y+(isHab?(o.compact?TH*.37:TH*.86*scale):o.kind==='structure'?structureBaseOffset(o):TH*.37),sizes=o.kind==='structure'?structureArtSize(o):isHab?(o.compact?[139,110]:[225*scale,172*scale]):o.type==='tree'||o.type==='sakura'?[112,142]:[97,100];
- if(o.type==='petalCafe'){
-  if(!ghost)shade(p.x,p.y+24,94,29,.20);art('petalCafe',0,p.x,y,...sizes,!!o.rot,ghost?.7:1);
-  if(!ghost){const dx=o.rot?-90:90,cy=y+11;shade(p.x+dx,cy-1,14,5,.20);art('kerstin',0,p.x+dx,cy,85,85,!!o.rot,1);label('Kerstin',p.x+dx,cy-89,'cream');label('Petal Café',p.x,y-sizes[1]*.86,'pink');
-   const b=buildingBounds(o);hit.push({kind:'object',id:o.id,x:b.l,y:b.t,w:b.r-b.l,h:b.b-b.t});hit.push({kind:'object',id:o.id,x:p.x+dx-43,y:cy-90,w:86,h:94});
-  }return;
- }
- if(o.type==='produceMarket'){
-  if(!ghost)shade(p.x,p.y+23,90,28,.20);
-  art('produceMarket',0,p.x,y,...sizes,!!o.rot,ghost?.7:1);
-  if(!ghost){const dx=o.rot?-83:83,cy=y+10;shade(p.x+dx,cy-1,14,5,.20);
-   art('charles',0,p.x+dx,cy,85,85,!!o.rot,1);label('Charles',p.x+dx,cy-89,'cream');label('Produce market',p.x,y-sizes[1]*.86,'pink');
-   const b=buildingBounds(o);hit.push({kind:'object',id:o.id,x:b.l,y:b.t,w:b.r-b.l,h:b.b-b.t});hit.push({kind:'object',id:o.id,x:p.x+dx-43,y:cy-90,w:86,h:94});
+ if(isShopLandmark(o)){
+  const cafe=o.type==='petalCafe',large=expandedShop(o),keeper=cafe?'kerstin':'charles',name=cafe?'Kerstin':'Charles',title=cafe?'Petal Café':'Produce market';
+  const h=large?116:85,dx=(o.rot?-1:1)*(large?(cafe?155:145):(cafe?90:83)),cy=y+(large?4:11);
+  if(!ghost)shade(p.x,p.y+(large?34:24),sizes[0]*.315,large?42:29,.20);
+  art(o.type,0,p.x,y,...sizes,!!o.rot,ghost?.7:1);
+  if(!ghost){
+   shade(p.x+dx,cy-1,large?19:14,large?7:5,.20);
+   art(keeper,0,p.x+dx,cy,h,h,!!o.rot,1);
+   label(name,p.x+dx,cy-h-4,'cream');
+   const drawn=SanctuaryHabitatLayout.dimensions(atlasRect(o.type,0),...sizes);
+   label(title,p.x,y-drawn.height-3,'pink');
+   const b=buildingBounds(o);hit.push({kind:'object',id:o.id,x:b.l,y:b.t,w:b.r-b.l,h:b.b-b.t});
+   hit.push({kind:'object',id:o.id,x:p.x+dx-h/2,y:cy-h-22,w:h,h:h+26});
   }return;
  }
  const crop=SanctuaryProduce.crop(o.type);
@@ -3573,7 +3592,7 @@ function draw(now){
  const kanna=kannaPosition(now,objects,n);if(visibleWalker(kanna))drawList.push({kanna,depth:characterDepth(kanna,visible,9)});
  drawList.sort((a,b)=>a.depth-b.depth);for(let item of drawList){if(item.quentin){drawQuentin(item.quentin,now)}else if(item.kanna){drawKanna(item.kanna)}else if(item.owner){drawOwner(item.owner,now)}else if(item.staff){drawWorker(item.staff,item.walker)}else if(item.vet){drawVet(item.vet)}else if(item.tree){let p=iso(item.x,item.y);shade(p.x,p.y+12,32,12,.18);if(!art('buildings',item.art,p.x,p.y+16,100+rand(item.x,item.y)*40,130+rand(item.y,item.x)*30)){} }else if(!placement||placement.move!==item.o.id){const o=item.o,[fw,fh]=footprint(o);if(o.x<=bounds.maxX+fw&&o.x+fw>=bounds.minX-fw&&o.y<=bounds.maxY+fh&&o.y+fh>=bounds.minY-fh)drawObject(o,now)}}
  if(placement&&hover&&isPath(placement.type)&&validPlot(hover.x,hover.y))pathTile({...hover,type:placement.type},true);
- if(placement&&hover&&!isPath(placement.type))drawObject({zone:state.zone,x:hover.x,y:hover.y,kind:placement.kind,type:placement.type,rot:placement.rot,level:placement.level||1,plotLevel:placement.plotLevel,roomy:placement.roomy,grand:placement.grand,scaleLayout:placement.scaleLayout},now,true)
+ if(placement&&hover&&!isPath(placement.type))drawObject({zone:state.zone,x:hover.x,y:hover.y,kind:placement.kind,type:placement.type,rot:placement.rot,level:placement.level||1,plotLevel:placement.plotLevel,roomy:placement.roomy,grand:placement.grand,scaleLayout:placement.scaleLayout,shopExpanded:placement.shopExpanded},now,true)
  drawLights(visible,now,lightPhase(state));
  if(newbornHighlight&&now<newbornHighlight.until){const home=visible.find(o=>o.id===newbornHighlight.id);if(home){const [fw,fh]=footprint(home),p=iso(home.x+(fw-1)/2,home.y+(fh-1)/2);ctx.save();ctx.strokeStyle='rgba(255,245,174,'+(.65+.24*Math.sin(now/180))+')';ctx.lineWidth=3/Math.max(.5,cam.z);ctx.beginPath();ctx.ellipse(p.x,p.y+15,(fw+fh)*28,(fw+fh)*13,0,0,Math.PI*2);ctx.stroke();ctx.restore();}}else if(newbornHighlight)newbornHighlight=null;
 
@@ -3605,7 +3624,7 @@ function startPlacement(kind,type,move=null,options={}){
  if(!move&&(state.coins<cost||(kind==='habitat'&&state.wood<2))){notify('Not enough building resources yet.');return}
  const restoring=!!options.restore&&o?.stored===true;
  let owned=null;if(restoring){const target={...o,roomy:true,grand:true,compact:false,plotLevel:o.level,scaleLayout:SCALE_LAYOUT_VERSION};owned=ensureOwnedLand(o,target);if(!owned.pos){notify('No clear plot yet. Your enclosure remains safe in storage.');return}}
- placement={kind,type,move,rot:owned?.rot??o?.rot??0,level:options.level||o?.level||1,plotLevel:options.plotLevel||o?.level||1,roomy:kind==='habitat'?(restoring||options.expansion||!o||o.roomy===true):undefined,grand:kind==='habitat'?(restoring||options.expansion||!o||o.grand===true):undefined,scaleLayout:kind==='habitat'?(restoring||options.expansion||!o?SCALE_LAYOUT_VERSION:o.scaleLayout):undefined,restore:restoring,expansion:options.expansion||false,paid:options.paid||false,baseLevel:o?.level};
+ placement={kind,type,move,shopExpanded:isShopLandmark(o)?true:undefined,rot:owned?.rot??o?.rot??0,level:options.level||o?.level||1,plotLevel:options.plotLevel||o?.level||1,roomy:kind==='habitat'?(restoring||options.expansion||!o||o.roomy===true):undefined,grand:kind==='habitat'?(restoring||options.expansion||!o||o.grand===true):undefined,scaleLayout:kind==='habitat'?(restoring||options.expansion||!o?SCALE_LAYOUT_VERSION:o.scaleLayout):undefined,restore:restoring,expansion:options.expansion||false,paid:options.paid||false,baseLevel:o?.level};
  // Grant land for a newly supersized enclosure or expansion only if no site fits.
  if(kind==='habitat'&&!owned&&(!move||options.expansion)){
   const legacy=footprint({...placement,scaleLayout:0}),scaled=footprint(placement);
@@ -3660,7 +3679,7 @@ function place(x,y){
  if(p.move){
   if(!o||o.construction||o.level!==p.baseLevel||!!p.restore!==!!o.stored){cancelPlacement();notify('The habitat changed. Try again.');return}
   if(p.expansion){if(!finishExpansion(o,p.level,x,y,p.rot,p.paid))return}
-  else{o.x=x;o.y=y;o.rot=p.rot;if(o.kind==='habitat'){o.plotLevel=p.plotLevel;o.roomy=p.roomy===true;o.grand=p.grand===true;o.scaleLayout=p.scaleLayout;delete o.compact;if(p.restore)delete o.stored}else if(o.kind==='structure')delete o.structureCompact}
+  else{o.x=x;o.y=y;o.rot=p.rot;if(o.kind==='habitat'){o.plotLevel=p.plotLevel;o.roomy=p.roomy===true;o.grand=p.grand===true;o.scaleLayout=p.scaleLayout;delete o.compact;if(p.restore)delete o.stored}else if(o.kind==='structure'){delete o.structureCompact;if(isShopLandmark(o))o.shopExpanded=p.shopExpanded===true}}
  }else{
   if(p.kind==='habitat'&&!tryConstruction(p.type))return;
   let cost=p.kind==='habitat'?SPECIES[p.type].buildCost:DECOR[p.type].cost;
