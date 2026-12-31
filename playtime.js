@@ -26,6 +26,13 @@ const SanctuaryPlaytime=(()=>{
   glimmer:{motion:'hop',toy:'flower',action:'Wave the flower',response:'A magical little bounce!',duration:1500}
  };
  function profile(type,baby=false,magical=false){
+  if(type==='bat')return baby?profiles.hop:profiles.bird;
+  if(type==='dodo')return profiles.peck;
+  if(['panther','sabertooth','hyena'].includes(type))return profiles.cat;
+  if(['camel','dromedary','moose','muntjac'].includes(type))return profiles.prance;
+  if(type==='mammoth')return profiles.plod;
+  if(['armadillo','echidna','badger'].includes(type))return profiles.crawl;
+  if(type==='capybara')return profiles.sway;
   if(['duck','goose','swan','pelican'].includes(type))return profiles.swim;
   if(['shoebill','kiwi','seagull'].includes(type))return profiles.peck;
   if(["woodpecker","hummingbird","blueTit","greatTit","longTailedTit","robin","sparrow","goldfinch"].includes(type))return baby?profiles.peck:profiles.bird;

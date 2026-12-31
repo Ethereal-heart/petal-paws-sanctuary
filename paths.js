@@ -8,6 +8,7 @@ const SanctuaryPaths=(()=>{
   honeywoodPath:{name:'Honeywood boardwalk',cost:13,art:-1,zone:'woodland',base:'#a9794e'},
   crystalPath:{name:'Aurora crystal path',cost:20,art:-1,zone:'petalveil',base:'#a890c5',glow:'#c0efff'},
   moonstonePath:{name:'Moonstone stepping path',cost:15,art:-1,zone:'petalveil',base:'#918ba9',glow:'#dfdfff'},
+  seashellPath:{name:'Seashell pathway',cost:14,art:-1,zone:'ocean',base:'#d5c6a6'},
   starlightPath:{name:'Starlight pearl path',cost:17,art:-1,zone:'petalveil',base:'#a992bf',glow:'#ffdcfc'}
  };
  const isPath=t=>typeof t==='string'&&Object.prototype.hasOwnProperty.call(styles,t);
@@ -34,6 +35,19 @@ const SanctuaryPaths=(()=>{
    for(let i=0;i<24;i++)oval(r(i+15),r(i+79),.018+r(i+32)*.025,.013,pick(['#7c9b59','#9ab776','#617d4e'],i+49));
   }else if(type==='honeywoodPath'){
    for(let i=0;i<5;i++){let y=i*.2;g.fillStyle=grad(0,y,0,.2,pick(['#edc48d','#e8ba7d','#eac18a'],i),pick(['#bd8b58','#ce9b65','#d4a36c'],i+18));g.fillRect(0,y+.01,1,.18);g.fillStyle='#8e633e';g.fillRect(0,y+.188,1,.012);g.fillStyle='#ffe1a9a0';g.fillRect(0,y+.016,1,.012);for(let j=0;j<4;j++){let yy=y+.045+r(i*8+j+35)*.1;g.strokeStyle='#96663e45';g.lineWidth=.008;g.beginPath();g.moveTo(.05,yy);g.bezierCurveTo(.3,yy-.017,.55,yy+.025,.95,yy-.004);g.stroke()}for(let x of [.07,.93]){oval(x,y+.1,.017,.017,'#916641');oval(x-.003,y+.095,.009,.009,'#e7bf88')}}
+  }else if(type==='seashellPath'){
+   // Warm sandy pavers, fan-shaped scallops, tiny pearls and sea-glass accents.
+   g.fillStyle=grad(0,0,1,1,'#f2dfbd','#c7bca2');g.fillRect(0,0,1,1);grain(60,'#b2947265');
+   const shells=[['#fff3df','#d9a99a'],['#f9d1d7','#c8879b'],['#e9e4fb','#aaa3cc'],['#fff1c7','#c6a482']];
+   for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+    let i=row*3+col,x=(col+.5)/3+(r(i+20)-.5)*.035,y=(row+.5)/3+(r(i+32)-.5)*.035,k=pick(shells,i+51),a=r(i+70)*Math.PI*2;
+    g.save();g.translate(x,y);g.rotate(a);const z=.12+r(i+90)*.02;g.scale(z,z);
+    oval(.025,.075,.97,.70,'#9a785045');g.beginPath();g.moveTo(-.20,.74);g.bezierCurveTo(-.44,.58,-1.24,-.28,-.92,-.69);g.bezierCurveTo(-.63,-1.09,-.22,-.83,0,-.97);g.bezierCurveTo(.24,-.83,.67,-1.06,.92,-.69);g.bezierCurveTo(1.24,-.28,.44,.58,.20,.74);g.closePath();
+    g.fillStyle=grad(-.4,-.9,.8,1.7,k[0],k[1]);g.fill();g.strokeStyle=k[1];g.lineWidth=.045;g.stroke();
+    for(let j=-3;j<=3;j++){g.beginPath();g.moveTo(j*.06,.65);g.quadraticCurveTo(j*.19,-.1,j*.255,-.65+Math.abs(j)*.08);g.lineWidth=.055;g.strokeStyle='#a87c765c';g.stroke();g.translate(.04,0);g.strokeStyle='#fffef4b5';g.stroke();g.translate(-.04,0)}
+    rounded(-.28,.60,.56,.19,.08,k[0],k[1]);g.restore();
+   }
+   for(let i=0;i<8;i++){let x=(i%3+.02)/3+.12,y=(Math.floor(i/3)+.02)/3+.02;oval(x,y,.022,.022,'#b39d8d');oval(x-.004,y-.004,.020,.020,grad(x-.02,y-.02,.04,.04,'#fffdf5','#d1badb'))}
   }else if(type==='crystalPath'){
    // Faceted opal tessellation: four tonal facets for every crystalline paver.
    g.fillStyle=grad(0,0,1,1,'#b9a2d1','#8b7eb6');g.fillRect(0,0,1,1);

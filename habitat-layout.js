@@ -3,7 +3,7 @@
 const SanctuaryHabitatLayout=(()=>{
  // Front-centre ground line, measured as a fraction of the trimmed artwork
  // height, from its top. Five entries correspond to the five upgrade tiers.
- const FRONT={birdPond:[.88,.88,.88,.88,.88],coastalBird:[.89,.89,.89,.89,.89],shoebillMarsh:[.87,.87,.87,.87,.87],kiwiWood:[.88,.88,.88,.88,.88],oceanReef:[.90,.90,.90,.90,.90],frogGarden:[.87,.87,.87,.87,.87],parrotAviary:[.86,.86,.86,.86,.86],pigFarm:[.85,.85,.85,.85,.85],cowFarm:[.85,.85,.85,.85,.85],goatFarm:[.85,.85,.85,.85,.85],camelFarm:[.85,.85,.85,.85,.85],duckFarm:[.81,.81,.81,.81,.82],housecatGarden:[.88,.88,.88,.88,.88],penguinIce:[.86,.86,.86,.86,.86],penguinCoast:[.86,.86,.86,.86,.86],flamingoLagoon:[.83,.83,.83,.83,.83],desertBurrows:[.87,.87,.87,.87,.87],seaTurtle:[.86,.86,.86,.86,.86],reptileDesert:[.90,.90,.90,.90,.90],reptileTropical:[.90,.90,.90,.90,.90],crocWetland:[.90,.90,.90,.90,.90],unicorn:[.85,.85,.85,.85,.85],pomacorn:[.85,.85,.82,.85,.85],dachshund:[.89,.83,.89,.89,.89],eagle:[.87,.87,.87,.87,.87],narwhal:[.82,.82,.82,.82,.82],hedgehog:[.79,.79,.79,.79,.79],squid:[.79,.79,.79,.79,.79],chicken:[.80,.80,.80,.80,.80],pigeon:[.86,.86,.86,.86,.86],
+ const FRONT={batHab:[.86,.86,.86,.86,.86],iceAgeHab:[.85,.85,.85,.85,.85],camelDunes:[.85,.85,.85,.85,.85],birdPond:[.88,.88,.88,.88,.88],coastalBird:[.89,.89,.89,.89,.89],shoebillMarsh:[.87,.87,.87,.87,.87],kiwiWood:[.88,.88,.88,.88,.88],oceanReef:[.90,.90,.90,.90,.90],frogGarden:[.87,.87,.87,.87,.87],parrotAviary:[.86,.86,.86,.86,.86],pigFarm:[.85,.85,.85,.85,.85],cowFarm:[.85,.85,.85,.85,.85],goatFarm:[.85,.85,.85,.85,.85],camelFarm:[.85,.85,.85,.85,.85],duckFarm:[.81,.81,.81,.81,.82],housecatGarden:[.88,.88,.88,.88,.88],penguinIce:[.86,.86,.86,.86,.86],penguinCoast:[.86,.86,.86,.86,.86],flamingoLagoon:[.83,.83,.83,.83,.83],desertBurrows:[.87,.87,.87,.87,.87],seaTurtle:[.86,.86,.86,.86,.86],reptileDesert:[.90,.90,.90,.90,.90],reptileTropical:[.90,.90,.90,.90,.90],crocWetland:[.90,.90,.90,.90,.90],unicorn:[.85,.85,.85,.85,.85],pomacorn:[.85,.85,.82,.85,.85],dachshund:[.89,.83,.89,.89,.89],eagle:[.87,.87,.87,.87,.87],narwhal:[.82,.82,.82,.82,.82],hedgehog:[.79,.79,.79,.79,.79],squid:[.79,.79,.79,.79,.79],chicken:[.80,.80,.80,.80,.80],pigeon:[.86,.86,.86,.86,.86],
   gembutterfly:[.88,.88,.88,.88,.88],gemwolf:[.89,.89,.89,.89,.89],gemaxolotl:[.79,.79,.79,.79,.79],gemfox:[.88,.88,.88,.88,.88],gemrabbit:[.73,.77,.79,.77,.80],mouse:[.83,.83,.84,.84,.85],rat:[.79,.80,.82,.82,.83],
   gerbil:[.76,.77,.77,.78,.78],chinchilla:[.79,.80,.80,.80,.81],sugarglider:[.89,.88,.88,.88,.89],
   hamster:[.79,.80,.79,.80,.80],guineapig:[.78,.79,.79,.79,.80],
@@ -35,7 +35,7 @@ const SanctuaryHabitatLayout=(()=>{
   const front=(FRONT[type]||[.72,.75,.76,.77,.78])[clamp((level||1)-1,0,4)];
   const span=type==='duckFarm'?.31:['lion','dachshund','unicorn','pomacorn'].includes(type)?.34:narrow.has(type)?.34:angular.has(type)?.37:.39;
   const slope=angular.has(type)?.18:narrow.has(type)?.10:.145;
-  const depth=['birdPond','coastalBird','shoebillMarsh','kiwiWood'].includes(type)?.28:type==='oceanReef'?.28:type==='frogGarden'?.25:type==='parrotAviary'?.24:type==='duckFarm'?.23:['pigFarm','cowFarm','goatFarm','camelFarm'].includes(type)?.26:type==='housecatGarden'?.27:['penguinIce','penguinCoast'].includes(type)?.23:type==='flamingoLagoon'?.30:type==='desertBurrows'?.30:type==='crocWetland'?.25:['reptileDesert','reptileTropical'].includes(type)?.28:['dachshund','unicorn','pomacorn'].includes(type)?.30:type==='eagle'?.26:type==='gembutterfly'?.27:type==='gemwolf'?.31:type==='fox'?.24:['dog','gemfox','rabbit'].includes(type)?.225:shallow.has(type)?.14:['forestbear','husky','wolf','lion','tiger','elephant','rhino','hippo','giraffe','panda','polar'].includes(type)?.23:.19;
+  const depth=['batHab','iceAgeHab','camelDunes'].includes(type)?.25:['birdPond','coastalBird','shoebillMarsh','kiwiWood'].includes(type)?.28:type==='oceanReef'?.28:type==='frogGarden'?.25:type==='parrotAviary'?.24:type==='duckFarm'?.23:['pigFarm','cowFarm','goatFarm','camelFarm'].includes(type)?.26:type==='housecatGarden'?.27:['penguinIce','penguinCoast'].includes(type)?.23:type==='flamingoLagoon'?.30:type==='desertBurrows'?.30:type==='crocWetland'?.25:['reptileDesert','reptileTropical'].includes(type)?.28:['dachshund','unicorn','pomacorn'].includes(type)?.30:type==='eagle'?.26:type==='gembutterfly'?.27:type==='gemwolf'?.31:type==='fox'?.24:['dog','gemfox','rabbit'].includes(type)?.225:shallow.has(type)?.14:['forestbear','husky','wolf','lion','tiger','elephant','rhino','hippo','giraffe','panda','polar'].includes(type)?.23:.19;
   // Protect the whole sprite width, not just the feet's centre. Include the
   // shadow/water ripple and a small padding for the illustrated fence itself.
   const half=Math.min(width*.47,Math.max(spriteWidth/2+2,width*.045));
@@ -48,7 +48,7 @@ const SanctuaryHabitatLayout=(()=>{
   const desired=front-.035-depth*(1-clamp((slotY+18)/46,0,1));
   // Pom gardens have a purpose-built clear lawn; the lowest rear ground
   // line stays below the kennel/ramp/hoop even in the rotated layout.
-  const floorY=['frogGarden','parrotAviary'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='duckFarm'?Math.min(safeFront,Math.max(.54,desired)):['pigFarm','cowFarm','goatFarm','camelFarm'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='housecatGarden'?Math.min(safeFront,Math.max(.60,desired)):['penguinIce','penguinCoast'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='flamingoLagoon'?Math.min(safeFront,Math.max(.52,desired)):type==='desertBurrows'?Math.min(safeFront,Math.max(.58,desired)):['reptileDesert','reptileTropical','crocWetland'].includes(type)?Math.min(safeFront,Math.max(type==='crocWetland'?.64:.58,desired)):type==='fox'?Math.min(safeFront,Math.max([.55,.58,.66,.60,.60][clamp((level||1)-1,0,4)],desired)):type==='lion'?Math.min(safeFront,Math.max([.52,.56,.62,.63,.67][clamp((level||1)-1,0,4)],desired)):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit'].includes(type)?Math.max(type==='rabbit'?(level>=4?.65:.53):['dachshund','unicorn','pomacorn'].includes(type)?(.49+.12*(Math.abs(dx)/width*2)**2):type==='eagle'?([.55,.57,.59,.64,.64][clamp((level||1)-1,0,4)]+.10*(Math.abs(dx)/width*2)**2):type==='gembutterfly'?([.52,.53,.55,.60,.62][clamp((level||1)-1,0,4)]+.11*(Math.abs(dx)/width*2)**2):type==='gemwolf'?(.55+.12*(Math.abs(dx)/width*2)**2):type==='gemfox'?.65:.62,Math.min(desired,safeFront)):Math.min(desired,safeFront);
+  const floorY=['batHab','iceAgeHab','camelDunes'].includes(type)?Math.min(safeFront,Math.max(.57,desired)):['frogGarden','parrotAviary'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='duckFarm'?Math.min(safeFront,Math.max(.54,desired)):['pigFarm','cowFarm','goatFarm','camelFarm'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='housecatGarden'?Math.min(safeFront,Math.max(.60,desired)):['penguinIce','penguinCoast'].includes(type)?Math.min(safeFront,Math.max(.59,desired)):type==='flamingoLagoon'?Math.min(safeFront,Math.max(.52,desired)):type==='desertBurrows'?Math.min(safeFront,Math.max(.58,desired)):['reptileDesert','reptileTropical','crocWetland'].includes(type)?Math.min(safeFront,Math.max(type==='crocWetland'?.64:.58,desired)):type==='fox'?Math.min(safeFront,Math.max([.55,.58,.66,.60,.60][clamp((level||1)-1,0,4)],desired)):type==='lion'?Math.min(safeFront,Math.max([.52,.56,.62,.63,.67][clamp((level||1)-1,0,4)],desired)):['dog','gemfox','gemwolf','gembutterfly','dachshund','eagle','unicorn','pomacorn','rabbit'].includes(type)?Math.max(type==='rabbit'?(level>=4?.65:.53):['dachshund','unicorn','pomacorn'].includes(type)?(.49+.12*(Math.abs(dx)/width*2)**2):type==='eagle'?([.55,.57,.59,.64,.64][clamp((level||1)-1,0,4)]+.10*(Math.abs(dx)/width*2)**2):type==='gembutterfly'?([.52,.53,.55,.60,.62][clamp((level||1)-1,0,4)]+.11*(Math.abs(dx)/width*2)**2):type==='gemwolf'?(.55+.12*(Math.abs(dx)/width*2)**2):type==='gemfox'?.65:.62,Math.min(desired,safeFront)):Math.min(desired,safeFront);
   return {x:centerX+dx,y:baseY-height+height*Math.min(floorY,safeFront)-Math.max(0,lift),safeFront,dx,half,span};
  }
  // Exclusion zones for the illustrated logs, stumps, water and agility
@@ -86,7 +86,7 @@ const SanctuaryHabitatLayout=(()=>{
    // Try preferred point and a fine grid of alternatives. Score visible body
    // overlap and foot clearance, not just a tile's centre. Never hide a pet.
    for(const [sx,sy] of [pref,...xs.flatMap(x=>ys.map(y=>[x,y]))]){
-    const args={type,level,width,height,centerX:0,baseY:height,rot,spriteWidth:r.width,spriteHeight:r.height,slotX:sx,slotY:sy};const spot=water?(type==='squid'?squidPosition(args):aquariumPosition(args)):position(args);
+    const args={type,level,width,height,centerX:0,baseY:height,rot,spriteWidth:r.width,spriteHeight:r.height,slotX:sx,slotY:sy};const spot=type==='oceanReef'?reefPosition(args):water?(type==='squid'?squidPosition(args):aquariumPosition(args)):position(args);
     const x=spot.x,y=spot.y,fx=(rot?-x:x)/width+.5,fy=y/height;
     let score=((sx-pref[0])/68)**2*.7+((sy-pref[1])/46)**2*.65;
     if(type==='lion'&&level===5&&(fx<.23||fx>.73||fy<.665||(fx>.64&&fy<.70)))score+=1000;
@@ -124,12 +124,26 @@ const SanctuaryHabitatLayout=(()=>{
   const y=clamp(start+(bottom-start)*(.10+.82*f)+swimY,start,bottom);
   return {x:centerX+((rot?1-xSafe:xSafe)-.5)*width,y:baseY-height+height*y,artX:xSafe,top,bottom};
  }
+ // Coralhaven reefs have an open-water ellipse between the rear coral and
+ // foreground shells. Fit the WHOLE sprite inside this central swim area;
+ // clamp the actual animated position, not just its resting anchor.
+ function reefPosition({level,width,height,centerX,baseY,rot=0,spriteWidth,spriteHeight,slotX,slotY,swimX=0,swimY=0}){
+  const tier=clamp((level||1)-1,0,4),cy=[.625,.65,.65,.65,.65][tier],rx=[.325,.325,.345,.345,.345][tier],ry=[.205,.215,.23,.23,.23][tier];
+  const half=spriteWidth/(2*width)+.013,hh=spriteHeight/(2*height)+.016;
+  // Reserve sufficient vertical clearance first, including at the widest sides.
+  const minY=Math.min(ry,hh+.015),lim=Math.max(0,rx*Math.sqrt(Math.max(0,1-(minY/ry)**2))-half);
+  const dx=clamp(slotX/225*.84+swimX,-lim,lim),edge=Math.min(1,(Math.abs(dx)+half)/rx);
+  const vertical=Math.max(0,ry*Math.sqrt(1-edge*edge)-hh);
+  const desired=cy+(slotY-5)/46*.26+swimY;
+  const mid=clamp(desired,cy-vertical,cy+vertical);
+  return {x:centerX+(rot?-dx:dx)*width,y:baseY-height+height*mid+spriteHeight/2,artX:dx+.5,top:cy-vertical,bottom:cy+vertical};
+ }
  function squidPosition({width,height,centerX,baseY,spriteWidth,spriteHeight,slotX,slotY,swimX=0,swimY=0}){
   const lim=Math.max(0,width*.29-spriteWidth/2),x=centerX+clamp(slotX/225*width+swimX,-lim,lim);
   const top=.33,bottom=.80,waterTop=baseY-height*(1-top),waterBottom=baseY-height*(1-bottom),start=Math.min(waterBottom,waterTop+spriteHeight);
   const f=clamp((slotY+18)/46,0,1);
   return {x,y:clamp(start+(waterBottom-start)*f+swimY,start,waterBottom),top,bottom};
  }
- return {FRONT,dimensions,position,arrange,aquariumPosition,squidPosition};
+ return {FRONT,dimensions,position,arrange,aquariumPosition,squidPosition,reefPosition};
 })();
 
