@@ -12,8 +12,13 @@ const SanctuaryCommunity=(()=>{
  const FROGS=['poisonDartFrog','bullfrog','whitesTreeFrog','redEyedTreeFrog'];
  const GIANT_TORTOISES=['galapagosTortoise','aldabraTortoise'];
  const ELEPHANTS=['elephant','asianElephant'];
- const sharedGroup=type=>[SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES,ELEPHANTS].find(group=>group.includes(type));
+ const SHARED_COLLECTIONS=[{"key":"rabbit","name":"Rabbit meadow","singular":"rabbit","plural":"rabbits","types":["rabbit","uprightRabbit"]},{"key":"cat","name":"Cat garden","singular":"cat","plural":"cats","types":["housecat","bengal","ragdoll","mainecoon","siamese","persian","scottishFold","devonRex"]},{"key":"smallDog","name":"Small dog garden","singular":"small dog","plural":"small dogs","types":["dog","chihuahua","pug","dachshund","cavalier","corgi","cardiganCorgi","cockerSpaniel"]},{"key":"largeDog","name":"Large dog garden","singular":"large dog","plural":"large dogs","types":["bulldog","staffy","collie","springerSpaniel","dalmatian","poodle","germanShepherd","goldenRetriever","labrador","husky","lapphund","saintBernard","newfoundland"]},{"key":"pig","name":"Pig paddock","singular":"pig","plural":"pigs","types":["pig","minipig"]},{"key":"camelid","name":"Mountain pasture","singular":"camelid","plural":"llamas & alpacas","types":["alpaca","llama"]},{"key":"farm","name":"Farm meadow","singular":"farm animal","plural":"farm animals","types":["goat","sheep","cow"]},{"key":"penguin","name":"Penguin coast","singular":"penguin","plural":"penguins","types":["littlePenguin","africanPenguin","gentooPenguin","emperorPenguin"]},{"key":"parrot","name":"Tropical aviary","singular":"parrot","plural":"parrots","types":["africanGrey","amazonParrot","macaw"]},{"key":"gecko","name":"Tropical vivarium","singular":"gecko","plural":"geckos","types":["crestedGecko","gargoyleGecko","tokayGecko","dayGecko"]},{"key":"croc","name":"Crocodile wetland","singular":"crocodile","plural":"crocodiles","types":["nileCrocodile","saltwaterCrocodile"]},{"key":"deer","name":"Deer woodland","singular":"deer","plural":"deer","types":["muntjac","deer"]}];
+ const collectionByType=new Map(SHARED_COLLECTIONS.flatMap(group=>group.types.map(type=>[type,group])));
+ const groupsByType=new Map([SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES,ELEPHANTS,...SHARED_COLLECTIONS.map(g=>g.types)].flatMap(group=>group.map(type=>[type,group])));
+ const sharedCollection=type=>collectionByType.get(type);
+ const sharedGroup=type=>groupsByType.get(type);
  const compatibleHome=(homeType,petType)=>homeType===petType||!!sharedGroup(homeType)?.includes(petType);
+ const homeAllows=(home,petType)=>compatibleHome(home.type,petType)&&(!home.reservedSpecies||home.reservedSpecies===petType);
  const zone=o=>['petalveil','ocean'].includes(o.zone)?o.zone:'woodland';
  function validate(raw,rules){
   if(!raw||raw.format!=='petal-paws-postcard'||raw.version!==1)throw Error('This is not a sanctuary postcard.');
@@ -27,6 +32,7 @@ const SanctuaryCommunity=(()=>{
    if(o.zone==='petalveil'&&!raw.magicUnlocked)throw Error('Invalid Petalveil layout.');
    const obj={id:o.id,kind:o.kind,type:o.type,zone:o.zone,x:o.x,y:o.y,level:o.level,rot:o.rot};
    if(o.kind==='habitat'){obj.plotLevel=integer(o.plotLevel,1,5)?o.plotLevel:o.level;obj.scaleLayout=integer(o.scaleLayout,0,100)?o.scaleLayout:0;homes.set(o.id,obj)}
+   if(o.kind==='habitat'&&typeof o.reservedSpecies==='string'&&sharedCollection(o.type)?.types.includes(o.reservedSpecies))obj.reservedSpecies=o.reservedSpecies;
    for(const k of boolFields)if(o[k]===true)obj[k]=true;
    ids.add(o.id);objects.push(obj);
   }
@@ -35,7 +41,7 @@ const SanctuaryCommunity=(()=>{
    if(rules&&(!Object.hasOwn(rules.habitat,p.type)||p.color>=rules.habitat[p.type].sprites.length))throw Error('This postcard contains an animal not supported by this version.');
    const home=homes.get(p.home),gem=typeof p.gemForm==='string'&&['bloom','moon','prism','ember','tide','dream'].includes(p.gemForm)?p.gemForm:null;
    const expected=gem?({fox:'gemfox',rabbit:'gemrabbit',axolotl:'gemaxolotl',wolf:'gemwolf',butterfly:'gembutterfly'}[p.type]):p.type;
-   if(!compatibleHome(home.type,expected))throw Error('An animal has an invalid habitat.');
+   if(!homeAllows(home,expected))throw Error('An animal has an invalid habitat.');
    counts.set(p.home,(counts.get(p.home)||0)+1);if(counts.get(p.home)>30)throw Error('A habitat has too many animals.');
    const pet={id:p.id,home:p.home,type:p.type,color:p.color,sex:p.sex,baby:p.baby===true,name:cleanText(p.name,24)||'Little friend'};
    if(gem)pet.gemForm=gem;petIds.add(p.id);pets.push(pet);
@@ -45,7 +51,7 @@ const SanctuaryCommunity=(()=>{
  }
  function capture(s,isBaby,rules){
   const included=s.objects.filter(o=>!o.stored&&!o.construction),map=new Map(included.map((o,i)=>[o.id,i+1]));
-  const objects=included.map(o=>{const x={id:map.get(o.id),kind:o.kind,type:o.type,zone:zone(o),x:o.x,y:o.y,rot:o.rot?1:0,level:o.level||1,plotLevel:o.plotLevel,scaleLayout:o.scaleLayout};for(const k of boolFields)x[k]=o[k]===true;return x});
+  const objects=included.map(o=>{const x={id:map.get(o.id),kind:o.kind,type:o.type,zone:zone(o),x:o.x,y:o.y,rot:o.rot?1:0,level:o.level||1,plotLevel:o.plotLevel,scaleLayout:o.scaleLayout};for(const k of boolFields)x[k]=o[k]===true;if(o.reservedSpecies)x.reservedSpecies=o.reservedSpecies;return x});
   const pets=s.pets.filter(p=>map.has(p.home)&&p.health?.status!=='treating').map((p,i)=>({id:i+1,home:map.get(p.home),type:p.type,color:p.color,sex:p.sex,baby:isBaby(p),name:p.name,gemForm:p.gemForm}));
   return validate({format:'petal-paws-postcard',version:1,title:s.sanctuary,size:s.size,magicSize:s.magicSize,magicUnlocked:s.magicUnlocked,oceanSize:s.oceanSize||13,oceanUnlocked:!!s.oceanUnlocked,level:Math.min(100000,Math.max(1,Math.floor(s.xp/100)+1)),ownerLook:s.ownerLook,objects,pets},rules);
  }
@@ -67,7 +73,7 @@ const SanctuaryCommunity=(()=>{
    if(location.hash.startsWith('#visit='))incoming=await decode(location.hash.slice(7));
    else if(location.hash==='#visit-local'){const raw=sessionStorage.getItem(SESSION_KEY);if(!raw||raw.length>MAX_BYTES)throw Error('This postcard is unavailable. Open the original file again.');incoming=validate(JSON.parse(raw))}
    if(incoming)document.body.classList.add('sanctuary-visit');
-   const script=document.createElement('script');script.src='game.js?v=rhinoIce121';document.body.appendChild(script);
+   const script=document.createElement('script');script.src='game.js?v=shared122';document.body.appendChild(script);
   }catch(e){showError(e)}
  }
  function showError(e){document.body.classList.add('sanctuary-visit');const card=document.getElementById('visitError');card.hidden=false;card.querySelector('p').textContent=e.message||'Unable to open this postcard.';card.querySelector('a').href=homeURL();document.getElementById('visitBanner').hidden=true}
@@ -76,5 +82,5 @@ const SanctuaryCommunity=(()=>{
  // A fragment is not sent to the hosting server. Never accept an external URL
  // as a navigation target: copy only its validated visit token to this origin.
  async function visitLink(input){let token=input.trim();if(token.includes('#visit='))token=token.split('#visit=')[1];else if(token.startsWith('visit='))token=token.slice(6);const snapshot=await decode(token);visitFile(snapshot)}
- return {SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES,ELEPHANTS,sharedGroup,compatibleHome,validate,capture,encode,decode,serialize,link,visitFile,visitLink,homeURL,boot,showError,MAX_LINK,MAX_BYTES,get incoming(){return incoming}};
+ return {SONG_BIRDS,SNAKES,FROGS,GIANT_TORTOISES,ELEPHANTS,SHARED_COLLECTIONS,sharedCollection,sharedGroup,compatibleHome,homeAllows,validate,capture,encode,decode,serialize,link,visitFile,visitLink,homeURL,boot,showError,MAX_LINK,MAX_BYTES,get incoming(){return incoming}};
 })();

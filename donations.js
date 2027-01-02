@@ -23,15 +23,22 @@ const SanctuaryDonations=(()=>{
  }
  function tick(s,now=Date.now(),random=Math.random){
   const residents=new Map();
-  for(const p of s.pets){if(p.health?.status!=='treating')residents.set(p.home,(residents.get(p.home)||0)+1)}
+  for(const p of s.pets){
+   if(p.health?.status==='treating')continue;
+   const r=residents.get(p.home)||{count:0,highest:p.type};
+   r.count++;
+   if(SanctuaryStaff.requiredLevel(p.type)>SanctuaryStaff.requiredLevel(r.highest))r.highest=p.type;
+   residents.set(p.home,r);
+  }
   let changed=false;const ready=[];
   for(const o of s.objects){
    if(!habitat(o)||o.stored||amount(o))continue;
-   const count=residents.get(o.id)||0;
+   const r=residents.get(o.id),count=r?.count||0;
    if(!count){if(o.nextDonation){delete o.nextDonation;changed=true}continue}
    if(!o.nextDonation){o.nextDonation=now+delay(FIRST_MIN,FIRST_MAX,random);changed=true}
    else if(o.nextDonation<=now){
-    const gift=reward(o.type,count,o.level);
+    const residentType=typeof SanctuaryCommunity!=='undefined'&&SanctuaryCommunity.sharedGroup(o.type)?r.highest:o.type;
+    const gift=reward(residentType,count,o.level);
     o.donationCoins=gift.coins;o.donationXP=gift.xp;
     delete o.nextDonation;ready.push(o.id);changed=true;
    }

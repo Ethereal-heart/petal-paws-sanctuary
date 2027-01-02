@@ -277,7 +277,7 @@ const ghome=createObj('habitat','galapagosTortoise',1,1,{level:2,plotLevel:2,zon
 tortoiseSave.objects.push(ghome,ahome);
 tortoiseSave.pets.push({id:'gan',type:'galapagosTortoise',home:ghome.id,name:'Gan',color:0,sex:'F',baby:false},{id:'al',type:'aldabraTortoise',home:ahome.id,name:'Al',color:0,sex:'M',baby:false});
 const originalTortoises=JSON.stringify(tortoiseSave.pets),originalTortoiseCoins=tortoiseSave.coins;
-migrateMixedHabitats(tortoiseSave);assert.equal(tortoiseSave.mixedHabitatVersion,2);assert(ghome.mixedSpace&&ahome.mixedSpace);assert.equal(ghome.level,2);assert.equal(JSON.stringify(tortoiseSave.pets),originalTortoises);assert.equal(tortoiseSave.coins,originalTortoiseCoins);
+migrateMixedHabitats(tortoiseSave);assert.equal(tortoiseSave.mixedHabitatVersion,3);assert(ghome.mixedSpace&&ahome.mixedSpace);assert.equal(ghome.level,2);assert.equal(JSON.stringify(tortoiseSave.pets),originalTortoises);assert.equal(tortoiseSave.coins,originalTortoiseCoins);
 for(const o of [ghome,ahome])assert(freeRegion(tortoiseSave.objects,o.x,o.y,tortoiseSave.size,o,o.id));
 state=tortoiseSave;assert(habitatFor('galapagosTortoise').includes(ahome));assert(habitatFor('aldabraTortoise').includes(ghome));renderSongbirdAdopt(ghome.id);assert(panel.innerHTML.includes('Adopt a giant tortoise'));assert(panel.innerHTML.includes('Aldabra giant tortoise'));assert(panel.innerHTML.includes('Galápagos giant tortoise'));
 const tortoiseCard=SanctuaryCommunity.capture(state,isBaby,{habitat:SPECIES,decor:DECOR,structure:STRUCT});assert.equal(tortoiseCard.pets.length,2);state=oldState;
@@ -378,6 +378,84 @@ assert(!adoptAppearanceChoices(SPECIES.chihuahua).includes('Chocolate &amp; whit
 for(let i=0;i<100;i++){const c=offspringColor({type:'chihuahua',color:0},{type:'chihuahua',color:3});assert.equal(CHIHUAHUA_VARIANTS[c].coatType,'Smooth coat');}
 resetAdoptFocus();
 console.log('PASS: all 36 pug and Chihuahua colour/stage poses, valid adoption choices, coat inheritance, legacy colour indices and baby routing.');
+// All twelve new collections route to crisp transparent single-image artwork at each level.
+const sharedArtKeys=new Set();let sharedWorstOverlap=0,sharedPlans=0;const groupOverlaps={};
+for(const group of SanctuaryCommunity.SHARED_COLLECTIONS){
+ const representative=group.types[0];assert.equal(Math.min(...group.types.map(SanctuaryStaff.requiredLevel)),SanctuaryStaff.requiredLevel(representative));
+ let maxOverlap=0;
+ for(const type of group.types){
+  assert.equal(homeRepresentative(type),representative);
+  assert.equal(SPECIES[type].habitat,group.name);
+  for(const member of group.types)assert(compatibleHome(type,member));
+  assert(!compatibleHome(type,'lion'));
+  assert(!sameSpeciesPair({type,sex:'M',color:0},{type:group.types.find(t=>t!==type),sex:'F',color:0}));
+  assert(sameSpeciesPair({type,sex:'M',color:0},{type,sex:'F',color:0}));
+  for(let level=1;level<=5;level++){
+   const o=createObj('habitat',type,1,1,{level,plotLevel:level,zone:'woodland'});
+   const [key,index]=habitatImageRef(o),rect=NEW_ATLASES[key].rects[index],fw=footprint(o);
+   assert.equal(key,'shared_'+group.key+(level<=2?'_starter':'_grand'));
+   assert(rect[2]>=1400&&rect[3]>=900);sharedArtKeys.add(key);
+   assert.equal(atlasSources.get(key).src,'assets/'+key+'.webp');
+   assert.equal(habitatArt(type,level).includes(key+'.webp'),true);
+   const room=SanctuaryHabitatLayout.dimensions(rect,225*(fw[0]+fw[1])/4,172*(fw[0]+fw[1])/4);
+   const largest=group.types.reduce((a,b)=>animalWorldSize({type:a,color:0},false)>=animalWorldSize({type:b,color:0},false)?a:b);
+   for(const herd of ['largest','mixed']) {
+    const residents=Array.from({length:capacity(o)},(_,i)=>{
+     const baby=herd==='mixed'&&i===capacity(o)-1,t=herd==='largest'?largest:group.types[i%group.types.length],p={type:t,color:0,sex:i%2?'F':'M',baby},[k,j]=animalRef(petSprite(p)),r=NEW_ATLASES[k]?.rects[j]||[0,0,1,1],size=animalWorldSize(p,baby);
+     return {id:String(i),baby,...SanctuaryHabitatLayout.dimensions(r,size,size)};
+    });
+    for(const rot of [0,1]){
+     const plan=SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents});
+     assert(plan.every(q=>q.box.deficit===0),type+' shared floor at tier '+level);
+     for(let i=0;i<residents.length;i++){
+      const q=plan[i],r=residents[i],pos=SanctuaryHabitatLayout.safePosition({plan:q,...room,rot,centerX:0,baseY:room.height,spriteHeight:r.height,driftX:120,driftY:120});
+      const [l,t,rr,b]=q.box.region,halfX=r.width*.38/room.width,halfY=Math.min(r.height*.09,r.width*.12)/room.height;
+      assert(pos.groundX-halfX>=l-1e-8&&pos.groundX+halfX<=rr+1e-8&&pos.groundY-halfY>=t-1e-8&&pos.groundY+halfY<=b+1e-8,'Full feet stay within traced ground even when moving');
+      for(let j=0;j<i;j++){
+       const a=plan[i],b=plan[j],ox=Math.max(0,Math.min(a.px+a.w/2,b.px+b.w/2)-Math.max(a.px-a.w/2,b.px-b.w/2)),oy=Math.max(0,Math.min(a.py,b.py)-Math.max(a.py-a.h,b.py-b.h));
+       maxOverlap=Math.max(maxOverlap,ox*oy/Math.min(a.w*a.h,b.w*b.h));
+      }
+     }
+     sharedPlans++;
+    }
+   }
+  }
+ }
+ groupOverlaps[group.key]=maxOverlap;sharedWorstOverlap=Math.max(sharedWorstOverlap,maxOverlap);
+}
+console.log({sharedPlans,sharedWorstOverlap,groupOverlaps});
+assert.equal(sharedArtKeys.size,24);
+assert(sharedWorstOverlap<.25,'New habitats should leave enough space for the largest full-capacity herds');
+const shareSave=JSON.parse(JSON.stringify(oldState));shareSave.zone='woodland';shareSave.size=18;shareSave.objects=[];shareSave.pets=[];shareSave.births=[];shareSave.xp=100000;shareSave.mixedHabitatVersion=2;
+const oldHerdHome=createObj('habitat','goat',1,1,{mixedSpace:false,zone:'woodland',level:2,plotLevel:2}),oldBunnyHome=createObj('habitat','uprightRabbit',9,1,{mixedSpace:false,zone:'woodland'}),oldStoredHome=createObj('habitat','pug',0,0,{mixedSpace:false,stored:true,zone:'woodland'});
+shareSave.objects.push(oldHerdHome,oldBunnyHome,oldStoredHome);
+shareSave.pets.push({id:'goat-a',type:'goat',home:oldHerdHome.id,name:'Billy',sex:'F',color:0,baby:false},{id:'dwarf-a',type:'uprightRabbit',home:oldBunnyHome.id,name:'Dwarf',sex:'M',color:3,baby:false});
+const sharePets=JSON.stringify(shareSave.pets),shareCoins=shareSave.coins;
+migrateMixedHabitats(shareSave);assert.equal(shareSave.mixedHabitatVersion,3);assert.equal(JSON.stringify(shareSave.pets),sharePets);assert.equal(shareSave.coins,shareCoins);assert(shareSave.objects.every(o=>o.mixedSpace));assert.equal(oldHerdHome.level,2);assert(oldStoredHome.stored);
+for(const o of shareSave.objects.filter(o=>!o.stored))assert(freeRegion(shareSave.objects.filter(h=>!h.stored),o.x,o.y,shareSave.size,o,o.id));
+const once=JSON.stringify(shareSave);migrateMixedHabitats(shareSave);assert.equal(JSON.stringify(shareSave),once);
+shareSave.updated=Date.now()+1000000;state=shareSave;assert(habitatFor('cow').includes(oldHerdHome));assert(habitatFor('rabbit').includes(oldBunnyHome));
+assert(setHabitatSharing(oldHerdHome.id,'goat'));assert(!habitatFor('cow').includes(oldHerdHome));assert(habitatFor('goat').includes(oldHerdHome));
+assert(!setHabitatSharing(oldHerdHome.id,'cow'));assert(setHabitatSharing(oldHerdHome.id,''));
+const cow=addPet('cow','M',0,oldHerdHome.id,'Cow');assert.equal(usedSpace(oldHerdHome),2);assert(!breedingPartners(cow).some(q=>q.type==='goat'));assert(!setHabitatSharing(oldHerdHome.id,'goat'));
+const donationHome=createObj('habitat','goat',0,0,{zone:'woodland',level:2,plotLevel:2,nextDonation:1});
+const giftState={objects:[donationHome],pets:[{type:'cow',home:donationHome.id}]};
+SanctuaryDonations.tick(giftState,10000,()=>0);
+assert.equal(donationHome.donationCoins,SanctuaryDonations.reward('cow',1,2).coins);assert.equal(donationHome.donationXP,SanctuaryDonations.reward('cow',1,2).xp);
+assert(setHabitatSharing(oldBunnyHome.id,'uprightRabbit'));const shareCard=SanctuaryCommunity.capture(state,isBaby,{habitat:SPECIES,decor:DECOR,structure:STRUCT});
+assert(shareCard.objects.some(o=>o.reservedSpecies==='uprightRabbit'));
+assert.equal(SanctuaryCommunity.validate(shareCard).pets.length,3);
+assert(!habitatFor('rabbit').includes(oldBunnyHome));
+assert(setHabitatSharing(oldBunnyHome.id,''));assert(habitatFor('rabbit').includes(oldBunnyHome));
+renderSongbirdAdopt(oldBunnyHome.id);assert(panel.innerHTML.includes('Lop rabbit')&&panel.innerHTML.includes('Upright-eared rabbit'));
+state=oldState;resetAdoptFocus();
+const lops=new Set();
+for(let color=0;color<3;color++)for(const sex of ['M','F'])for(const baby of [false,true]){
+ const p={type:'rabbit',color,sex,baby},n=petSprite(p),[key,index]=animalRef(n);lops.add(n);
+ assert.equal(key,'lopFamily');assert.equal(index,color+(baby?6:sex==='F'?3:0));assert(sprite(n).includes('lop-family-natural.webp'));assert.equal(babySprite('rabbit',color),LOP_RABBIT_IDS.baby[color]);
+}
+assert.equal(lops.size,9);assert.equal(SPECIES.rabbit.colors.join('|'),'Caramel & white|Cream|Silver');
+console.log('PASS: twelve shared habitat families, HD art, adult and baby clearance, free idempotent migration, optional single-species reservations, shared adoption, community visits, same-species breeding and nine new lop poses.');
 console.log('PASS: five HD flamingo levels, giant tortoise sex and baby poses, shared reserve, existing saves and same-species breeding.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');
 console.log('PASS: shared habitats, every group at capacity, species-only breeding, collision-free free expansion, alphabetical adoption, and zone-aware soundtrack selection.');
