@@ -6,7 +6,7 @@ const SanctuaryPlaytime=(()=>{
  const hop=set("poisonDartFrog","bullfrog","whitesTreeFrog","redEyedTreeFrog",'rabbit','uprightRabbit','gemrabbit','chinchilla','axobun','spongleboop');
  const pounce=set("springerSpaniel","cockerSpaniel","bulldog",'lemur','fennec','redPanda',"saintBernard","newfoundland","corgi","cardiganCorgi","lapphund","dalmatian","pug","staffy","collie","chihuahua","poodle","germanShepherd","goldenRetriever","labrador","cavalier",'pomacorn','dachshund','dog','husky','wolf','fox','bengal','ragdoll','mainecoon','lion','tiger','leopard');
  const flying=set("macaw","africanGrey","amazonParrot","owl",'bird','budgie','cockatoo','pigeon','sugarglider','eagle','flutterfox','butterfly');
- const water=set("emperorPenguin","gentooPenguin","africanPenguin","littlePenguin",'seaTurtle','narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
+ const water=set(...["linedSeahorse","tigerTailSeahorse","pygmySeahorse","blueWhale","humpbackWhale","beluga","spermWhale","bottlenoseDolphin","commonDolphin","orca","greatWhiteShark","hammerheadShark","whaleShark","blacktipReefShark"],"emperorPenguin","gentooPenguin","africanPenguin","littlePenguin",'seaTurtle','narwhal','squid','axolotl','axobun','seal','bunseal','hippo','polar');
  const large=set('sloth','forestbear','panda','koala','chimp','elephant','asianElephant','rhino');
  const prance=set('sheep','goat','llama','alpaca','kangaroo','unicorn','horse','zebra','deer','fawngi','giraffe');
  const scurry=set('squirrel','raccoon','meerkat','mouse','rat','gerbil','hamster','guineapig','hedgehog');

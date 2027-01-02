@@ -72,6 +72,16 @@ const SanctuaryHabitatLayout=(()=>{
  // their map; newly drawn artwork can be calibrated here without changing
  // a species, save data or the world map.
  const GROUND_REGIONS={
+// BEGIN MARINE SWIM MASKS
+marineHab_seahorse_starter:[[[0.15,0.35,0.85,0.75],[0.25,0.28,0.75,0.86],[0.08,0.47,0.92,0.64]]],
+marineHab_seahorse_grand:[[[0.18,0.39,0.82,0.76],[0.28,0.34,0.72,0.86],[0.09,0.52,0.91,0.66]]],
+marineHab_whale_starter:[[[0.15,0.28,0.85,0.76],[0.26,0.23,0.74,0.88],[0.07,0.43,0.93,0.65]]],
+marineHab_whale_grand:[[[0.15,0.32,0.85,0.76],[0.25,0.27,0.75,0.86],[0.08,0.44,0.92,0.66]]],
+marineHab_dolphin_starter:[[[0.15,0.34,0.85,0.76],[0.25,0.28,0.75,0.87],[0.08,0.47,0.92,0.66]]],
+marineHab_dolphin_grand:[[[0.15,0.36,0.85,0.75],[0.26,0.29,0.74,0.87],[0.08,0.47,0.92,0.66]]],
+marineHab_shark_starter:[[[0.15,0.31,0.85,0.76],[0.25,0.25,0.75,0.86],[0.08,0.45,0.92,0.65]]],
+marineHab_shark_grand:[[[0.15,0.35,0.85,0.74],[0.26,0.29,0.74,0.86],[0.08,0.46,0.92,0.63]]],
+// END MARINE SWIM MASKS
 shared_rabbit_starter:[[[.20,.48,.80,.63],[.29,.58,.71,.73],[.38,.67,.62,.80]]],
 shared_rabbit_grand:[[[.20,.48,.80,.63],[.29,.58,.71,.73],[.38,.67,.62,.80]]],
 shared_cat_starter:[[[.20,.48,.80,.63],[.29,.58,.71,.73],[.38,.67,.62,.80]]],
@@ -126,7 +136,7 @@ flamingoHD5:[[[.20,.45,.80,.75]]],
   return GROUND_REGIONS[key]?.[index]||[[.32,.57,.68,.73]];
  }
  function isCalibrated(key,index){return /^reefHD[1-5]$/.test(key)||!!GROUND_REGIONS[key]?.[index]}
- function modeFor(key){return SWIM_ART.has(key)?'swim':'ground'}
+ function modeFor(key){return SWIM_ART.has(key)||key.startsWith('marineHab_')?'swim':'ground'}
  function safeBounds(region,r,width,height,mode){
   // For land animals, reserve the complete foot span with a low ground
   // capsule; the head/torso may naturally cover distant scenery.

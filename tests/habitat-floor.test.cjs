@@ -455,6 +455,77 @@ for(let color=0;color<3;color++)for(const sex of ['M','F'])for(const baby of [fa
  assert.equal(key,'lopFamily');assert.equal(index,color+(baby?6:sex==='F'?3:0));assert(sprite(n).includes('lop-family-natural.webp'));assert.equal(babySprite('rabbit',color),LOP_RABBIT_IDS.baby[color]);
 }
 assert.equal(lops.size,9);assert.equal(SPECIES.rabbit.colors.join('|'),'Caramel & white|Cream|Silver');
+// Coralhaven additions: distinct art for adults and babies, separate reserves,
+// correct diet and care, safe whole-silhouette movement at every capacity.
+const marineIds=new Set(),marineArt=new Set();let marinePlans=0,marinePositions=0,marineOverlap=0;
+assert.equal(MARINE_TYPES.length,14);
+for(const type of MARINE_TYPES){
+ const m=MARINE_SPECIES[type];
+ assert.equal(SanctuaryPlaytime.profile(type).motion,'swim');
+ assert.equal(SanctuaryGrooming.profile(type).tool,'sponge');
+ assert.equal(SanctuarySound.feedCue(type,SanctuaryFeeding.DIETS[type][0]),'feed-water');
+ assert(SanctuaryStaff.requiredLevel(type)>=OCEAN_LEVEL);
+ assert(OCEAN_TYPES.includes(type));assert.equal(adoptionGroup(type),m.group);
+ assert.equal(babySprite(type,0),m.baby);
+ for(const sex of ['M','F'])for(const baby of [false,true]){
+  const p={type,color:0,sex,baby},sid=petSprite(p),[key,index]=animalRef(sid);
+  marineIds.add(sid);assert.equal(key,'marine_'+m.group);assert(NEW_ATLASES[key].rects[index]);assert(sprite(sid).includes(NEW_ATLASES[key].file));
+  assert.equal(petAgeLabel(p),baby?m.age:'Adult');
+ }
+ const puzzle=SanctuaryFeeding.start(type,()=>.4);assert(puzzle);for(const r of puzzle.rounds){assert(SanctuaryFeeding.DIETS[type].includes(r.target));assert(SanctuaryProduce.food(r.target));}
+ for(let level=1;level<=5;level++){
+  const o=createObj('habitat',type,1,1,{zone:'ocean',level,plotLevel:level});
+  const [key,index]=habitatImageRef(o);marineArt.add(key);
+  assert.equal(key,'marineHab_'+m.group+(level<=2?'_starter':'_grand'));
+  assert(SanctuaryHabitatLayout.isCalibrated(key,index));assert(habitatArt(type,level,'ocean').includes(NEW_ATLASES[key].file));
+  assert(atlasSources.has(key));const [fw,fh]=footprint(o),room=SanctuaryHabitatLayout.dimensions(NEW_ATLASES[key].rects[index],225*(fw+fh)/4,172*(fw+fh)/4);
+  for(const family of [true,false])for(const rot of [0,1]){
+   const residents=Array.from({length:capacity(o)},(_,i)=>{
+    const baby=family&&i===capacity(o)-1,p={type,color:0,sex:i%2?'F':'M',baby},[a,b]=animalRef(petSprite(p)),size=animalWorldSize(p,baby);
+    return {id:String(i),baby,...SanctuaryHabitatLayout.dimensions(NEW_ATLASES[a].rects[b],size,size)};
+   });
+   const plan=SanctuaryHabitatLayout.safePlan({key,index,...room,rot,residents});marinePlans++;
+   for(let i=0;i<plan.length;i++){
+    const q=plan[i],r=residents[i],box=q.box.region;assert.equal(q.mode,'swim');assert.equal(q.box.deficit,0,type+' Lv '+level+' silhouette must fit');
+    for(let phase=0;phase<16;phase++){
+     const p=SanctuaryHabitatLayout.safePosition({plan:q,...room,rot,centerX:0,baseY:room.height,spriteHeight:r.height,driftX:Math.sin(phase)*room.width*.012,driftY:Math.cos(phase)*room.height*.010});
+     const halfX=r.width/2/room.width,halfY=r.height/2/room.height;
+     assert(p.groundX-halfX>=box[0]-1e-8&&p.groundX+halfX<=box[2]+1e-8&&p.groundY-halfY>=box[1]-1e-8&&p.groundY+halfY<=box[3]+1e-8);marinePositions++;
+    }
+    for(let j=0;j<i;j++){
+     const b=plan[j],ox=Math.max(0,Math.min(q.px+q.w/2,b.px+b.w/2)-Math.max(q.px-q.w/2,b.px-b.w/2)),oy=Math.max(0,Math.min(q.py,b.py)-Math.max(q.py-q.h,b.py-b.h));
+     marineOverlap=Math.max(marineOverlap,ox*oy/Math.min(q.w*q.h,b.w*b.h));
+    }
+   }
+  }
+ }
+}
+assert.equal(marineIds.size,42);assert.equal(marineArt.size,8);
+console.log({marinePlans,marinePositions,marineOverlap});
+assert(marineOverlap<.23,'full-capacity marine habitats are not crowded');
+assert(animalWorldSize({type:'blueWhale'},false)>animalWorldSize({type:'narwhal'},false)*1.8);
+assert(!compatibleHome('greatWhiteShark','linedSeahorse'));
+assert(!compatibleHome('orca','bottlenoseDolphin'));
+const oceanState=JSON.parse(JSON.stringify(oldState));state=oceanState;state.updated=Math.max(Date.now(),readStored(KEY)?.updated||0)+1;state.zone='woodland';state.oceanUnlocked=true;state.oceanSize=13;state.objects=[];state.pets=[];state.births=[];state.arrivals=[];state.coins=20000;state.wood=100;state.xp=100000;state.levelRewarded=SanctuaryLevels.levelFor(state.xp);state.quest=quests.length;
+assert(!adoptableHere(SPECIES.blueWhale));state.zone='ocean';assert(adoptableHere(SPECIES.blueWhale));
+resetAdoptFocus();adoptCategory='whale';renderAdopt(false);assert(panel.innerHTML.includes('Blue whale')&&panel.innerHTML.includes('Humpback whale'));assert(!panel.innerHTML.includes('Great white shark'));
+focusAdoption('blueWhale');adoptSex='F';adoptName='Bluebell';startAdoptionBuild();assert(placement?.adoption?.type==='blueWhale');
+assert(state.oceanSize>13,'free land to fit a huge whale reserve');const s=scaleSite(state.objects,{...placement,id:null,x:0,y:0},state.oceanSize,placement);assert(s.pos);assert(validPlot(s.pos.x,s.pos.y));place(s.pos.x,s.pos.y);
+const bigHome=state.objects.find(o=>o.type==='blueWhale');assert(bigHome?.pendingAdoption||state.pets.some(p=>p.name==='Bluebell'));assert.equal(bigHome.zone,'ocean');
+if(bigHome.construction){bigHome.construction.due=Date.now()-1;tick()}
+const bluebell=state.pets.find(p=>p.name==='Bluebell');assert(bluebell);
+assert.equal(bluebell.sex,'F');assert.equal(bluebell.home,bigHome.id);
+const maleWhale=addPet('blueWhale','M',0,bigHome.id,'Blue');
+assert(breedingPartners(bluebell).some(p=>p.id===maleWhale.id));
+const marinePostcard=SanctuaryCommunity.capture(state,isBaby,{habitat:SPECIES,decor:DECOR,structure:STRUCT});assert.equal(SanctuaryCommunity.validate(marinePostcard).pets.length,2);
+transferOceanHome(bigHome.id);assert.equal(bigHome.zone,'ocean');
+const marineViewport=[W,H];W=390;H=720;
+const grandWhale={...bigHome,level:5,plotLevel:5};
+focusPlot(grandWhale.x,grandWhale.y,grandWhale);
+assert(cam.z<.20);assert(225*(footprint(grandWhale)[0]+footprint(grandWhale)[1])/4*cam.z<=W-54+1e-6);
+zoomAt(.1,W/2,H/2);assert.equal(cam.z,.055);[W,H]=marineViewport;
+state=oldState;resetAdoptFocus();
+console.log('PASS: 14 Marine species, 42 distinct sprites, eight HD reserves, 5 capacity levels, clear animated swimming, matching food & grooming, Coralhaven-only adoption and free expansion, same-species breeding and community visits.');
 console.log('PASS: twelve shared habitat families, HD art, adult and baby clearance, free idempotent migration, optional single-species reservations, shared adoption, community visits, same-species breeding and nine new lop poses.');
 console.log('PASS: five HD flamingo levels, giant tortoise sex and baby poses, shared reserve, existing saves and same-species breeding.');
 console.log('PASS: build & adopt combined price; cancellation; timed, instant and shared-home adoption; save/reopen; exact-once completion; insufficient funds.');

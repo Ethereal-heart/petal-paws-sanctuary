@@ -10,7 +10,7 @@ const SanctuaryProduce=(()=>{
   cropWheat:{name:'Wheat bed',food:'seeds',cost:45,level:2,minutes:3,yield:5,index:4,size:[94,92]}
  };
  const FOOD=[
-  ['greens',4,1],['carrot',5,1],['hay',4,1],['seeds',5,1],['apple',6,4],['berries',6,3],['branch',5,1],['biscuit',5,1],['catfood',7,2],['meat',9,2],['fish',8,2],['aquatic',6,2],['worms',6,2],['birdpellets',6,2],['nectar',5,3],['waterplants',5,2],['wildflowers',5,3],['aphids',5,3],['mildew',4,3],['bamboo',7,4],['eucalyptus',7,4],['moss',6,4],['moonfruit',10,4]
+  ['greens',4,1],['carrot',5,1],['hay',4,1],['seeds',5,1],['apple',6,4],['berries',6,3],['branch',5,1],['biscuit',5,1],['catfood',7,2],['meat',9,2],['fish',8,2],['aquatic',6,2],['worms',6,2],['birdpellets',6,2],['nectar',5,3],['waterplants',5,2],['wildflowers',5,3],['aphids',5,3],['mildew',4,3],['bamboo',7,4],['eucalyptus',7,4],['moss',6,4],['moonfruit',10,4],['krill',9,6],['shrimp',7,6],['squidFeed',10,6]
  ].map(([id,price,level])=>({id,price,level}));
  const food=id=>FOOD.find(x=>x.id===id);
  const crop=type=>Object.hasOwn(CROPS,type)?CROPS[type]:null;
